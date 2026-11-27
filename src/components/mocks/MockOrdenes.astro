@@ -321,7 +321,7 @@ const columnas: { nombre: string; clase: string; antes: number; despues: number;
 		padding: 16px 16px 0;
 		border: 1px solid var(--border-dark);
 		border-radius: var(--radius-card);
-		background: var(--navy-900);
+		background: var(--fondo-oscuro-ventana);
 		color: var(--text-body-light);
 		font-size: 0.875rem;
 		line-height: 1.35;
@@ -424,9 +424,9 @@ const columnas: { nombre: string; clase: string; antes: number; despues: number;
 		background: var(--text-muted-light);
 	}
 
-	.columna--proceso .columna__punto { background: var(--cyan-400); }
-	.columna--entregar .columna__punto { background: var(--blue-300); }
-	.columna--entregadas .columna__punto { background: var(--navy-700); }
+	.columna--proceso .columna__punto { background: var(--acento-vivo); }
+	.columna--entregar .columna__punto { background: var(--dato); }
+	.columna--entregadas .columna__punto { background: var(--borde-oscuro-fuerte); }
 
 	/* El contador: el valor final en el HTML; el de antes se funde encima y se va cuando la orden
 	   llega. */
@@ -454,7 +454,7 @@ const columnas: { nombre: string; clase: string; antes: number; despues: number;
 		padding: 12px;
 		border: 1px solid var(--border-dark);
 		border-radius: 12px;
-		background: var(--navy-850);
+		background: var(--fondo-oscuro-tarjeta);
 		transition:
 			translate 0.2s var(--curva-salida),
 			rotate 0.2s var(--curva-salida),
@@ -499,8 +499,8 @@ const columnas: { nombre: string; clase: string; antes: number; despues: number;
 	.orden__urgente {
 		padding: 4px 8px;
 		border-radius: var(--radius-pill);
-		background: var(--blue-900);
-		color: var(--blue-100);
+		background: var(--fondo-azul);
+		color: var(--texto-sobre-azul);
 		font-size: 0.8125rem;
 		font-weight: var(--fw-semibold);
 		line-height: 1;
@@ -528,7 +528,7 @@ const columnas: { nombre: string; clase: string; antes: number; despues: number;
 	.orden__avance > span {
 		display: block;
 		height: 100%;
-		background: var(--cyan-400);
+		background: var(--acento-vivo);
 		transform-origin: left;
 		transform: scaleX(var(--avance));
 	}
@@ -539,8 +539,8 @@ const columnas: { nombre: string; clase: string; antes: number; despues: number;
 		width: 28px;
 		height: 28px;
 		border-radius: 50%;
-		background: var(--blue-800);
-		color: var(--blue-100);
+		background: var(--fondo-azul-medio);
+		color: var(--texto-sobre-azul);
 		font-size: 0.8125rem;
 		font-weight: var(--fw-bold);
 	}
@@ -551,7 +551,7 @@ const columnas: { nombre: string; clase: string; antes: number; despues: number;
 	   más abajo); sin JS o con reducción, el estado final ya es invisible. */
 	.hueco {
 		min-height: 136px;
-		border: 1px dashed var(--navy-700);
+		border: 1px dashed var(--borde-oscuro-fuerte);
 		border-radius: 12px;
 		opacity: 0;
 		transition: translate 0.2s var(--curva-salida);
@@ -569,7 +569,7 @@ const columnas: { nombre: string; clase: string; antes: number; despues: number;
 		position: relative;
 		margin: -1px;
 		z-index: 1;
-		border-color: var(--blue-800);
+		border-color: var(--fondo-azul-medio);
 		box-shadow: var(--shadow-elevada-oscura);
 	}
 
@@ -598,7 +598,7 @@ const columnas: { nombre: string; clase: string; antes: number; despues: number;
 		}
 
 		:where(.columna--destino) {
-			outline: 2px dashed var(--cyan-400);
+			outline: 2px dashed var(--acento-vivo);
 			outline-offset: 6px;
 			border-radius: 12px;
 		}
@@ -614,8 +614,8 @@ const columnas: { nombre: string; clase: string; antes: number; despues: number;
 		margin-bottom: -18px;
 		padding: 10px 16px;
 		border-radius: var(--radius-pill);
-		background: var(--cyan-300);
-		color: var(--navy-950);
+		background: var(--acento);
+		color: var(--texto-sobre-acento);
 		font-size: 0.8125rem;
 		font-weight: var(--fw-semibold);
 		line-height: 1.2;

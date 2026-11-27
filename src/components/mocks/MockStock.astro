@@ -141,7 +141,7 @@ const pedido = productos.filter((p) => p.bajo).map(({ i, nombre, repuesto }) => 
 		padding: 16px 16px 0;
 		border: 1px solid var(--border-dark);
 		border-radius: var(--radius-card);
-		background: var(--navy-900);
+		background: var(--fondo-oscuro-ventana);
 		color: var(--text-body-light);
 		font-size: 0.875rem;
 		line-height: 1.35;
@@ -186,7 +186,7 @@ const pedido = productos.filter((p) => p.bajo).map(({ i, nombre, repuesto }) => 
 		gap: 8px 12px;
 		padding: 10px 12px;
 		border-radius: var(--radius-badge);
-		background: var(--navy-850);
+		background: var(--fondo-oscuro-tarjeta);
 	}
 
 	/* Con la letra grande (o si un ancestro le come ancho), ni una fila de 2 columnas entra: el
@@ -264,8 +264,8 @@ const pedido = productos.filter((p) => p.bajo).map(({ i, nombre, repuesto }) => 
 		cursor: pointer;
 		user-select: none;
 		-webkit-user-select: none;
-		background: var(--cyan-300);
-		color: var(--navy-950);
+		background: var(--acento);
+		color: var(--texto-sobre-acento);
 		transition: background-color 0.15s;
 	}
 
@@ -279,14 +279,14 @@ const pedido = productos.filter((p) => p.bajo).map(({ i, nombre, repuesto }) => 
 
 	@media (hover: hover) and (pointer: fine) {
 		.producto__reponer:hover {
-			background: var(--cyan-200);
+			background: var(--acento-hover);
 		}
 	}
 
 	/* Al presionar solo cambia el color (la marca no usa escala): cian más saturado, navy encima
 	   (más de 9:1). Va fuera del hover para que también se vea al tocar. */
 	.producto__reponer:active {
-		background: var(--cyan-400);
+		background: var(--acento-vivo);
 	}
 
 	.producto__nivel {
@@ -300,7 +300,7 @@ const pedido = productos.filter((p) => p.bajo).map(({ i, nombre, repuesto }) => 
 		position: absolute;
 		inset: 0;
 		border-radius: inherit;
-		background: var(--blue-400);
+		background: var(--dato-2);
 		transform-origin: left;
 		transform: scaleX(var(--nivel));
 		/* `scale` es una propiedad aparte de `transform`: no pisa la animación de scroll de abajo. */
@@ -310,7 +310,7 @@ const pedido = productos.filter((p) => p.bajo).map(({ i, nombre, repuesto }) => 
 	}
 
 	.producto--bajo .producto__relleno {
-		background: var(--cyan-400);
+		background: var(--acento-vivo);
 	}
 
 	/* Evita que mantener apretado el botón seleccione el texto de la fila. */
@@ -363,7 +363,7 @@ const pedido = productos.filter((p) => p.bajo).map(({ i, nombre, repuesto }) => 
 		margin-bottom: -24px;
 		padding: 16px;
 		border-radius: var(--radius-card);
-		background: var(--off-white);
+		background: var(--superficie-suave);
 		color: var(--text-body-dark);
 		font-size: 0.875rem;
 		box-shadow: var(--shadow-elevada-oscura);
@@ -386,7 +386,7 @@ const pedido = productos.filter((p) => p.bajo).map(({ i, nombre, repuesto }) => 
 		display: grid;
 		gap: 4px;
 		padding-block: 8px;
-		border-block: 1px dashed var(--slate-300);
+		border-block: 1px dashed var(--borde-neutro);
 	}
 
 	.pedido li {
