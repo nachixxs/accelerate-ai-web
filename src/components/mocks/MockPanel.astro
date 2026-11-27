@@ -6,64 +6,17 @@
 // Para los lectores de pantalla es una imagen (role="img"): sin links ni foco. Con el mouse
 // reacciona como una app (pedido del usuario, 2026-09-25): la pastilla de los módulos se desliza
 // hasta el que señalás, y en el gráfico una guía sigue al cursor (o al dedo) y marca el día y el
-// monto. El gráfico lo mueve el script del final; sin JavaScript queda marcado el pico.
+// monto. Sin JavaScript queda marcado el pico.
 // En escritorio la historia corre una vez al cargar, en unos 3 segundos. En el celular el tablero
 // queda debajo del botón y avanza con el scroll, con su propio timeline (--tablero).
+// Este archivo es la ventana y la composición; cada parte de adentro es su propio componente
+// (Panel*.astro), con su marcado, su CSS y su movimiento.
 import Icono from '../Icono.astro';
-
-const modulos = [
-	{ nombre: 'Resumen', icono: 'squares-four-duotone', activo: true },
-	{ nombre: 'Órdenes', icono: 'clipboard-text-duotone', aviso: 8 },
-	{ nombre: 'Stock', icono: 'package-duotone' },
-	{ nombre: 'Caja', icono: 'cash-register-duotone' },
-	{ nombre: 'Clientes', icono: 'users-three-duotone' },
-	{ nombre: 'Presupuestos', icono: 'file-text-duotone' },
-];
-
-// Ventas por día, en miles de pesos. Suman 1.284,5 (el total de la primera cifra).
-const semana = [
-	{ dia: 'Lun', miles: 142.3 },
-	{ dia: 'Mar', miles: 168.9 },
-	{ dia: 'Mié', miles: 151.2 },
-	{ dia: 'Jue', miles: 196.8 },
-	{ dia: 'Vie', miles: 263.5 },
-	{ dia: 'Sáb', miles: 312.4 },
-	{ dia: 'Dom', miles: 49.4 },
-];
-
-// Geometría del gráfico: lienzo de 700 × 200, un punto al centro de cada una de las 7 columnas.
-const ANCHO = 700;
-const ALTO = 200;
-const TOPE = 330; // miles: la línea de arriba de la escala
-const x = (i: number) => 50 + i * 100;
-const y = (miles: number) => ALTO - 10 - (miles / TOPE) * (ALTO - 30);
-const puntos = semana.map(({ miles }, i) => `${x(i)},${y(miles).toFixed(1)}`);
-const linea = `M${puntos.join(' L')}`;
-const area = `${linea} L${x(6)},${ALTO} L${x(0)},${ALTO} Z`;
-const pico = semana.reduce((max, d, i) => (d.miles > semana[max].miles ? i : max), 0);
-// Cada día en % del lienzo, para el marcador que sigue al cursor.
-const dias = semana.map(({ dia, miles }, i) => ({
-	dia,
-	monto: `$ ${Math.round(miles * 1000).toLocaleString('es-AR')}`,
-	x: +((x(i) / ANCHO) * 100).toFixed(2),
-	y: +((y(miles) / ALTO) * 100).toFixed(2),
-}));
-
-const cifras = [
-	{ nombre: 'Ventas', fin: 1284500, desde: 1000000, formato: 'millones', variacion: '+12 % vs. semana pasada' },
-	{ nombre: 'Órdenes', fin: 142, desde: 0, formato: 'simple' },
-	{ nombre: 'Ticket promedio', fin: 9045, desde: 5000, formato: 'miles' },
-];
-// Espacio duro entre "$" y el número: con espacio normal, "nowrap" no alcanza para
-// mantenerlos juntos si el navegador busca dónde cortar la línea.
-const texto = (n: number) => `${n > 999 ? '$ ' : ''}${n.toLocaleString('es-AR')}`;
-
-// El primero es el que llega durante la animación; los otros dos ya estaban.
-const movimientos = [
-	{ icono: 'check-circle-duotone', texto: 'Orden #1043 terminada', detalle: 'Pasó sola a “Para entregar”', hora: '10:42' },
-	{ icono: 'package-duotone', texto: 'Papel A4 bajo el mínimo', detalle: 'El pedido al proveedor ya está armado', hora: '10:15' },
-	{ icono: 'cash-register-duotone', texto: 'Caja del lunes cerrada', detalle: 'Cuadró al peso', hora: 'Ayer' },
-];
+import PanelAviso from './PanelAviso.astro';
+import PanelCifras from './PanelCifras.astro';
+import PanelGrafico from './PanelGrafico.astro';
+import PanelModulos from './PanelModulos.astro';
+import PanelMovimientos from './PanelMovimientos.astro';
 ---
 
 <div
@@ -87,103 +40,22 @@ const movimientos = [
 		</div>
 
 		<div class="ventana__cuerpo">
-			<ul class="modulos">
-				{
-					modulos.map(({ nombre, icono, activo, aviso }, i) => (
-						<li class:list={['modulo', { 'modulo--activo': activo }]} style={`--i: ${i}`}>
-							<Icono nombre={icono} size={18} />
-							{nombre}
-							{aviso && <span class="modulo__aviso">{aviso}</span>}
-						</li>
-					))
-				}
-			</ul>
+			<PanelModulos />
 
 			<div class="ventana__contenido">
-				<div class="contenido__barra">
-					<span class="contenido__titulo">
-						<strong>Esta semana</strong>
-						<small>Datos de ejemplo</small>
-					</span>
-					<span class="periodo">
-						<span class="periodo__opcion periodo__opcion--activa">Semana</span>
-						<span class="periodo__opcion">Mes</span>
-					</span>
-				</div>
-
-				<dl class="cifras">
-					{
-						cifras.map(({ nombre, fin, desde, formato, variacion }, i) => (
-							<div class="cifra" style={`--i: ${i}`}>
-								<dt>{nombre}</dt>
-								<dd class={`cifra__valor cifra__valor--${formato}`} style={`--fin: ${fin}; --desde: ${desde}`}>
-									<span class="cifra__texto" data-valor={fin} data-desde={desde}>{texto(fin)}</span>
-								</dd>
-								{variacion && <dd class="cifra__variacion">{variacion}</dd>}
-							</div>
-						))
-					}
-				</dl>
-
-				<div class="grafico" data-dias={JSON.stringify(dias)} data-pico={pico}>
-					<div class="grafico__lienzo">
-						<svg viewBox={`0 0 ${ANCHO} ${ALTO}`} preserveAspectRatio="none" aria-hidden="true">
-							<defs>
-								<linearGradient id="tablero-area" x1="0" y1="0" x2="0" y2="1">
-									<stop offset="0" style="stop-color: var(--fondo-azul)" />
-									<stop offset="1" style="stop-color: var(--surface-card-dark)" />
-								</linearGradient>
-							</defs>
-							<path class="grafico__area" d={area} fill="url(#tablero-area)" />
-							<path class="grafico__linea" d={linea} pathLength="1" fill="none" vector-effect="non-scaling-stroke" />
-						</svg>
-						<span class="grafico__guia" style={`transform: translateX(${dias[pico].x}%)`}></span>
-						<span class="grafico__marcador" style={`transform: translate(${dias[pico].x}%, ${dias[pico].y}%)`}>
-							<span class="grafico__pico"></span>
-							<span class="grafico__etiqueta">{dias[pico].dia} {dias[pico].monto}</span>
-						</span>
-					</div>
-					<div class="grafico__dias">
-						{semana.map(({ dia }, i) => <span class:list={{ 'grafico__dia--marcado': i === pico }}>{dia}</span>)}
-					</div>
-				</div>
-
-				<div class="movimientos">
-					<strong class="movimientos__titulo">Últimos movimientos</strong>
-					<ul>
-						{
-							movimientos.map(({ icono, texto, detalle, hora }, i) => (
-								<li class:list={['movimiento', i === 0 ? 'movimiento--nuevo' : 'movimiento--previo']} style={`--i: ${i}`}>
-									<span class="movimiento__icono">
-										<Icono nombre={icono} size={18} />
-									</span>
-									<span class="movimiento__texto">
-										{texto}
-										<small>{detalle}</small>
-									</span>
-									<span class="movimiento__hora">{hora}</span>
-								</li>
-							))
-						}
-					</ul>
-				</div>
+				<PanelCifras />
+				<PanelGrafico />
+				<PanelMovimientos />
 			</div>
 		</div>
 	</div>
 
-	<div class="tablero__aviso">
-		<span class="aviso__icono">
-			<Icono nombre="seal-check-duotone" size={20} />
-		</span>
-		<span>
-			Presupuesto #218 aprobado
-			<small>Ya es una orden de trabajo</small>
-		</span>
-	</div>
+	<PanelAviso />
 </div>
 
 <script>
-	// El conteo de las cifras en el celular y el gráfico que sigue al cursor (src/scripts/).
+	// Los scripts de las partes van acá y no en cada Panel*: Astro pinta el <script> donde está el
+	// componente, y adentro del tablero cambiaría el DOM.
 	import { contarCifras } from '../../scripts/panel-contar';
 	import { seguirCursor } from '../../scripts/panel-grafico';
 
@@ -193,17 +65,6 @@ const movimientos = [
 </script>
 
 <style>
-	@property --v {
-		syntax: '<integer>';
-		inherits: true;
-		initial-value: 0;
-	}
-
-	@counter-style tres-cifras {
-		system: extends decimal;
-		pad: 3 '0';
-	}
-
 	/* --- El tablero: la ventana oscura (la card invertida de la sección) y, montados sobre sus
 	   bordes, el chip de arriba y el aviso claro de abajo (la regla de profundidad de la marca). --- */
 	/* Es un mock, no texto para copiar: sin el cursor de texto ni la selección. Lo que reacciona
@@ -247,14 +108,6 @@ const movimientos = [
 		.tablero:hover::before {
 			opacity: 0.45;
 		}
-	}
-
-	.modulo,
-	.periodo__opcion,
-	.cifra,
-	.movimiento,
-	.grafico {
-		cursor: pointer;
 	}
 
 	.ventana {
@@ -311,48 +164,6 @@ const movimientos = [
 		min-width: 0;
 	}
 
-	/* --- Los módulos: en el celular, una fila que se corta en el borde (se ve que hay más); desde
-	   640 px, la barra lateral de la app. --- */
-	.modulos {
-		display: flex;
-		gap: 8px;
-		padding: 12px 16px;
-		border-bottom: 1px solid var(--border-dark);
-		overflow: clip;
-		mask-image: linear-gradient(90deg, #000 80%, transparent);
-	}
-
-	.modulo {
-		display: inline-flex;
-		flex: none;
-		align-items: center;
-		gap: 8px;
-		padding: 8px 12px;
-		border-radius: var(--radius-pill);
-		color: var(--text-muted-light);
-		font-weight: var(--fw-medium);
-		white-space: nowrap;
-	}
-
-	.modulo--activo {
-		background: var(--fondo-azul-oscuro);
-		color: var(--texto-sobre-azul);
-	}
-
-	.modulo__aviso {
-		display: grid;
-		place-items: center;
-		min-width: 22px;
-		height: 22px;
-		padding-inline: 8px;
-		border-radius: var(--radius-pill);
-		background: var(--acento);
-		color: var(--texto-sobre-acento);
-		font-size: 0.8125rem;
-		font-weight: var(--fw-bold);
-		line-height: 1;
-	}
-
 	/* Abajo queda aire para el aviso montado sobre el borde: no tapa el último movimiento. */
 	.ventana__contenido {
 		display: grid;
@@ -361,329 +172,7 @@ const movimientos = [
 		padding: 16px 16px 40px;
 	}
 
-	/* Con letra grande el título puede pisarle el lugar al período: si no entran los dos en la
-	   fila, el período baja de línea entero en vez de apretarse hasta que el texto no entre en
-	   la píldora (min-width: 0 en .periodo lo dejaba encoger más allá de su contenido). */
-	.contenido__barra {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 8px 12px;
-	}
-
-	/* "Datos de ejemplo" va arriba, junto al título: abajo lo taparía el aviso montado. */
-	.contenido__titulo {
-		display: grid;
-	}
-
-	.contenido__titulo small {
-		color: var(--text-muted-light);
-		font-size: 0.8125rem;
-	}
-
-	.contenido__barra strong,
-	.movimientos__titulo {
-		color: var(--text-heading-light);
-		font-weight: var(--fw-semibold);
-	}
-
-	/* El selector de período: decorativo, el activo con el azul profundo (el de la marca es del botón). */
-	/* Las dos opciones miden lo mismo: la pastilla se desliza a "Mes" con el mouse. */
-	.periodo {
-		position: relative;
-		display: inline-grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-		margin-left: auto;
-		padding: 4px;
-		border: 1px solid var(--border-dark);
-		border-radius: var(--radius-pill);
-		color: var(--text-muted-light);
-		font-size: 0.8125rem;
-		font-weight: var(--fw-semibold);
-	}
-
-	.periodo::before {
-		content: '';
-		position: absolute;
-		top: 4px;
-		bottom: 4px;
-		left: 4px;
-		width: calc(50% - 4px);
-		border-radius: var(--radius-pill);
-		background: var(--brand-primary-deep);
-		transition: transform 0.25s var(--curva-salida);
-	}
-
-	.periodo__opcion {
-		position: relative;
-		padding: 4px 12px;
-		text-align: center;
-		/* Misma duración y curva que la pastilla (.periodo::before): si el color va más rápido,
-		   pasa a mitad de camino con la pastilla todavía debajo y el contraste baja ~65ms. */
-		transition: color 0.25s var(--curva-salida);
-	}
-
-	.periodo__opcion--activa {
-		color: var(--texto-sobre-oscuro);
-	}
-
-	/* --- Las tres cifras. En el celular, las ventas a lo ancho y las otras dos abajo. --- */
-	.cifras {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-		gap: 8px;
-	}
-
-	.cifra {
-		container-type: inline-size;
-		display: grid;
-		align-content: start;
-		gap: 4px;
-		padding: 12px;
-		border: 1px solid transparent;
-		border-radius: var(--radius-badge);
-		background: var(--fondo-oscuro-tarjeta);
-		transition: border-color 0.2s ease, translate 0.25s var(--curva-salida);
-	}
-
-	.cifra:first-child {
-		grid-column: 1 / -1;
-	}
-
-	.cifra dt {
-		color: var(--text-muted-light);
-		font-size: 0.8125rem;
-		font-weight: var(--fw-medium);
-	}
-
-	.cifra dd {
-		margin: 0;
-	}
-
-	/* De 1024 a 1440 la card queda angosta (el mock comparte columna con el titular) y "$
-	   1.284.500" no entra en 1.375rem: el tamaño responde al ancho de la propia card (cqi), no
-	   al del viewport, y nunca parte el número (nowrap). El mínimo va en px (como en
-	   .grafico__dias): en rem crece con la letra grande y .ventana{overflow:clip} lo corta. */
-	.cifra__valor {
-		min-width: 0;
-		color: var(--text-heading-light);
-		font-size: clamp(18px, 13cqi, 1.375rem);
-		font-weight: var(--fw-bold);
-		letter-spacing: -0.02em;
-		font-variant-numeric: tabular-nums;
-		white-space: nowrap;
-		overflow-wrap: normal;
-	}
-
-	.cifra__variacion {
-		color: var(--acento);
-		font-size: 0.8125rem;
-		font-weight: var(--fw-semibold);
-		text-wrap: balance;
-	}
-
-	/* --- El gráfico: el SVG se estira al ancho; el trazo no se deforma (non-scaling-stroke) y el
-	   punto del pico es HTML, así queda redondo. --- */
-	/* El margen de arriba es para la etiqueta del pico, que sale por encima del lienzo. */
-	.grafico {
-		display: grid;
-		gap: 8px;
-		margin-top: 16px;
-	}
-
-	/* touch-action: el dedo que se desliza de costado mueve la guía; el que sube o baja, la página. */
-	.grafico__lienzo {
-		position: relative;
-		height: 120px;
-		touch-action: pan-y;
-		/* Tres guías horizontales, recesivas: dan escala sin competir con la curva. */
-		background:
-			linear-gradient(var(--border-dark), var(--border-dark)) 0 15% / 100% 1px no-repeat,
-			linear-gradient(var(--border-dark), var(--border-dark)) 0 50% / 100% 1px no-repeat,
-			linear-gradient(var(--border-dark), var(--border-dark)) 0 100% / 100% 1px no-repeat;
-	}
-
-	.grafico__lienzo svg {
-		width: 100%;
-		height: 100%;
-		overflow: visible;
-	}
-
-	.grafico__linea {
-		stroke: var(--acento-vivo);
-		stroke-width: 2.5px;
-		stroke-linecap: round;
-		stroke-linejoin: round;
-		stroke-dasharray: 1;
-		stroke-dashoffset: 0;
-	}
-
-	/* La guía y el marcador ocupan todo el lienzo: así se mueven con translate en % del lienzo
-	   (solo transform), y el punto y la etiqueta cuelgan de su esquina de arriba a la izquierda. */
-	.grafico__guia,
-	.grafico__marcador {
-		position: absolute;
-		inset: 0;
-		pointer-events: none;
-		transition: transform 0.2s var(--curva-salida);
-	}
-
-	.grafico__guia {
-		opacity: 0;
-		transition: transform 0.2s var(--curva-salida), opacity 0.2s ease;
-	}
-
-	.grafico__guia::before {
-		content: '';
-		position: absolute;
-		inset: 0 auto 0 0;
-		border-left: 1px dashed var(--dato-2);
-	}
-
-	.grafico--activo .grafico__guia {
-		opacity: 1;
-	}
-
-	.grafico__pico {
-		position: absolute;
-		top: 0;
-		left: 0;
-		width: 12px;
-		height: 12px;
-		border-radius: 50%;
-		background: var(--acento-vivo);
-		box-shadow: 0 0 0 3px var(--surface-card-dark);
-		transform: translate(-50%, -50%);
-	}
-
-	/* La etiqueta, arriba a la izquierda del punto; en los tres primeros días, a la derecha (a la
-	   izquierda no entra). La ubica translate y no transform: transform es de su entrada. */
-	.grafico__etiqueta {
-		position: absolute;
-		top: 0;
-		left: 0;
-		translate: -100% calc(-100% - 12px);
-		transition: translate 0.2s var(--curva-salida);
-		padding: 4px 12px;
-		border-radius: var(--radius-pill);
-		background: var(--acento);
-		color: var(--texto-sobre-acento);
-		font-size: 0.8125rem;
-		font-weight: var(--fw-bold);
-		font-variant-numeric: tabular-nums;
-		white-space: nowrap;
-		box-shadow: 0 8px 20px rgb(var(--tinte-sombra-oscura) / 0.4);
-	}
-
-	.grafico__marcador--derecha .grafico__etiqueta {
-		translate: 0 calc(-100% - 12px);
-	}
-
-	.grafico__dias {
-		container-type: inline-size;
-		display: grid;
-		grid-template-columns: repeat(7, minmax(0, 1fr));
-		color: var(--text-muted-light);
-		font-size: 0.8125rem;
-		text-align: center;
-	}
-
-	/* "Dom" es el día más ancho: con la letra grande del navegador (150-200%) no entra en su
-	   columna. El tamaño responde al ancho real de la fila (cqi, en px fijos: no crece con la
-	   letra del sistema) y nunca se parte ni se corta (nowrap). */
-	.grafico__dias span {
-		min-width: 0;
-		white-space: nowrap;
-		overflow-wrap: normal;
-		font-size: clamp(8px, 13cqi, 13px);
-		transition: color 0.2s ease;
-	}
-
-	.grafico__dias .grafico__dia--marcado {
-		color: var(--text-heading-light);
-		font-weight: var(--fw-semibold);
-	}
-
-	/* --- Los últimos movimientos: el de arriba es el que llega. --- */
-	.movimientos {
-		display: grid;
-		gap: 8px;
-	}
-
-	.movimientos ul {
-		display: grid;
-		gap: 4px;
-	}
-
-	.movimiento {
-		position: relative;
-		display: grid;
-		grid-template-columns: auto minmax(0, 1fr) minmax(0, max-content);
-		align-items: center;
-		gap: 12px;
-		padding: 8px;
-		border-radius: var(--radius-badge);
-		transition: background-color 0.2s ease;
-	}
-
-	.movimiento--nuevo {
-		background: rgb(var(--acento-vivo-canales) / 0.08);
-	}
-
-	/* El fondo recién llegado se apaga con un ::before que solo cambia de opacidad, en vez de
-	   animar background-color (repinta en el hilo principal en cada cuadro). Sin la animación
-	   (reducido o sin soporte) queda en 0: el tinte final es el de .movimiento--nuevo de arriba. */
-	.movimiento--nuevo::before {
-		content: '';
-		position: absolute;
-		inset: 0;
-		z-index: -1;
-		border-radius: inherit;
-		background-color: rgb(var(--acento-vivo-canales) / 0.16);
-		opacity: 0;
-		pointer-events: none;
-	}
-
-	.movimiento__icono {
-		display: grid;
-		place-items: center;
-		width: 36px;
-		height: 36px;
-		border-radius: 12px;
-		background: var(--fondo-oscuro-tarjeta);
-		color: var(--dato);
-	}
-
-	.movimiento--nuevo .movimiento__icono {
-		background: var(--acento);
-		color: var(--texto-sobre-acento);
-	}
-
-	.movimiento__texto {
-		display: grid;
-		min-width: 0;
-		color: var(--text-heading-light);
-		font-weight: var(--fw-semibold);
-	}
-
-	.movimiento__texto small {
-		color: var(--text-muted-light);
-		font-size: 0.8125rem;
-		font-weight: var(--fw-regular);
-	}
-
-	.movimiento__hora {
-		align-self: start;
-		min-width: 0;
-		padding-top: 4px;
-		color: var(--text-muted-light);
-		font-size: 0.8125rem;
-		font-variant-numeric: tabular-nums;
-		overflow-wrap: anywhere;
-	}
-
-	/* --- Lo montado sobre los bordes --- */
+	/* --- Lo montado sobre los bordes: el chip de arriba (el aviso de abajo es PanelAviso). --- */
 	.tablero__chip {
 		position: absolute;
 		top: 20px;
@@ -705,60 +194,7 @@ const movimientos = [
 		transform: translateY(-50%);
 	}
 
-	/* El aviso claro: papel sobre la ventana oscura, montado sobre el borde de abajo a la derecha,
-	   como una notificación que acaba de llegar. En todos los anchos en el mismo lugar. */
-	.tablero__aviso {
-		position: absolute;
-		right: 16px;
-		bottom: 0;
-		z-index: 1;
-		display: flex;
-		align-items: center;
-		gap: 12px;
-		max-width: calc(100% - 32px);
-		padding: 12px 16px 12px 12px;
-		border: 1px solid var(--border-light);
-		border-radius: var(--radius-card);
-		background: var(--superficie);
-		color: var(--text-heading-dark);
-		font-size: 0.875rem;
-		font-weight: var(--fw-semibold);
-		line-height: 1.3;
-		box-shadow: var(--shadow-card);
-	}
-
-	.tablero__aviso > span:last-child {
-		display: grid;
-	}
-
-	.tablero__aviso small {
-		color: var(--text-muted-dark);
-		font-size: 0.8125rem;
-		font-weight: var(--fw-regular);
-	}
-
-	.aviso__icono {
-		display: grid;
-		flex: none;
-		place-items: center;
-		width: 40px;
-		height: 40px;
-		border-radius: 12px;
-		background: var(--tinte);
-		color: var(--brand-primary-deep);
-	}
-
-	@media (min-width: 480px) {
-		.cifras {
-			grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.2fr);
-		}
-
-		.cifra:first-child {
-			grid-column: auto;
-		}
-	}
-
-	/* Desde 640 px, la app completa: barra lateral de módulos y buscador. */
+	/* Desde 640 px, la app completa: barra lateral de módulos (PanelModulos) y buscador. */
 	@media (min-width: 640px) {
 		.ventana__buscar {
 			display: inline-flex;
@@ -776,198 +212,41 @@ const movimientos = [
 			grid-template-columns: 168px minmax(0, 1fr);
 		}
 
-		.modulos {
-			flex-direction: column;
-			gap: 4px;
-			padding: 16px 12px;
-			border-right: 1px solid var(--border-dark);
-			border-bottom: 0;
-			mask-image: none;
-		}
-
-		.modulo {
-			border-radius: 12px;
-		}
-
-		.modulo__aviso {
-			margin-left: auto;
-		}
-
 		.ventana__contenido {
 			padding: 20px;
 		}
-
 
 		.tablero__chip {
 			right: auto;
 			left: 192px;
 		}
-
-		.tablero__aviso {
-			right: 24px;
-		}
-
-		/* La pastilla del módulo activo es una sola capa que se desliza: con el mouse va hasta el
-		   módulo que señalás (filas de 40 px y 4 de separación). */
-		.modulos {
-			position: relative;
-		}
-
-		.modulos::before {
-			content: '';
-			position: absolute;
-			top: 16px;
-			right: 12px;
-			left: 12px;
-			height: 40px;
-			border-radius: 12px;
-			background: var(--fondo-azul-oscuro);
-			transition: transform 0.25s var(--curva-salida);
-		}
-
-		.modulo {
-			position: relative;
-			height: 40px;
-			padding-block: 0;
-			transition: color 0.2s ease;
-		}
-
-		.modulo--activo {
-			background: none;
-		}
-
-		.modulo :global(svg),
-		.modulo__aviso {
-			transition: transform 0.25s var(--curva-salida);
-		}
 	}
 
-	@media (min-width: 640px) and (hover: hover) and (pointer: fine) {
-		.modulos:has(.modulo:nth-child(2):hover)::before { transform: translateY(44px); }
-		.modulos:has(.modulo:nth-child(3):hover)::before { transform: translateY(88px); }
-		.modulos:has(.modulo:nth-child(4):hover)::before { transform: translateY(132px); }
-		.modulos:has(.modulo:nth-child(5):hover)::before { transform: translateY(176px); }
-		.modulos:has(.modulo:nth-child(6):hover)::before { transform: translateY(220px); }
-
-		.modulo:hover {
-			color: var(--texto-sobre-azul);
-		}
-
-		.modulos:has(.modulo:hover) .modulo--activo:not(:hover) {
-			color: var(--text-muted-light);
-		}
-
-		.modulo:hover :global(svg) {
-			transform: translateX(3px);
-		}
-
-		.modulo:hover .modulo__aviso {
-			transform: scale(1.12);
-		}
-	}
-
-	/* En escritorio el tablero va al lado del titular y tiene que entrar en la primera pantalla:
-	   dos movimientos y no tres. */
+	/* En escritorio el tablero va al lado del titular y tiene que entrar en la primera pantalla
+	   (por eso también el lienzo del gráfico es más bajo y quedan dos movimientos). */
 	@media (min-width: 1024px) {
 		.ventana__barra {
 			padding-block: 12px;
 		}
 
-		.movimiento:nth-child(3) {
-			display: none;
-		}
-
 		.ventana__contenido {
 			gap: 12px;
 		}
-
-		.grafico__lienzo {
-			height: 100px;
-		}
 	}
 
-	/* --- Con el mouse, el tablero responde como una app: el período, las cifras y los
-	   movimientos. Solo con puntero fino: en el celular el hover queda pegado. Corre también con
-	   movimiento reducido: lo dispara quien pasa el mouse y son pasos de 2 a 3 px. --- */
-	@media (hover: hover) and (pointer: fine) {
-		.periodo:has(.periodo__opcion:last-child:hover)::before {
-			transform: translateX(100%);
-		}
-
-		/* El texto de "Semana" recién pasa a muted cuando la pastilla ya se fue de abajo (mismos
-		   0.25s que su transform): a mitad de camino, con la pastilla todavía debajo, el muted
-		   sobre el azul bajaba a ≈2,2:1. */
-		.periodo:has(.periodo__opcion:last-child:hover) .periodo__opcion--activa {
-			color: var(--text-muted-light);
-			transition-delay: 0.25s;
-		}
-
-		.periodo__opcion:last-child:hover {
-			color: var(--texto-sobre-oscuro);
-		}
-
-		.cifra:hover {
-			border-color: var(--border-dark);
-			translate: 0 -2px;
-		}
-
-		.movimiento:hover {
-			background-color: var(--fondo-oscuro-tarjeta);
-		}
-	}
-
-	/* --- Movimiento. Sin prefers-reduced-motion queda todo visible y quieto. --- */
+	/* --- Movimiento. Sin prefers-reduced-motion queda todo visible y quieto. Cada parte trae su
+	   propia entrada; acá van la ventana y el chip. --- */
 	@keyframes tablero-llega {
 		from { opacity: 0; transform: perspective(1600px) translateY(40px) rotateX(10deg); }
 	}
 
+	/* La comparten las cifras, el gráfico y los movimientos (los @keyframes no tienen scope). */
 	@keyframes tablero-sube {
 		from { opacity: 0; transform: translateY(12px); }
 	}
 
-	@keyframes tablero-desde-izquierda {
-		from { opacity: 0; transform: translateX(-12px); }
-	}
-
-	@keyframes tablero-linea {
-		from { stroke-dashoffset: 1; }
-	}
-
-	@keyframes tablero-pico {
-		from { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
-	}
-
-	@keyframes tablero-contar {
-		from { --v: var(--desde); }
-		to { --v: var(--fin); }
-	}
-
-	/* El movimiento nuevo entra desde arriba y su fondo cian se apaga despacio; los otros dos
-	   bajan un lugar para hacerle espacio. */
-	@keyframes tablero-nuevo {
-		from { opacity: 0; transform: translateY(-16px); }
-	}
-
-	@keyframes tablero-fondo-se-apaga {
-		from { opacity: 1; }
-	}
-
-	@keyframes tablero-baja-un-lugar {
-		from { transform: translateY(calc(-100% - 4px)); }
-	}
-
 	@keyframes tablero-chip {
 		from { opacity: 0; transform: translateY(-50%) scale(0.9); }
-	}
-
-	@keyframes tablero-aviso {
-		from { opacity: 0; transform: translateY(24px) scale(0.96); }
-	}
-
-	/* La pastilla ya usa transform para deslizarse hasta el módulo activo: la entrada es solo
-	   opacidad, para no pisarlo. */
-	@keyframes tablero-pastilla {
-		from { opacity: 0; }
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
@@ -976,153 +255,29 @@ const movimientos = [
 			animation: tablero-llega 1s var(--curva-salida) 0.2s both;
 		}
 
-		.modulo {
-			animation: tablero-desde-izquierda 0.5s var(--curva-salida) both;
-			animation-delay: calc(0.6s + var(--i) * 60ms);
-		}
-
-		.modulos::before {
-			animation: tablero-pastilla 0.3s var(--curva-salida) 0.6s both;
-		}
-
-		.cifra {
-			animation: tablero-sube 0.5s var(--curva-salida) both;
-			animation-delay: calc(0.6s + var(--i) * 80ms);
-		}
-
-		.grafico__linea {
-			animation: tablero-linea 1.2s var(--curva-cruce) 0.9s both;
-		}
-
-		.grafico__area {
-			animation: aparecer 0.8s var(--curva-salida) 1.5s both;
-		}
-
-		.grafico__pico {
-			animation: tablero-pico 0.4s var(--curva-salida) 1.9s both;
-		}
-
-		.grafico__etiqueta {
-			animation: tablero-sube 0.4s var(--curva-salida) 2s both;
-		}
-
-		.movimiento--previo {
-			animation:
-				tablero-sube 0.5s var(--curva-salida) calc(1s + var(--i) * 80ms) both,
-				tablero-baja-un-lugar 0.5s var(--curva-cajon) 2.3s both;
-		}
-
-		.movimiento--nuevo {
-			animation: tablero-nuevo 0.5s var(--curva-salida) 2.35s both;
-		}
-
-		.movimiento--nuevo::before {
-			animation: tablero-fondo-se-apaga 2s var(--curva-salida) 2.35s both;
-		}
-
 		.tablero__chip {
 			animation: tablero-chip 0.4s var(--curva-salida) 2.7s both;
-		}
-
-		.tablero__aviso {
-			animation: tablero-aviso 0.6s var(--curva-salida) 3s both;
-		}
-	}
-
-	/* Las cifras cuentan hacia arriba con un contador de CSS. El texto real queda en el HTML
-	   para lectores y navegadores sin soporte; donde el contador anda, lo reemplaza. Solo desde
-	   640px: en el celular cuentan por tiempo al verse, con contarAlVer (ver el script), porque
-	   el conteo atado al scroll quedaba a medio camino según el alto de la pantalla. */
-	@media (prefers-reduced-motion: no-preference) and (min-width: 640px) {
-		@supports (width: mod(10px, 3px)) {
-			.cifra__valor {
-				animation: tablero-contar 1.4s var(--curva-salida) 0.7s both;
-			}
-
-			.cifra__texto {
-				display: none;
-			}
-
-			.cifra__valor--simple::after {
-				counter-reset: v var(--v);
-				content: counter(v);
-			}
-
-			.cifra__valor--miles::after {
-				counter-reset: k calc(round(down, var(--v) / 1000)) u calc(mod(var(--v), 1000));
-				content: '$\00a0' counter(k) '.' counter(u, tres-cifras);
-			}
-
-			.cifra__valor--millones::after {
-				counter-reset:
-					m calc(round(down, var(--v) / 1000000))
-					k calc(mod(round(down, var(--v) / 1000), 1000))
-					u calc(mod(var(--v), 1000));
-				content: '$\00a0' counter(m) '.' counter(k, tres-cifras) '.' counter(u, tres-cifras);
-			}
 		}
 	}
 
 	/* En el celular el tablero queda debajo del botón: si la historia corriera al cargar,
 	   terminaría antes de que llegues. En tablet ya se ve casi entero en la primera pantalla y
-	   corre al cargar, como en escritorio. En el celular cada parte se arma cuando entra en pantalla, con su
-	   propio timeline: lo que ya se ve al cargar (la ventana, los módulos, el chip) entra con el
-	   tiempo, y lo que está más abajo espera a que llegues, en cualquier alto de pantalla.
-	   Las cifras quedan afuera: su tarjeta ya entra con la cascada de la carga (regla de arriba,
-	   sin scroll-timeline) y su conteo lo maneja contarAlVer (ver el script), disparado al verlas
-	   en cualquier alto de pantalla en vez de un tramo de scroll que podía quedar a medias. */
-	@media (prefers-reduced-motion: no-preference) and (max-width: 639px) {
-		@supports (animation-timeline: view()) {
-			.grafico { view-timeline: --tablero-grafico block; }
-			.movimientos { view-timeline: --tablero-movimientos block; }
-
-			.grafico__linea,
-			.grafico__area,
-			.grafico__pico,
-			.grafico__etiqueta,
-			.movimiento--previo,
-			.movimiento--nuevo,
-			.tablero__aviso {
-				animation-delay: 0s;
-				animation-duration: auto;
-			}
-
-			.grafico__linea,
-			.grafico__area,
-			.grafico__pico,
-			.grafico__etiqueta {
-				animation-timeline: --tablero-grafico;
-			}
-
-			.grafico__linea { animation-range: entry 40% cover 50%; }
-			.grafico__area { animation-range: entry 90% cover 50%; }
-			.grafico__pico { animation-range: cover 45% cover 52%; }
-			.grafico__etiqueta { animation-range: cover 50% cover 56%; }
-
-			.movimiento--previo,
-			.movimiento--nuevo {
-				animation-timeline: --tablero-movimientos;
-			}
-
-			.movimiento--previo { animation-range: entry 20% entry 70%, cover 30% cover 42%; }
-			.movimiento--nuevo { animation-range: cover 30% cover 42%, cover 30% cover 60%; }
-
-			.tablero__aviso {
-				animation-timeline: view();
-				animation-range: entry 30% entry 100%;
-			}
-		}
-	}
+	   corre al cargar, como en escritorio. En el celular cada parte se arma cuando entra en
+	   pantalla, con su propio timeline: lo que ya se ve al cargar (la ventana, los módulos, el
+	   chip) entra con el tiempo, y lo que está más abajo (el gráfico, los movimientos y el aviso)
+	   espera a que llegues, en cualquier alto de pantalla. Esas reglas están en cada Panel*.
+	   Las cifras quedan afuera: su tarjeta ya entra con la cascada de la carga y su conteo lo
+	   maneja contarAlVer (ver PanelCifras), disparado al verlas en cualquier alto de pantalla en
+	   vez de un tramo de scroll que podía quedar a medias. */
 
 	/* Movimiento reducido: la versión suave. Solo fundidos cortos, sin nada que se desplace ni
-	   cuente. */
+	   cuente (el del aviso está en PanelAviso). */
 	@media (prefers-reduced-motion: reduce) {
 		.ventana {
 			animation: aparecer 0.4s ease-out 0.1s both;
 		}
 
-		.tablero__chip,
-		.tablero__aviso {
+		.tablero__chip {
 			animation: aparecer 0.4s ease-out 0.5s both;
 		}
 	}

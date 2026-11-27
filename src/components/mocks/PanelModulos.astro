@@ -1,0 +1,175 @@
+---
+// Los módulos del tablero (MockPanel.astro): los sistemas que tiene adentro el negocio. En el
+// celular, una fila que se corta en el borde; desde 640 px, la barra lateral de la app, con una
+// pastilla que se desliza hasta el módulo que señalás con el mouse.
+import Icono from '../Icono.astro';
+
+const modulos = [
+	{ nombre: 'Resumen', icono: 'squares-four-duotone', activo: true },
+	{ nombre: 'Órdenes', icono: 'clipboard-text-duotone', aviso: 8 },
+	{ nombre: 'Stock', icono: 'package-duotone' },
+	{ nombre: 'Caja', icono: 'cash-register-duotone' },
+	{ nombre: 'Clientes', icono: 'users-three-duotone' },
+	{ nombre: 'Presupuestos', icono: 'file-text-duotone' },
+];
+---
+
+<ul class="modulos">
+	{
+		modulos.map(({ nombre, icono, activo, aviso }, i) => (
+			<li class:list={['modulo', { 'modulo--activo': activo }]} style={`--i: ${i}`}>
+				<Icono nombre={icono} size={18} />
+				{nombre}
+				{aviso && <span class="modulo__aviso">{aviso}</span>}
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	.modulo {
+		cursor: pointer;
+	}
+
+	/* --- Los módulos: en el celular, una fila que se corta en el borde (se ve que hay más); desde
+	   640 px, la barra lateral de la app. --- */
+	.modulos {
+		display: flex;
+		gap: 8px;
+		padding: 12px 16px;
+		border-bottom: 1px solid var(--border-dark);
+		overflow: clip;
+		mask-image: linear-gradient(90deg, #000 80%, transparent);
+	}
+
+	.modulo {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		gap: 8px;
+		padding: 8px 12px;
+		border-radius: var(--radius-pill);
+		color: var(--text-muted-light);
+		font-weight: var(--fw-medium);
+		white-space: nowrap;
+	}
+
+	.modulo--activo {
+		background: var(--fondo-azul-oscuro);
+		color: var(--texto-sobre-azul);
+	}
+
+	.modulo__aviso {
+		display: grid;
+		place-items: center;
+		min-width: 22px;
+		height: 22px;
+		padding-inline: 8px;
+		border-radius: var(--radius-pill);
+		background: var(--acento);
+		color: var(--texto-sobre-acento);
+		font-size: 0.8125rem;
+		font-weight: var(--fw-bold);
+		line-height: 1;
+	}
+
+	/* Desde 640 px, la app completa: barra lateral de módulos. */
+	@media (min-width: 640px) {
+		.modulos {
+			flex-direction: column;
+			gap: 4px;
+			padding: 16px 12px;
+			border-right: 1px solid var(--border-dark);
+			border-bottom: 0;
+			mask-image: none;
+		}
+
+		.modulo {
+			border-radius: 12px;
+		}
+
+		.modulo__aviso {
+			margin-left: auto;
+		}
+
+		/* La pastilla del módulo activo es una sola capa que se desliza: con el mouse va hasta el
+		   módulo que señalás (filas de 40 px y 4 de separación). */
+		.modulos {
+			position: relative;
+		}
+
+		.modulos::before {
+			content: '';
+			position: absolute;
+			top: 16px;
+			right: 12px;
+			left: 12px;
+			height: 40px;
+			border-radius: 12px;
+			background: var(--fondo-azul-oscuro);
+			transition: transform 0.25s var(--curva-salida);
+		}
+
+		.modulo {
+			position: relative;
+			height: 40px;
+			padding-block: 0;
+			transition: color 0.2s ease;
+		}
+
+		.modulo--activo {
+			background: none;
+		}
+
+		.modulo :global(svg),
+		.modulo__aviso {
+			transition: transform 0.25s var(--curva-salida);
+		}
+	}
+
+	@media (min-width: 640px) and (hover: hover) and (pointer: fine) {
+		.modulos:has(.modulo:nth-child(2):hover)::before { transform: translateY(44px); }
+		.modulos:has(.modulo:nth-child(3):hover)::before { transform: translateY(88px); }
+		.modulos:has(.modulo:nth-child(4):hover)::before { transform: translateY(132px); }
+		.modulos:has(.modulo:nth-child(5):hover)::before { transform: translateY(176px); }
+		.modulos:has(.modulo:nth-child(6):hover)::before { transform: translateY(220px); }
+
+		.modulo:hover {
+			color: var(--texto-sobre-azul);
+		}
+
+		.modulos:has(.modulo:hover) .modulo--activo:not(:hover) {
+			color: var(--text-muted-light);
+		}
+
+		.modulo:hover :global(svg) {
+			transform: translateX(3px);
+		}
+
+		.modulo:hover .modulo__aviso {
+			transform: scale(1.12);
+		}
+	}
+
+	/* --- Movimiento: entran de a uno desde la izquierda, después de la ventana. --- */
+	@keyframes tablero-desde-izquierda {
+		from { opacity: 0; transform: translateX(-12px); }
+	}
+
+	/* La pastilla ya usa transform para deslizarse hasta el módulo activo: la entrada es solo
+	   opacidad, para no pisarlo. */
+	@keyframes tablero-pastilla {
+		from { opacity: 0; }
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.modulo {
+			animation: tablero-desde-izquierda 0.5s var(--curva-salida) both;
+			animation-delay: calc(0.6s + var(--i) * 60ms);
+		}
+
+		.modulos::before {
+			animation: tablero-pastilla 0.3s var(--curva-salida) 0.6s both;
+		}
+	}
+</style>
