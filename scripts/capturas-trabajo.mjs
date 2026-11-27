@@ -42,11 +42,12 @@ const medir = (pagina) =>
 			dif: [un('[data-dif-n]').textContent.trim(), mes.dataset.dif],
 			armado: [un('.escenario').hasAttribute('data-entra'), un('[data-conv]').hasAttribute('data-habla')],
 			// Con JS los dos lienzos dibujados (.listo) y ninguna capa de partículas suelta; sin JS, la barra de CSS con
-			// una marca por arqueo y los de diferencia en cian (--cyan-600).
+			// una marca por arqueo y los de diferencia en --acento-sobre-claro.
 			lienzos: [mes.querySelectorAll('canvas').length, mes.querySelectorAll('canvas.listo').length],
 			barraCss: (() => {
+				const token = (nombre) => { const i = document.createElement('i'); i.style.color = `var(${nombre})`; document.body.append(i); const c = getComputedStyle(i).color; i.remove(); return c; };
 				const b = mes.querySelector('[data-barra]');
-				return getComputedStyle(b).backgroundImage.includes('rgb(10, 145, 168)') && b.style.getPropertyValue('--n') === mes.dataset.arqueos;
+				return getComputedStyle(b).backgroundImage.includes(token('--acento-sobre-claro')) && b.style.getPropertyValue('--n') === mes.dataset.arqueos;
 			})(),
 		};
 	});
