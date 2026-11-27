@@ -286,13 +286,25 @@ console.log(`\nTiempos: ${Object.entries(tiempos).map(([n, r]) => `${n} ${r.ms}m
 const pagina = await navegador.newPage();
 await pagina.goto(url);
 const og = await pagina.evaluate(() => {
-	const meta = (p) => document.querySelector(`meta[property="${p}"]`)?.content ?? '';
-	return { titulo: meta('og:title'), descripcion: meta('og:description'), imagen: meta('og:image') };
+	const meta = (p) => document.querySelector(`meta[property="${p}"], meta[name="${p}"]`)?.content ?? '';
+	let ld = null;
+	try {
+		ld = JSON.parse(document.querySelector('script[type="application/ld+json"]')?.textContent ?? 'null');
+	} catch {}
+	return {
+		titulo: meta('og:title'),
+		descripcion: meta('og:description'),
+		imagen: meta('og:image'),
+		twitter: ['title', 'description', 'image'].every((c) => meta(`twitter:${c}`) === meta(`og:${c}`)),
+		ld: ld?.['@type'] === 'ProfessionalService' && ld.url === meta('og:url') && ld.sameAs?.length === 2,
+	};
 });
 const imagenPublicada = (await pagina.request.get(new URL(new URL(og.imagen).pathname, url).href)).ok();
 imprimir('open graph', [
 	[og.titulo && og.descripcion, 'Open Graph: título y descripción'],
 	[og.imagen.startsWith('https://') && imagenPublicada, `Open Graph: imagen con URL completa y publicada (${og.imagen})`],
+	[og.twitter, 'Twitter: título, descripción e imagen explícitos, iguales a los de Open Graph'],
+	[og.ld, 'JSON-LD: ProfessionalService con la URL canónica y las dos redes'],
 ]);
 
 await navegador.close(), await servidor.stop();
