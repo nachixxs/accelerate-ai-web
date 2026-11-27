@@ -208,8 +208,11 @@ const punto = (i: number) => 0.3 + i * 0.25;
 			moviendo = false;
 		};
 
-		interruptor.addEventListener('pointerup', soltar);
-		interruptor.addEventListener('pointercancel', cancelar);
+		// En window y no en el interruptor: si el dedo o el mouse se sueltan afuera antes de
+		// capturar el puntero (menos de 4 px de costado), arrastre quedaría colgado y el
+		// pointerdown siguiente se ignoraría. Con el puntero capturado, el evento sube igual.
+		window.addEventListener('pointerup', soltar);
+		window.addEventListener('pointercancel', cancelar);
 	}
 </script>
 
