@@ -1,0 +1,57 @@
+/* Roles de color de la web. A diferencia de colors.css y effects.css (copias de la skill de la marca),
+   este archivo es de la web: los componentes leen roles, nunca la rampa cruda (--blue-*, --cyan-*,
+   --navy-*, --slate-*, --white, --off-white). Si cambia la marca, se copia la paleta nueva y se
+   reasigna cada rol acá: los componentes no se tocan.
+
+   Criterio: el nombre dice para qué es, no de qué tono. Los semánticos de la skill que ya dicen su
+   función (--brand-primary-deep, --text-*-dark/light, --surface-*, --border-*) los siguen usando los
+   componentes tal cual: si la marca nueva los renombra, se redefinen acá con el nombre viejo.
+   Los literales de color (rgba de sombras y brillos) también viven acá, una sola vez.
+   Lo dibujado (logo, favicon, imagen OG) tiene sus propios colores: --mark-* y public/. */
+:root {
+	/* --- Acción sobre claro (el azul de los botones y links) --- */
+	--accion-hover: var(--blue-800);              /* botón lleno con el mouse encima o presionado; link de /legal */
+	--accion-fuerte: var(--blue-900);             /* texto sobre --tinte (sellos, tramos, elegido del selector) */
+	--borde-accion: var(--blue-200);              /* borde de lo elegido sobre claro */
+	--texto-sobre-accion: var(--white);           /* texto e íconos sobre el azul de acción */
+	--texto-sobre-accion-suave: var(--off-white); /* texto sobre acción que no tiene que encandilar (selector, pastilla) */
+	--texto-sobre-accion-tinte: var(--blue-50);   /* texto azulado sobre acción (respuesta de soporte) */
+	--tinte: var(--blue-50);                      /* fondo de hover y de íconos sobre claro */
+	--tinte-fuerte: var(--blue-100);              /* tramos de la línea de tiempo, halo de la perilla */
+	--seleccion: var(--blue-100);                 /* ::selection sobre claro */
+
+	/* --- Superficies y neutros sobre claro --- */
+	--superficie: var(--white);                   /* cards, cápsula, menú, interruptor */
+	--superficie-suave: var(--off-white);         /* papeles de los mocks (ticket, pedido), burbuja; aro del foco */
+	--neutro-suave: var(--slate-100);             /* rieles y fondos de los botones del selector */
+	--neutro-presionado: var(--slate-200);        /* botón neutro presionado */
+	--borde-neutro: var(--slate-300);             /* bordes con hover, separadores, barra de scroll */
+	--trazo-neutro: var(--slate-400);             /* líneas del ticket, marcas grises de El mes */
+	--trazo-neutro-fuerte: var(--slate-500);      /* pista del rango, bordes de los chips, viñetas de /legal */
+	--texto-fuerte: var(--navy-950);              /* texto más oscuro que el de títulos (pregunta, selección) */
+
+	/* --- Acento sobre oscuro (hoy cian) --- */
+	--acento: var(--cyan-300);                    /* links, íconos, chips y bordes sobre oscuro */
+	--acento-hover: var(--cyan-200);              /* el mismo, con el mouse encima o presionado */
+	--acento-vivo: var(--cyan-400);               /* datos destacados de los mocks (línea, pico, avance) y su foco */
+	--texto-sobre-acento: var(--navy-950);        /* texto sobre un chip o botón de --acento */
+	--acento-sobre-claro: var(--cyan-600);        /* el cian que se lee sobre claro (titular, diferencias de El mes) */
+
+	/* --- Superficies oscuras (secciones, mocks y el celular) --- */
+	--fondo-oscuro: var(--navy-950);              /* botón de cerrar el menú, saltar al contenido, núcleo del celular */
+	--fondo-oscuro-ventana: var(--navy-900);      /* ventana de los mocks */
+	--fondo-oscuro-tarjeta: var(--navy-850);      /* tarjetas dentro de los mocks */
+	--fondo-oscuro-hover: var(--navy-800);        /* hover y rieles sobre oscuro */
+	--borde-oscuro-fuerte: var(--navy-700);       /* marco del celular, huecos, punto de "entregadas" */
+	--fondo-azul-oscuro: var(--blue-950);         /* módulo activo, íconos de los tipos de sistema */
+	--fondo-azul: var(--blue-900);                /* etiqueta "urgente", base del degradé del gráfico */
+	--fondo-azul-medio: var(--blue-800);          /* etiqueta de quién, bordes con hover sobre oscuro */
+	--borde-azul: var(--blue-700);                /* bordes azules sobre oscuro (tipos, pared) */
+	--texto-sobre-azul: var(--blue-100);          /* texto sobre --fondo-azul*, unidad de Tu tiempo */
+	--texto-sobre-oscuro: var(--white);           /* texto sobre --fondo-oscuro y sobre la selección oscura */
+	--seleccion-sobre-oscuro: var(--blue-800);    /* ::selection en las secciones oscuras */
+
+	/* --- Datos de los gráficos --- */
+	--dato: var(--blue-300);                      /* serie principal (campo de El mes, íconos de movimientos) */
+	--dato-2: var(--blue-400);                    /* guía del gráfico, relleno del stock */
+}
