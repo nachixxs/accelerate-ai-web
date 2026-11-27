@@ -97,7 +97,7 @@ const activa = pantallas.findIndex((p) => p.pose === 'frente');
 			grid-area: 1 / 1 / 2 / -1;
 			margin: -4px;
 			border-radius: var(--radius-pill);
-			background: var(--slate-100);
+			background: var(--neutro-suave);
 		}
 
 		/* Es un elemento y no un pseudo para que axe vea su fondo detrás del texto del elegido. */
@@ -135,11 +135,11 @@ const activa = pantallas.findIndex((p) => p.pose === 'frente');
 		}
 
 		.sel__boton[aria-pressed='true'] {
-			color: var(--off-white);
+			color: var(--texto-sobre-accion-suave);
 		}
 
 		.sel__boton:active:not([aria-pressed='true']) {
-			background: var(--slate-200);
+			background: var(--neutro-presionado);
 		}
 
 		.sel__boton :global(.sel__icono) {
@@ -194,8 +194,8 @@ const activa = pantallas.findIndex((p) => p.pose === 'frente');
 		}
 
 		.sel[data-activa] {
-			background: var(--blue-50);
-			border-color: var(--blue-200);
+			background: var(--tinte);
+			border-color: var(--borde-accion);
 		}
 
 		.sel__boton {
@@ -223,11 +223,11 @@ const activa = pantallas.findIndex((p) => p.pose === 'frente');
 
 		/* Al tocar: solo cambia el fondo (sin escala, regla de la marca). */
 		.sel:has(.sel__boton:active):not([data-activa]) {
-			background: var(--slate-100);
+			background: var(--neutro-suave);
 		}
 
 		.sel__boton[aria-pressed='true'] {
-			color: var(--blue-900);
+			color: var(--accion-fuerte);
 		}
 
 		/* El ícono va en un círculo de 48 px: gris apagado y, en el elegido, azul con el ícono claro. */
@@ -237,7 +237,7 @@ const activa = pantallas.findIndex((p) => p.pose === 'frente');
 			height: 48px;
 			padding: var(--space-1);
 			border-radius: 50%;
-			background: var(--slate-100);
+			background: var(--neutro-suave);
 			color: var(--text-muted-dark);
 			transition:
 				background-color 200ms var(--curva-salida),
@@ -246,7 +246,7 @@ const activa = pantallas.findIndex((p) => p.pose === 'frente');
 
 		.sel[data-activa] .sel__boton :global(.sel__icono) {
 			background: var(--brand-primary-deep);
-			color: var(--off-white);
+			color: var(--texto-sobre-accion-suave);
 		}
 
 		.sel__corto {
@@ -285,7 +285,7 @@ const activa = pantallas.findIndex((p) => p.pose === 'frente');
 
 	@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
 		.sel:hover:not([data-activa]) {
-			border-color: var(--slate-300);
+			border-color: var(--borde-neutro);
 		}
 
 		.sel:hover:not([data-activa]) .sel__boton {
@@ -293,7 +293,7 @@ const activa = pantallas.findIndex((p) => p.pose === 'frente');
 		}
 
 		.sel:hover:not([data-activa]) .sel__boton :global(.sel__icono) {
-			background: var(--blue-50);
+			background: var(--tinte);
 			color: var(--brand-primary-deep);
 		}
 	}

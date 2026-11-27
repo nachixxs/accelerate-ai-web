@@ -79,7 +79,7 @@ const { tareas, controles, tarea } = Astro.props;
 	/* Peso fijo en 600: el relleno marca el estado, así los chips no se corren al elegir. */
 	.tiempo__cara {
 		display: flex; align-items: center; min-height: 44px; padding: 10px 20px;
-		border: 1.5px solid var(--slate-500); border-radius: var(--radius-pill); background: var(--white);
+		border: 1.5px solid var(--trazo-neutro-fuerte); border-radius: var(--radius-pill); background: var(--superficie);
 		color: var(--text-heading-dark); font-weight: var(--fw-semibold); line-height: 1.2;
 		-webkit-user-select: none; user-select: none;
 		transition: background-color 0.2s, border-color 0.2s, color 0.2s;
@@ -96,11 +96,11 @@ const { tareas, controles, tarea } = Astro.props;
 	:global(.tiempo[data-listo]) .tiempo__marca { transition: clip-path 280ms var(--curva-cruce); }
 	.tiempo__marca .tiempo__cara,
 	:global(.tiempo:not([data-marca])) .tiempo__chip input:checked + .tiempo__cara {
-		border-color: var(--brand-primary-deep); background: var(--brand-primary-deep); color: var(--white);
+		border-color: var(--brand-primary-deep); background: var(--brand-primary-deep); color: var(--texto-sobre-accion);
 	}
 
 	/* Al presionar un chip sin elegir solo cambia el color (sin escala). */
-	.tiempo__chip input:not(:checked):active + .tiempo__cara { border-color: var(--brand-primary-deep); background: var(--blue-50); color: var(--brand-primary-deep); }
+	.tiempo__chip input:not(:checked):active + .tiempo__cara { border-color: var(--brand-primary-deep); background: var(--tinte); color: var(--brand-primary-deep); }
 
 	/* El anillo va en la cara: el radio está transparente y su outline no se vería. */
 	.tiempo__chip input:focus-visible { outline: none; }
@@ -121,12 +121,12 @@ const { tareas, controles, tarea } = Astro.props;
 		display: block; width: 100%; height: 100%; margin: 0; background: transparent;
 		cursor: pointer; appearance: none; -webkit-appearance: none; touch-action: pan-y;
 	}
-	input[type='range']::-webkit-slider-runnable-track { height: 8px; border-radius: var(--radius-pill); background: var(--slate-500); }
+	input[type='range']::-webkit-slider-runnable-track { height: 8px; border-radius: var(--radius-pill); background: var(--trazo-neutro-fuerte); }
 	input[type='range']::-webkit-slider-thumb {
 		width: var(--tam); height: var(--tam); margin-top: calc((8px - var(--tam)) / 2);
 		border: 0; background: transparent; -webkit-appearance: none;
 	}
-	input[type='range']::-moz-range-track { height: 8px; border-radius: var(--radius-pill); background: var(--slate-500); }
+	input[type='range']::-moz-range-track { height: 8px; border-radius: var(--radius-pill); background: var(--trazo-neutro-fuerte); }
 	input[type='range']::-moz-range-thumb { box-sizing: border-box; width: var(--tam); height: var(--tam); border: 0; background: transparent; }
 
 	/* El tramo elegido: una barra que se recorta con clip-path hasta el centro de la perilla. Sin
@@ -139,7 +139,7 @@ const { tareas, controles, tarea } = Astro.props;
 	.tiempo__perilla {
 		position: absolute; top: calc((var(--caja) - var(--tam)) / 2); left: calc((100% - var(--tam)) * var(--f));
 		box-sizing: border-box; display: grid; place-items: center; width: var(--tam); height: var(--tam);
-		border: 3px solid var(--brand-primary-deep); border-radius: 50%; background: var(--off-white);
+		border: 3px solid var(--brand-primary-deep); border-radius: 50%; background: var(--superficie-suave);
 		color: var(--brand-primary-deep); font-size: 0.9375rem; font-weight: var(--fw-black); font-variant-numeric: tabular-nums; line-height: 1;
 		box-shadow: 0 2px 8px rgba(15, 23, 42, 0.28); pointer-events: none;
 	}
@@ -151,13 +151,13 @@ const { tareas, controles, tarea } = Astro.props;
 	/* Al presionar: azul profundo, número claro y un halo sólido. Sin escala y sin transición de
 	   color: fundir el fondo y el número a la vez los deja casi del mismo tono a mitad de camino
 	   (1,05:1). El cambio es instantáneo, como pide una respuesta al toque. */
-	.tiempo__control[data-presionado] .tiempo__perilla { background: var(--brand-primary-deep); color: var(--white); box-shadow: 0 0 0 6px var(--blue-100); }
+	.tiempo__control[data-presionado] .tiempo__perilla { background: var(--brand-primary-deep); color: var(--texto-sobre-accion); box-shadow: 0 0 0 6px var(--tinte-fuerte); }
 
 	/* El foco se ve en la perilla, no en la caja. Sin :has, queda el anillo sobre el range. */
 	input[type='range']:focus-visible { border-radius: var(--radius-pill); outline: 3px solid var(--brand-primary-deep); outline-offset: -3px; }
 	@supports selector(:has(*)) {
 		input[type='range']:focus-visible { outline: none; }
-		.tiempo__control:has(input:focus-visible) .tiempo__perilla { box-shadow: 0 0 0 3px var(--off-white), 0 0 0 6px var(--brand-primary-deep); }
+		.tiempo__control:has(input:focus-visible) .tiempo__perilla { box-shadow: 0 0 0 3px var(--superficie-suave), 0 0 0 6px var(--brand-primary-deep); }
 	}
 
 	@media (forced-colors: active) {

@@ -44,7 +44,7 @@ const { p } = Astro.props;
 		width: var(--f);
 		padding: calc(var(--f) * 0.025);
 		border-radius: calc(var(--f) * 0.15);
-		background: var(--navy-700);
+		background: var(--borde-oscuro-fuerte);
 		box-shadow:
 			inset 0 1px 0 rgba(220, 232, 254, 0.28), /* el filo de luz del marco: no hay token para este tinte */
 			var(--shadow-card-oscura);
@@ -92,7 +92,7 @@ const { p } = Astro.props;
 	.cel__nucleo {
 		padding: calc(var(--f) * 0.02);
 		border-radius: calc(var(--f) * 0.125);
-		background: var(--navy-950); /* el bisel del marco */
+		background: var(--fondo-oscuro); /* el bisel del marco */
 	}
 
 	/* El celular es un control: tocarlo lo trae al frente, no abre el menú de la imagen. */
@@ -105,7 +105,7 @@ const { p } = Astro.props;
 		height: auto;
 		aspect-ratio: 720 / 1560;
 		border-radius: calc(var(--f) * 0.105);
-		background: var(--navy-900); /* hasta que carga la captura */
+		background: var(--fondo-oscuro-ventana); /* hasta que carga la captura */
 	}
 
 	/* Los de atrás se levantan 8 px al señalarlos. */

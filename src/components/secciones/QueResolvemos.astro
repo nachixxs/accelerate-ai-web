@@ -291,7 +291,7 @@ const punto = (i: number) => 0.3 + i * 0.25;
 		padding: 4px;
 		border: 1px solid var(--border-light);
 		border-radius: var(--radius-pill);
-		background: var(--white);
+		background: var(--superficie);
 		box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
 		touch-action: pan-y;
 		user-select: none;
@@ -339,7 +339,7 @@ const punto = (i: number) => 0.3 + i * 0.25;
 	   que la perilla, así que el corte cae en --p × 100 % de su ancho. */
 	.interruptor label {
 		--tinta: var(--text-body-dark);
-		background: linear-gradient(90deg, var(--tinta) calc(var(--p) * 100%), var(--white) 0);
+		background: linear-gradient(90deg, var(--tinta) calc(var(--p) * 100%), var(--superficie) 0);
 		-webkit-background-clip: text;
 		background-clip: text;
 		color: transparent;
@@ -347,7 +347,7 @@ const punto = (i: number) => 0.3 + i * 0.25;
 
 	.interruptor label:nth-of-type(2) {
 		grid-column: 2;
-		background-image: linear-gradient(90deg, var(--white) calc(var(--p) * 100%), var(--tinta) 0);
+		background-image: linear-gradient(90deg, var(--superficie) calc(var(--p) * 100%), var(--tinta) 0);
 	}
 
 	/* Las dos columnas miden lo que la opción más larga: con letra grande en el celular, 24 px de
@@ -417,7 +417,7 @@ const punto = (i: number) => 0.3 + i * 0.25;
 	}
 
 	.resolvemos:has(.interruptor__sistema:checked) .interruptor :global(.interruptor__chispa) {
-		color: var(--white);
+		color: var(--texto-sobre-accion);
 	}
 
 	/* --- La lista: cada fila con sus dos caras, una encima de la otra. --- */
@@ -522,7 +522,7 @@ const punto = (i: number) => 0.3 + i * 0.25;
 		place-items: center;
 		width: 48px;
 		height: 48px;
-		border: 1px dashed var(--slate-300);
+		border: 1px dashed var(--borde-neutro);
 		border-radius: var(--radius-pill);
 		color: var(--brand-primary-deep);
 	}
@@ -544,7 +544,7 @@ const punto = (i: number) => 0.3 + i * 0.25;
 
 	/* Hoy: sin contenedor, con divisiones punteadas, como anotado a las apuradas. */
 	.dolor + .dolor .cara--hoy {
-		border-top: 1px dashed var(--slate-300);
+		border-top: 1px dashed var(--borde-neutro);
 	}
 
 	/* La tachadura: una línea de fondo; box-decoration-break la repite en cada renglón. */
@@ -576,7 +576,7 @@ const punto = (i: number) => 0.3 + i * 0.25;
 	.cara--sistema .cara__icono {
 		border-style: solid;
 		border-color: var(--border-dark);
-		background: var(--blue-950);
+		background: var(--fondo-azul-oscuro);
 		color: var(--brand-accent);
 	}
 
@@ -655,7 +655,7 @@ const punto = (i: number) => 0.3 + i * 0.25;
 				content: '';
 				position: absolute;
 				inset: -1px;
-				border: 2px solid var(--blue-200);
+				border: 2px solid var(--borde-accion);
 				border-radius: inherit;
 				pointer-events: none;
 				animation: invita linear both;
