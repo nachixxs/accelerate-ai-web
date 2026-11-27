@@ -183,114 +183,13 @@ const movimientos = [
 </div>
 
 <script>
-	import { contarAlVer } from '../../scripts/contar';
+	// El conteo de las cifras en el celular y el gráfico que sigue al cursor (src/scripts/).
+	import { contarCifras } from '../../scripts/panel-contar';
+	import { seguirCursor } from '../../scripts/panel-grafico';
 
-	// En el celular las cifras cuentan por tiempo al verse, no atadas al scroll (el rango
-	// quedaba a medio camino según el alto de la pantalla). El mismo espacio duro que texto()
-	// en el frontmatter, para que no se corte entre el "$" y el número mientras cuenta.
-	if (matchMedia('(max-width: 639px)').matches) {
-		const formato = (n: number) => `${n > 999 ? '$ ' : ''}${Math.round(n).toLocaleString('es-AR')}`;
-		const cifras = [...document.querySelectorAll<HTMLElement>('.tablero .cifra__texto')];
-		// La tarjeta entra con la cascada de la carga (tablero-sube): en un celular alto, donde el
-		// tablero ya se ve en la primera pantalla, el conteo esperaba esa entrada antes de arrancar
-		// (si no, contaba con la tarjeta todavía invisible).
-		const tarjeta = cifras[0]?.closest<HTMLElement>('.cifra');
-		// Umbral bajo (10 %): con ventanas de ~790 px la fila de cifras queda justo en el borde de
-		// abajo, cortada, y con el 60 % la cifra se veía quieta en su valor de partida.
-		contarAlVer(cifras, formato, () => Promise.all(tarjeta?.getAnimations().map((a) => a.finished) ?? []), 0.1);
-	}
-
-	// El gráfico sigue al cursor (o al dedo): la guía y el punto van al día más cercano y la
-	// etiqueta dice cuánto se vendió. Al salir vuelve al pico de la semana.
+	contarCifras();
 	const grafico = document.querySelector<HTMLElement>('.tablero .grafico');
-	if (grafico) {
-		const dias: { dia: string; monto: string; x: number; y: number }[] = JSON.parse(grafico.dataset.dias!);
-		const pico = Number(grafico.dataset.pico);
-		const lienzo = grafico.querySelector('.grafico__lienzo')!;
-		const guia = grafico.querySelector<HTMLElement>('.grafico__guia')!;
-		const marcador = grafico.querySelector<HTMLElement>('.grafico__marcador')!;
-		const etiqueta = grafico.querySelector('.grafico__etiqueta')!;
-		const rotulos = grafico.querySelectorAll('.grafico__dias span');
-		let actual = pico;
-		let volver = 0;
-
-		const marcar = (i: number) => {
-			if (i === actual) return;
-			actual = i;
-			const { dia, monto, x, y } = dias[i];
-			marcador.style.transform = `translate(${x}%, ${y}%)`;
-			guia.style.transform = `translateX(${x}%)`;
-			etiqueta.textContent = `${dia} ${monto}`;
-			marcador.classList.toggle('grafico__marcador--derecha', i < 3);
-			rotulos.forEach((rotulo, j) => rotulo.classList.toggle('grafico__dia--marcado', j === i));
-		};
-
-		const marcarDesde = (clientX: number) => {
-			const { left, width } = lienzo.getBoundingClientRect();
-			const i = Math.floor(((clientX - left) / width) * dias.length);
-			marcar(Math.min(dias.length - 1, Math.max(0, i)));
-			grafico.classList.add('grafico--activo');
-		};
-
-		const soltar = () => {
-			grafico.classList.remove('grafico--activo');
-			marcar(pico);
-		};
-
-		// Con el mouse marca ya al bajar el botón. Con el dedo, recién a los 4px horizontales:
-		// si el gesto es más vertical que horizontal es para bajar la página, no para marcar (así
-		// no salta el marcador cuando el dedo arranca a scrollear sobre el gráfico). Un toque sin
-		// arrastre marca al soltar.
-		let inicio: { x: number; y: number } | null = null;
-		let arrastrando = false;
-
-		grafico.addEventListener('pointerdown', (evento) => {
-			clearTimeout(volver);
-			if (evento.pointerType === 'mouse') {
-				marcarDesde(evento.clientX);
-				return;
-			}
-			inicio = { x: evento.clientX, y: evento.clientY };
-			arrastrando = false;
-		});
-
-		grafico.addEventListener('pointermove', (evento) => {
-			if (evento.pointerType === 'mouse') {
-				marcarDesde(evento.clientX);
-				return;
-			}
-			if (!inicio) return;
-			const dx = evento.clientX - inicio.x;
-			const dy = evento.clientY - inicio.y;
-			if (!arrastrando) {
-				if (Math.abs(dy) > Math.abs(dx)) {
-					inicio = null; // gesto vertical: es para bajar la página, no para marcar
-					return;
-				}
-				if (Math.abs(dx) < 4) return;
-				arrastrando = true;
-				grafico.setPointerCapture(evento.pointerId);
-			}
-			marcarDesde(evento.clientX);
-		});
-
-		grafico.addEventListener('pointerup', (evento) => {
-			if (evento.pointerType !== 'mouse' && !arrastrando && inicio) marcarDesde(evento.clientX);
-			inicio = null;
-			arrastrando = false;
-		});
-
-		grafico.addEventListener('pointercancel', () => {
-			inicio = null;
-			arrastrando = false;
-		});
-
-		// Con el mouse vuelve al salir; con el dedo, un rato después de soltar.
-		grafico.addEventListener('pointerleave', (evento) => {
-			if (evento.pointerType === 'mouse') soltar();
-			else volver = window.setTimeout(soltar, 1500);
-		});
-	}
+	if (grafico) seguirCursor(grafico);
 </script>
 
 <style>
