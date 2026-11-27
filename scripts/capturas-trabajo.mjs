@@ -84,6 +84,8 @@ async function revisarCaso(navegador, url, width, modo) {
 	// scroll (.revelar) no terminan nunca por sí solas: quedan afuera.
 	await pagina.evaluate(() => Promise.allSettled(document.getElementById('trabajo').getAnimations({ subtree: true }).filter((a) => a.timeline instanceof DocumentTimeline).map((a) => a.finished)));
 	await pagina.evaluate(() => document.querySelector('#trabajo .escenario').scrollIntoView({ block: 'center' }));
+	// La columna se centra con las métricas de Archivo: con la letra de reemplazo la medida varía (pendiente 15).
+	await pagina.evaluate(() => document.fonts.ready);
 	const m = await medir(pagina);
 
 	// Con JS: elegir "Arqueo" lo trae al frente, marca el botón y saca la conversación del foco; volver deja todo como estaba.
