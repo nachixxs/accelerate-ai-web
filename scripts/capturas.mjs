@@ -242,7 +242,9 @@ async function revisarCalculadora(pagina, width, height) {
 					el.scrollIntoView({ block: 'nearest' });
 					const n = document.querySelector('#tiempo [data-total]').getBoundingClientRect();
 					const capsula = document.querySelector('.capsula').getBoundingClientRect().bottom;
-					return n.top >= capsula && n.bottom <= innerHeight ? [] : [el.id || el.textContent.trim()];
+					// Con el desvío en px: arriba (tapado por la cápsula) o abajo (cortado por el borde).
+					const desvio = n.top < capsula ? `${Math.round(capsula - n.top)} px bajo la cápsula` : `${Math.round(n.bottom - innerHeight)} px abajo`;
+					return n.top >= capsula && n.bottom <= innerHeight ? [] : [`${el.id || el.textContent.trim()} (${desvio})`];
 				});
 			});
 			if (fuera.length) fallas.push(`a ${width}x${alto} el total no se ve entero al usar: ${fuera.join(', ')}`);
