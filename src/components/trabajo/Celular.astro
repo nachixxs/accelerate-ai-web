@@ -46,7 +46,7 @@ const { p } = Astro.props;
 		border-radius: calc(var(--f) * 0.15);
 		background: var(--borde-oscuro-fuerte);
 		box-shadow:
-			inset 0 1px 0 rgba(220, 232, 254, 0.28), /* el filo de luz del marco: no hay token para este tinte */
+			inset 0 1px 0 rgb(var(--filo-luz) / 0.28), /* el filo de luz del marco */
 			var(--shadow-card-oscura);
 		transform: var(--t);
 		translate: 0 var(--lev, 0px);
@@ -61,7 +61,7 @@ const { p } = Astro.props;
 		inset: 0;
 		z-index: -1;
 		border-radius: inherit;
-		box-shadow: 0 40px 80px rgba(2, 6, 18, 0.6);
+		box-shadow: 0 40px 80px rgb(var(--tinte-sombra-oscura) / 0.6);
 		opacity: 0;
 		pointer-events: none;
 		transition: opacity 300ms var(--curva-salida);

@@ -55,3 +55,16 @@
 	--dato: var(--blue-300);                      /* serie principal (campo de El mes, íconos de movimientos) */
 	--dato-2: var(--blue-400);                    /* guía del gráfico, relleno del stock */
 }
+
+/* Tintes en canales R G B, para usarlos con alfa: rgb(var(--tinte-sombra) / 0.3). Son los únicos
+   literales de color fuera de la paleta copiada. */
+:root {
+	--tinte-sombra: 15 36 80;           /* sombras azuladas sobre claro (botón, cápsula, tablero, perilla) */
+	--tinte-sombra-neutra: 15 23 42;    /* sombras cortas sobre claro, del navy-900 de la marca */
+	--tinte-sombra-oscura: 2 6 18;      /* sombras sobre oscuro (celular, etiquetas del gráfico, cards) */
+	--tinte-velo: 11 18 32;             /* velo detrás del menú del celular, del navy-950 */
+	--acento-vivo-canales: 34 211 238;  /* el --acento-vivo con alfa (filas nuevas del tablero) */
+	--accion-canales: 31 87 194;        /* el --brand-primary-deep con alfa (brillo del CTA sobre claro) */
+	--filo-luz: 220 232 254;            /* filo de luz del marco del celular, del blue-100 */
+	--brillo: 255 255 255;              /* brillos que cruzan los botones llenos */
+}

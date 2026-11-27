@@ -292,7 +292,7 @@ const punto = (i: number) => 0.3 + i * 0.25;
 		border: 1px solid var(--border-light);
 		border-radius: var(--radius-pill);
 		background: var(--superficie);
-		box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+		box-shadow: 0 8px 24px rgb(var(--tinte-sombra-neutra) / 0.06);
 		touch-action: pan-y;
 		user-select: none;
 		-webkit-user-select: none;
@@ -302,7 +302,7 @@ const punto = (i: number) => 0.3 + i * 0.25;
 		grid-area: 1 / 1;
 		border-radius: var(--radius-pill);
 		background: var(--brand-primary-deep);
-		box-shadow: 0 6px 16px rgba(15, 36, 80, 0.28);
+		box-shadow: 0 6px 16px rgb(var(--tinte-sombra) / 0.28);
 		transform: translateX(calc(var(--p) * 100%));
 		transition: scale 0.15s var(--curva-salida);
 	}

@@ -196,7 +196,7 @@ const links = [
 		border: 1px solid var(--border-light);
 		border-radius: var(--radius-pill);
 		background: var(--superficie);
-		box-shadow: 0 12px 32px rgba(15, 36, 80, 0.1), 0 2px 6px rgba(15, 23, 42, 0.04);
+		box-shadow: 0 12px 32px rgb(var(--tinte-sombra) / 0.1), 0 2px 6px rgb(var(--tinte-sombra-neutra) / 0.04);
 	}
 
 	.capsula__logo {
@@ -397,7 +397,7 @@ const links = [
 	}
 
 	.menu::backdrop {
-		background: rgba(11, 18, 32, 0.32);
+		background: rgb(var(--tinte-velo) / 0.32);
 	}
 
 	.menu__barra {
@@ -454,7 +454,7 @@ const links = [
 		font-weight: var(--fw-bold);
 		/* Sombra más corta que --shadow-boton (0 18 40): esa alcanza a oscurecer la nota de abajo
 		   y le baja el contraste. Misma marca (navy), menos alcance. */
-		box-shadow: 0 2px 6px rgba(15, 36, 80, 0.18);
+		box-shadow: 0 2px 6px rgb(var(--tinte-sombra) / 0.18);
 	}
 
 	.menu__nota {
@@ -533,13 +533,13 @@ const links = [
 			position: absolute;
 			inset: 0;
 			z-index: -1;
-			background: linear-gradient(105deg, transparent 30%, rgba(31, 87, 194, 0.1) 50%, transparent 70%);
+			background: linear-gradient(105deg, transparent 30%, rgb(var(--accion-canales) / 0.1), transparent 70%);
 			transform: translateX(-100%);
 			pointer-events: none;
 		}
 
 		.capsula__cta-relleno::before {
-			background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.18) 50%, transparent 70%);
+			background: linear-gradient(105deg, transparent 30%, rgb(var(--brillo) / 0.18), transparent 70%);
 		}
 
 		.capsula__cta:hover .capsula__cta-cara {

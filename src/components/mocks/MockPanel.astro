@@ -363,7 +363,7 @@ const movimientos = [
 		border: 1px solid var(--border-dark);
 		border-radius: var(--radius-card-lg);
 		background: var(--surface-card-dark);
-		box-shadow: 0 32px 80px rgba(15, 36, 80, 0.28), 0 8px 24px rgba(15, 23, 42, 0.12);
+		box-shadow: 0 32px 80px rgb(var(--tinte-sombra) / 0.28), 0 8px 24px rgb(var(--tinte-sombra-neutra) / 0.12);
 		color: var(--text-body-light);
 		font-size: 0.875rem;
 		line-height: 1.35;
@@ -674,7 +674,7 @@ const movimientos = [
 		font-weight: var(--fw-bold);
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
-		box-shadow: 0 8px 20px rgba(2, 6, 18, 0.4);
+		box-shadow: 0 8px 20px rgb(var(--tinte-sombra-oscura) / 0.4);
 	}
 
 	.grafico__marcador--derecha .grafico__etiqueta {
@@ -729,7 +729,7 @@ const movimientos = [
 	}
 
 	.movimiento--nuevo {
-		background: rgba(34, 211, 238, 0.08);
+		background: rgb(var(--acento-vivo-canales) / 0.08);
 	}
 
 	/* El fondo recién llegado se apaga con un ::before que solo cambia de opacidad, en vez de
@@ -741,7 +741,7 @@ const movimientos = [
 		inset: 0;
 		z-index: -1;
 		border-radius: inherit;
-		background-color: rgba(34, 211, 238, 0.16);
+		background-color: rgb(var(--acento-vivo-canales) / 0.16);
 		opacity: 0;
 		pointer-events: none;
 	}

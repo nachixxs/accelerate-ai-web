@@ -141,7 +141,7 @@ const { tareas, controles, tarea } = Astro.props;
 		box-sizing: border-box; display: grid; place-items: center; width: var(--tam); height: var(--tam);
 		border: 3px solid var(--brand-primary-deep); border-radius: 50%; background: var(--superficie-suave);
 		color: var(--brand-primary-deep); font-size: 0.9375rem; font-weight: var(--fw-black); font-variant-numeric: tabular-nums; line-height: 1;
-		box-shadow: 0 2px 8px rgba(15, 23, 42, 0.28); pointer-events: none;
+		box-shadow: 0 2px 8px rgb(var(--tinte-sombra-neutra) / 0.28); pointer-events: none;
 	}
 
 	/* Con el teclado la perilla y el tramo se deslizan (120 ms); al arrastrar no hay transición. */

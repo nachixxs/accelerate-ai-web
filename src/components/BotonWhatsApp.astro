@@ -207,7 +207,7 @@ const { texto = 'Escribinos por WhatsApp', mensaje, variante = 'principal', clas
 		content: '';
 		position: absolute;
 		inset: 0;
-		background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.22) 50%, transparent 70%);
+		background: linear-gradient(105deg, transparent 30%, rgb(var(--brillo) / 0.22), transparent 70%);
 		transform: translateX(-100%);
 	}
 
@@ -225,7 +225,7 @@ const { texto = 'Escribinos por WhatsApp', mensaje, variante = 'principal', clas
 	}
 
 	.boton--principal::after {
-		box-shadow: 0 24px 48px rgba(15, 36, 80, 0.3);
+		box-shadow: 0 24px 48px rgb(var(--tinte-sombra) / 0.3);
 	}
 
 	.boton--secundario::after {
