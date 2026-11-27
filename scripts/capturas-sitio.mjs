@@ -12,11 +12,11 @@
 import { readFile } from 'node:fs/promises';
 import { preview } from 'astro';
 import { chromium } from 'playwright';
-import { terminarCarga } from './capturas-utils.mjs';
+import { OPCIONES_CHROMIUM, terminarCarga } from './capturas-utils.mjs';
 
 const servidor = await preview({ root: '.', logLevel: 'error' });
 const url = `http://localhost:${servidor.port}/`;
-const navegador = await chromium.launch();
+const navegador = await chromium.launch(OPCIONES_CHROMIUM);
 const chequeos = [];
 const chequear = (ok, texto) => chequeos.push([Boolean(ok), texto]);
 

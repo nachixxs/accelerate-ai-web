@@ -12,7 +12,7 @@ import { revisarAltoContraste } from './capturas-contraste.mjs';
 import { revisarNavegadores } from './capturas-navegadores.mjs';
 import { revisarLegal } from './capturas-legal.mjs';
 import { revisarTrabajo } from './capturas-trabajo.mjs';
-import { terminarCarga } from './capturas-utils.mjs';
+import { OPCIONES_CHROMIUM, terminarCarga } from './capturas-utils.mjs';
 
 const ANCHOS = [
 	{ nombre: 'celular-360', width: 360, height: 740 },
@@ -21,7 +21,7 @@ const ANCHOS = [
 ];
 
 const servidor = await preview({ root: '.', logLevel: 'error' });
-const [url, navegador] = [`http://localhost:${servidor.port}/`, await chromium.launch()];
+const [url, navegador] = [`http://localhost:${servidor.port}/`, await chromium.launch(OPCIONES_CHROMIUM)];
 let fallas = 0;
 
 async function revisarAncho({ nombre, width, height }) {
