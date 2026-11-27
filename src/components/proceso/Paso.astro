@@ -1,0 +1,205 @@
+---
+// Un paso del riel: la marca (que se enciende cuando la punta del relleno la alcanza), el texto y,
+// en el slot, su pantalla. En escritorio con movimiento el texto define el timeline --paso-N que
+// usa su pantalla, y el primer paso dibuja el marco de la card fija.
+import Icono from '../Icono.astro';
+
+interface Props {
+	numero: number;
+	icono: string;
+	titulo: string;
+	texto: string;
+}
+
+const { numero, icono, titulo, texto } = Astro.props;
+---
+
+<li class="paso">
+	<span class="paso__marca"><Icono nombre={icono} size={22} /></span>
+	<div class="paso__texto" style={`--paso: --paso-${numero}`}>
+		<h3 class="t-label">{titulo}</h3>
+		<p>{texto}</p>
+	</div>
+	<slot />
+</li>
+
+<style>
+	.paso {
+		position: relative;
+		display: grid;
+		grid-template-columns: var(--marca) minmax(0, 1fr);
+		gap: var(--space-3);
+	}
+
+	/* Encendida es la de base: sin movimiento (o en Firefox) todo se ve completo. Apagada es una
+	   capa blanca encima, que se funde: solo opacidad, sin repintar el fondo en cada cuadro. */
+	.paso__marca {
+		position: relative;
+		z-index: 1;
+		display: grid;
+		place-items: center;
+		width: var(--marca);
+		height: var(--marca);
+		border-radius: var(--radius-pill);
+		background: var(--brand-primary-deep);
+		color: var(--texto-sobre-accion);
+		box-shadow: 0 0 0 8px var(--surface-alt);
+	}
+
+	.paso__marca::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		border: 1px solid var(--border-light);
+		border-radius: inherit;
+		background: var(--superficie);
+		opacity: 0;
+	}
+
+	/* El anillo que pulsa una vez, cuando la punta del relleno alcanza la marca. Termina en
+	   opacidad 0: sin animación (o sin soporte) ya quedó invisible, como si ya hubiera pulsado. */
+	.paso__marca::after {
+		content: '';
+		position: absolute;
+		inset: -6px;
+		z-index: -1;
+		border: 2px solid var(--brand-primary-deep);
+		border-radius: inherit;
+		opacity: 0;
+	}
+
+	.paso__texto {
+		display: grid;
+		gap: var(--space-1);
+		align-content: start;
+		padding-top: var(--space-1);
+	}
+
+	.paso__texto h3 {
+		color: var(--text-heading-dark);
+		font-weight: var(--fw-semibold);
+	}
+
+	.paso__texto p {
+		max-width: 42ch;
+	}
+
+	/* --- Escritorio sin la card fija (movimiento reducido o sin soporte): cada visual al lado de
+	   su paso, como el celular pero en dos columnas. La card fija (con movimiento) lo pisa más
+	   abajo. --- */
+	@media (min-width: 1024px) {
+		.paso {
+			grid-template-columns: var(--marca) minmax(0, 5fr) minmax(0, 6fr);
+			column-gap: var(--space-4);
+			align-items: start;
+		}
+	}
+
+	/* --- Movimiento --- */
+	@keyframes proceso-apagada {
+		from, to { opacity: 1; }
+	}
+
+	@keyframes proceso-icono-apagado {
+		from, to { color: var(--brand-primary-deep); }
+	}
+
+	/* El anillo se abre y se va mientras crece, una sola vez. */
+	@keyframes proceso-anillo {
+		0% { opacity: 0; scale: 0.7; }
+		35% { opacity: 0.6; }
+		100% { opacity: 0; scale: 1.7; }
+	}
+
+	/* Corren también con movimiento reducido, como el riel (la excepción está en Riel.astro). */
+	@supports (animation-timeline: view()) {
+		/* Cada marca está apagada hasta que la punta la alcanza (fill backwards: antes del
+		   tramo, apagada; después, la de base, encendida). */
+		.paso__marca::before {
+			animation: proceso-apagada linear backwards;
+			animation-timeline: view();
+			animation-range: cover calc(50vh - 8px) cover calc(50vh + 16px);
+		}
+
+		.paso__marca :global(svg) {
+			animation: proceso-icono-apagado linear backwards;
+			animation-timeline: view();
+			animation-range: cover calc(50vh - 8px) cover calc(50vh + 16px);
+		}
+
+		/* El pulso del anillo, en la misma marca en la que la punta enciende el ícono. Rango de
+		   160px (no los 48 de antes): con un scroll rápido, un tramo más corto se salteaba entero
+		   y el anillo quedaba a mitad de camino si el usuario paraba justo ahí. */
+		.paso__marca::after {
+			animation: proceso-anillo var(--curva-salida) both;
+			animation-timeline: view();
+			animation-range: cover calc(50vh - 8px) cover calc(50vh + 152px);
+		}
+	}
+
+	/* El texto del paso activo se aclara del resto. 0.76 es el piso: sobre este fondo deja el
+	   cuerpo en el gris de --text-muted-dark, que todavía pasa AA. */
+	@keyframes proceso-texto-activo {
+		0%, 100% { opacity: 0.76; }
+		12%, 88% { opacity: 1; }
+	}
+
+	/* El primero arranca activo y el último queda activo, como sus pantallas. */
+	@keyframes proceso-texto-primero {
+		0%, 88% { opacity: 1; }
+		100% { opacity: 0.76; }
+	}
+
+	@keyframes proceso-texto-ultimo {
+		0% { opacity: 0.76; }
+		12%, 100% { opacity: 1; }
+	}
+
+	/* --- Escritorio con movimiento: la card fija (la grilla está en Riel.astro). Cada texto es
+	   alto (el tramo de scroll de su paso) y define su timeline, con la línea que cuenta a media
+	   pantalla (view-timeline-inset). --- */
+	@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+		@supports (animation-timeline: view()) and (timeline-scope: none) {
+			.paso {
+				display: contents;
+			}
+
+			/* Marca y texto no llevan fila: con su columna fija, la grilla los pone solos en la
+			   fila siguiente de cada paso. Las pantallas y el marco ocupan todas las filas. */
+			.paso__marca {
+				grid-column: 1;
+			}
+
+			.paso__texto {
+				grid-column: 2;
+				min-height: 70vh;
+				padding-bottom: var(--space-6);
+				view-timeline: var(--paso) block;
+				view-timeline-inset: 45% 45%;
+				animation: proceso-texto-activo linear both;
+				animation-timeline: var(--paso);
+			}
+
+			.paso:first-child .paso__texto { animation-name: proceso-texto-primero; }
+			.paso:last-child .paso__texto { animation-name: proceso-texto-ultimo; }
+
+			/* El marco: la única card invertida, fija. Es el ::before del primer paso, que con
+			   display: contents igual genera su caja y cae en la grilla de la lista. Las cuatro
+			   pantallas (Pantalla.astro) van encima, transparentes: solo cambia el contenido. */
+			.paso:first-child::before {
+				content: '';
+				grid-column: 3;
+				grid-row: 1 / -1;
+				align-self: start;
+				position: sticky;
+				top: var(--fija-arriba);
+				height: var(--fija-alto);
+				border: 1px solid var(--border-dark);
+				border-radius: var(--radius-card);
+				background: var(--surface-card-dark);
+				box-shadow: var(--shadow-card);
+			}
+		}
+	}
+</style>
