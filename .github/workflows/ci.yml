@@ -1,0 +1,44 @@
+# CI mínimo: la misma red que en local. `npm run capturas` corre astro check, el build y toda la
+# suite de Playwright (Chromium, WebKit y Firefox), y sale con error si falla un chequeo.
+# Las capturas quedan como artefacto para mirarlas cuando algo falla.
+name: CI
+
+on:
+  push:
+    branches: [main, 'claude/**', 'cp-**']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  suite:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.16.0
+          cache: npm
+
+      - run: npm ci
+
+      - name: Navegadores de Playwright
+        run: npx playwright install --with-deps chromium webkit firefox
+
+      - name: Suite (check, build y capturas)
+        run: npm run capturas
+
+      - name: Capturas, si falló
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas
+          path: capturas/
+          retention-days: 7
