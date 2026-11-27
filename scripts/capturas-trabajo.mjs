@@ -131,7 +131,8 @@ async function revisarViaje(navegador, url, width) {
 		const contexto = await navegador.newContext({ viewport: { width, height: 480 }, reducedMotion: 'no-preference' });
 		const pagina = await contexto.newPage();
 		await pagina.goto(url, { waitUntil: 'load' });
-		await pagina.evaluate(() => (document.documentElement.style.scrollBehavior = 'auto'));
+		// Con la letra de reemplazo el bloque mide otra cosa: la barra se correría después del scroll.
+		await pagina.evaluate(() => document.fonts.ready.then(() => (document.documentElement.style.scrollBehavior = 'auto')));
 		return [contexto, pagina];
 	};
 	const estado = (pagina) =>
@@ -165,7 +166,9 @@ async function revisarViaje(navegador, url, width) {
 
 	// Scroll de golpe hasta pasar de largo el bloque: espera sin quedar a medias; al volver a verla, viaja una sola vez.
 	const [contexto2, p2] = await nuevaPagina();
-	await p2.evaluate(() => scrollTo(0, document.querySelector('#trabajo [data-mes]').getBoundingClientRect().top + scrollY - innerHeight * 0.2));
+	// Como en el primer caso: la barra 24 px debajo del borde. Con el bloque a un 20 % del alto (antes), a 768 y
+	// 1280 la barra ya quedaba a la vista salvo por el margen de 48 px del observer, y cualquier corrimiento la disparaba.
+	await p2.evaluate(() => scrollTo(0, document.querySelector('#trabajo [data-barra]').getBoundingClientRect().bottom + scrollY - innerHeight - 24));
 	await p2.waitForFunction(() => document.querySelector('#trabajo [data-numero]').textContent !== '0', null, { timeout: 3000 }).catch(() => {}); // arrancó el conteo; la barra todavía no entra
 	await p2.evaluate(() => scrollTo(0, document.querySelector('#trabajo [data-mes]').getBoundingClientRect().bottom + scrollY + 100));
 	await p2.waitForTimeout(3500);
