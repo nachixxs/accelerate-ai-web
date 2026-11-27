@@ -195,7 +195,7 @@ const links = [
 		z-index: -1;
 		border: 1px solid var(--border-light);
 		border-radius: var(--radius-pill);
-		background: var(--white);
+		background: var(--superficie);
 		box-shadow: 0 12px 32px rgba(15, 36, 80, 0.1), 0 2px 6px rgba(15, 23, 42, 0.04);
 	}
 
@@ -245,7 +245,7 @@ const links = [
 		inset: 0;
 		z-index: -1;
 		border-radius: inherit;
-		background: var(--blue-50);
+		background: var(--tinte);
 		opacity: 0;
 		transition: opacity 0.2s;
 	}
@@ -292,7 +292,7 @@ const links = [
 		min-height: 48px;
 		border: 1.5px solid var(--brand-primary-deep);
 		border-radius: inherit;
-		background: var(--white);
+		background: var(--superficie);
 		color: var(--brand-primary-deep);
 		font-size: var(--type-meta-size);
 		font-weight: var(--fw-semibold);
@@ -314,7 +314,7 @@ const links = [
 		z-index: 1;
 		border-color: var(--brand-primary-deep);
 		background: var(--brand-primary-deep);
-		color: var(--white);
+		color: var(--texto-sobre-accion);
 		clip-path: inset(0 100% 0 0);
 		transition:
 			clip-path 0.3s var(--curva-salida),
@@ -328,12 +328,12 @@ const links = [
 	}
 
 	.capsula__cta:active .capsula__cta-cara {
-		background: var(--blue-50);
+		background: var(--tinte);
 	}
 
 	.capsula__cta--lleno:active .capsula__cta-relleno {
-		border-color: var(--blue-800);
-		background: var(--blue-800);
+		border-color: var(--accion-hover);
+		background: var(--accion-hover);
 	}
 
 	/* --- El botón del menú: pastilla blanca con borde; "Cerrar" en navy. --- */
@@ -345,7 +345,7 @@ const links = [
 		padding-inline: 14px;
 		border: 1px solid var(--border-light);
 		border-radius: var(--radius-pill);
-		background: var(--white);
+		background: var(--superficie);
 		color: var(--text-heading-dark);
 		font: inherit;
 		font-size: var(--type-meta-size);
@@ -363,19 +363,19 @@ const links = [
 	}
 
 	.capsula__menu--cerrar {
-		border-color: var(--navy-950);
-		background: var(--navy-950);
-		color: var(--white);
+		border-color: var(--fondo-oscuro);
+		background: var(--fondo-oscuro);
+		color: var(--texto-sobre-oscuro);
 	}
 
 	/* Al presionar solo cambia el color (la marca no usa escala): azul muy claro con texto navy, y
 	   navy más claro con texto blanco en "Cerrar". Los dos pasan AA de sobra. */
 	.capsula__menu:active {
-		background: var(--blue-50);
+		background: var(--tinte);
 	}
 
 	.capsula__menu--cerrar:active {
-		background: var(--navy-800);
+		background: var(--fondo-oscuro-hover);
 	}
 
 	/* --- El menú: una card blanca en el lugar de la cápsula, como si se abriera hacia abajo. --- */
@@ -391,7 +391,7 @@ const links = [
 		overscroll-behavior: contain;
 		border: 1px solid var(--border-light);
 		border-radius: var(--radius-card-lg);
-		background: var(--white);
+		background: var(--superficie);
 		color: var(--text-heading-dark);
 		box-shadow: var(--shadow-card);
 	}
@@ -432,7 +432,7 @@ const links = [
 	}
 
 	.menu__lista a:active {
-		background: var(--blue-50);
+		background: var(--tinte);
 	}
 
 	.menu :global(.menu__flecha) {
@@ -450,7 +450,7 @@ const links = [
 		padding-inline: 24px;
 		border-radius: var(--radius-pill);
 		background: var(--brand-primary-deep);
-		color: var(--white);
+		color: var(--texto-sobre-accion);
 		font-weight: var(--fw-bold);
 		/* Sombra más corta que --shadow-boton (0 18 40): esa alcanza a oscurecer la nota de abajo
 		   y le baja el contraste. Misma marca (navy), menos alcance. */
@@ -516,11 +516,11 @@ const links = [
 		}
 
 		.capsula__menu:hover {
-			border-color: var(--slate-300);
+			border-color: var(--borde-neutro);
 		}
 
 		.menu__lista a:hover {
-			background: var(--blue-50);
+			background: var(--tinte);
 		}
 
 		/* Como los botones de las secciones (BotonWhatsApp.astro): se despega, lo cruza un brillo
@@ -543,13 +543,13 @@ const links = [
 		}
 
 		.capsula__cta:hover .capsula__cta-cara {
-			background: var(--blue-50);
+			background: var(--tinte);
 			transform: translateY(-2px) scale(1.04);
 		}
 
 		.capsula__cta--lleno:hover .capsula__cta-relleno {
-			border-color: var(--blue-800);
-			background: var(--blue-800);
+			border-color: var(--accion-hover);
+			background: var(--accion-hover);
 		}
 
 		.capsula__cta:hover .capsula__cta-cara::before {

@@ -95,12 +95,12 @@ import Icono from '../Icono.astro';
 	/* El :hover global (azul de la marca) no se lee sobre navy: se fija un cian más claro. El :hover va
 	   solo con puntero fino: en el celular se quedaría pegado después de tocar. */
 	.corta__link:active {
-		color: var(--cyan-200);
+		color: var(--acento-hover);
 	}
 
 	@media (hover: hover) and (pointer: fine) {
 		.corta__link:hover {
-			color: var(--cyan-200);
+			color: var(--acento-hover);
 		}
 	}
 
@@ -113,8 +113,8 @@ import Icono from '../Icono.astro';
 
 	/* La card es oscura pero no es .seccion--oscura: sin esto la selección sería la clara del fondo. */
 	.corta ::selection {
-		background: var(--blue-800);
-		color: var(--white);
+		background: var(--seleccion-sobre-oscuro);
+		color: var(--texto-sobre-oscuro);
 	}
 
 	.corta :focus-visible {

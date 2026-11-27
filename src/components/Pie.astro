@@ -177,7 +177,7 @@ const links = [
 		display: inline-flex;
 		align-items: center;
 		min-height: 44px;
-		background: linear-gradient(var(--cyan-300), var(--cyan-300)) no-repeat 0 calc(50% + 0.8em) / 0% 1px;
+		background: linear-gradient(var(--acento), var(--acento)) no-repeat 0 calc(50% + 0.8em) / 0% 1px;
 		color: var(--text-body-light);
 		font-size: var(--type-meta-size);
 		transition: color 0.2s, background-size 0.25s var(--curva-salida);
@@ -186,7 +186,7 @@ const links = [
 	/* Feedback al apretar: cambia de color rápido; al soltar, vuelve con la transición de arriba
 	   (0.2s), más lenta que la de presionar. */
 	.pie__link:active {
-		color: var(--cyan-300);
+		color: var(--acento);
 		transition: color 0.12s var(--curva-salida);
 	}
 
@@ -211,14 +211,14 @@ const links = [
 		height: 40px;
 		border: 1px solid var(--border-dark);
 		border-radius: 12px;
-		color: var(--cyan-300);
+		color: var(--acento);
 		transition: border-color 0.2s;
 	}
 
 	/* Feedback al apretar, igual que el hover pero más rápido: al soltar vuelve con la transición
 	   de reposo de cada elemento (0.2s), más lenta que la de presionar (0.12s). */
 	:is(.pie__contacto, .pie__red):active .pie__contacto-icono {
-		border-color: var(--cyan-300);
+		border-color: var(--acento);
 		transition: border-color 0.12s var(--curva-salida);
 	}
 
@@ -289,7 +289,7 @@ const links = [
 		color: var(--text-body-light);
 		font-size: var(--type-meta-size);
 		text-decoration: underline;
-		text-decoration-color: var(--cyan-300);
+		text-decoration-color: var(--acento);
 		text-decoration-thickness: 1px;
 		text-underline-offset: 4px;
 	}
@@ -315,8 +315,8 @@ const links = [
 	/* Al apretar solo cambia el color (la marca no usa escala): borde cian y fondo navy más claro,
 	   texto claro encima (AA). Rápido al presionar (0,12 s), más lento al soltar (0,2 s). */
 	.pie__arriba:active {
-		border-color: var(--cyan-300);
-		background: var(--navy-800);
+		border-color: var(--acento);
+		background: var(--fondo-oscuro-hover);
 		transition-duration: 0.12s;
 	}
 
@@ -328,7 +328,7 @@ const links = [
 	}
 
 	.pie__arriba :global(svg) {
-		color: var(--cyan-300);
+		color: var(--acento);
 		transition: transform 0.2s var(--curva-salida);
 	}
 
@@ -339,7 +339,7 @@ const links = [
 		}
 
 		:is(.pie__contacto, .pie__red):hover .pie__contacto-icono {
-			border-color: var(--cyan-300);
+			border-color: var(--acento);
 		}
 
 		.pie__contacto:hover .pie__contacto-dato {
@@ -347,7 +347,7 @@ const links = [
 		}
 
 		.pie__arriba:hover {
-			border-color: var(--cyan-300);
+			border-color: var(--acento);
 		}
 
 		.pie__privacidad:hover {
