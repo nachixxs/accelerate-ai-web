@@ -1,4 +1,6 @@
-/* Copiado tal cual de .claude/skills/accelerate-ai-design/tokens/colors.css. Si cambia la marca, se vuelve a copiar. */
+/* Base: copia de .claude/skills/accelerate-ai-design/tokens/colors.css. Alineada a la paleta Navy de la web
+   (Colo, 26/11/2026; notas\marca\identidad-visual-colo-2026-11-30\marca-accelerate.md §2): cambia
+   --border-light y se suma el bloque "Navy formal" del final. Si la marca se vuelve a copiar, conservar ese bloque. */
 :root{
 /* --- rampa azul --- */
 --blue-50:#eef4ff;--blue-100:#dce8fe;--blue-200:#b7d1fd;--blue-300:#89b2fb;--blue-400:#588ff8;--blue-500:#3a7cf5;--blue-600:#2971f2;--blue-700:#1f57c2;--blue-800:#1a4396;--blue-900:#173872;--blue-950:#0f2450;
@@ -23,8 +25,15 @@
 --text-heading-light:#ffffff;
 --text-body-light:#c4cee0;
 --text-muted-light:#8a97b3;
---border-light:#dde3ea;
+--border-light:#dbe4f3;   /* Navy: era #dde3ea */
 --border-dark:#233150;
+
+/* --- Navy formal: lo que la tabla de Colo suma a la paleta de la skill --- */
+--surface-dark-end:#18284a;     /* fin del degradé 160° del fondo oscuro (arranca en --surface-dark) */
+--text-strong-light:#e2e8f5;    /* texto sobre oscuro, segundo nivel (entre título y cuerpo) */
+--text-soft-dark:#475569;       /* texto sobre claro, tercer nivel (entre cuerpo y secundario) */
+--border-light-soft:#e2e8f0;    /* segundo borde claro */
+--border-dark-strong:#2c3d62;   /* segundo borde oscuro, más marcado que --border-dark */
 
 /* --- identidad: capas del isotipo --- */
 --mark-front:#2971f2;--mark-mid:#4e88f0;--mark-back:#a1bbe9;

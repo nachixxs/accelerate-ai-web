@@ -81,8 +81,8 @@ body { timeline-scope: --s-resolvemos, --s-sistemas, --s-proceso, --s-tiempo, --
 :root { --espacio-seccion: 80px; }
 .seccion { padding-block: var(--espacio-seccion); }
 
-/* Los dos fondos de la marca: claro (el del body) y oscuro, para el cierre. */
-.seccion--oscura { background: var(--surface-dark); color: var(--text-body-light); }
+/* Los dos fondos de la marca: claro (el del body) y oscuro (el degradé Navy), para sistemas, cierre y pie. */
+.seccion--oscura { background: var(--fondo-seccion-oscura); color: var(--text-body-light); }
 .seccion--oscura :is(h1, h2, h3) { color: var(--text-heading-light); }
 .seccion--oscura :focus-visible { outline-color: var(--brand-accent); }
 .seccion--oscura .t-eyebrow { color: var(--brand-accent); }
