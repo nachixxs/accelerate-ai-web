@@ -254,9 +254,17 @@ async function revisarCalculadora(pagina, width, height) {
 	return fallas;
 }
 
+// Un chequeo en cuarentena lleva un tercer elemento, el motivo (con su nota en ESTADO): si falla se
+// imprime y se cuenta aparte, pero no pone la suite en rojo. Nunca se borra: cuando pase siempre, sale.
+let cuarentena = 0;
 function imprimir(titulo, chequeos) {
 	console.log(`\n${titulo}`);
-	for (const [ok, texto] of chequeos) {
+	for (const [ok, texto, motivo] of chequeos) {
+		if (!ok && motivo) {
+			console.log(`  CUARENTENA ${texto} (${motivo})`);
+			cuarentena++;
+			continue;
+		}
 		console.log(`  ${ok ? 'ok   ' : 'FALLA'} ${texto}`);
 		if (!ok) fallas++;
 	}
@@ -310,5 +318,5 @@ imprimir('open graph', [
 ]);
 
 await navegador.close(), await servidor.stop();
-console.log(`\nCapturas en capturas/. ${fallas ? `${fallas} chequeo(s) fallaron.` : 'Todos los chequeos pasan.'}`);
+console.log(`\nCapturas en capturas/. ${fallas ? `${fallas} chequeo(s) fallaron.` : 'Todos los chequeos pasan.'}${cuarentena ? ` ${cuarentena} en cuarentena fallaron (no cuentan).` : ''}`);
 process.exitCode = fallas ? 1 : 0;
