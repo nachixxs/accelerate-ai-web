@@ -1,11 +1,10 @@
 # accelerate-ai-web
 
-One-page Astro site for Accelerate.ai, an agency that builds custom software for small businesses.
+One-page Astro site for Accelerate.ar, an agency that builds custom software for small businesses.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![Node 22.12 or later](https://img.shields.io/badge/node-%E2%89%A522.12-339933)](package.json)
 
-**Status:** in development, not published. There is no live URL yet, and the domain in
-`src/dominio.mjs` is a placeholder.
+**Status:** domain set to `accelerate.com.ar`, not live yet (hosting is not connected).
 
 <img src="docs/img/escritorio-1280.png" width="640" alt="The landing at 1280 px: the headline &quot;Tu equipo deja de copiar y pegar&quot;, the WhatsApp button and a dashboard of a business with sales, orders and a weekly chart"> <img src="docs/img/celular-360.png" width="180" alt="The same first screen on a 360 px phone: the header with the WhatsApp icon and the menu, the headline and the button, with the dashboard below">
 
@@ -171,11 +170,13 @@ it, Cloudflare Pages serves the home page with a 200 on any route.
 
 ## Limitations and next steps
 
-- **Not published.** Hosting is not connected and the domain is a placeholder
-  (`accelerate-ai.example`). Until it changes, the canonical link and the Open Graph URLs point
-  to it and link previews will not work, and `/legal` shows a `[MAIL]` placeholder. Publishing means
-  changing one value, `DOMINIO` in `src/dominio.mjs`: the site URL and the contact mail derive from it.
-- **No CI.** There is no `.github/` folder, so the suite only runs on a developer's machine.
+- **Not published yet.** The domain is set (`accelerate.com.ar`, in `DOMINIO` in `src/dominio.mjs`: the
+  site URL, the canonical link, Open Graph, `robots.txt` and the sitemap derive from it), but hosting
+  is not connected and the contact mail (`MAIL`, same file) is still missing, so `/legal` shows a
+  `[MAIL]` placeholder. The agency was renamed from Accelerate.ai: the drawn logo, the favicons and
+  `og.jpg` still show the old name until the new artwork arrives.
+- **CI** (`.github/workflows/ci.yml`) runs `npm run capturas` on every push to `main`, `claude/**`
+  and `cp-**` and on pull requests.
 - **High contrast is emulated** with Playwright's `forcedColors`, not tested on Windows.
 - **Some components are long**: `MockPanel` is 1,230 lines, `ComoTrabajamos` 962, `MockOrdenes`
   728. Each mixes markup, styles and its script. Next step: split them.
@@ -183,7 +184,7 @@ it, Cloudflare Pages serves the home page with a 200 on any route.
 
 ## License
 
-[MIT](LICENSE). It covers the source code only. The Accelerate.ai name and logo, the images in
+[MIT](LICENSE). It covers the source code only. The Accelerate.ar name and logo, the images in
 `src/assets/identidad/`, `src/assets/trabajo/`, `docs/img/` and `public/` (`og.jpg` and the
 favicons), and the texts of the site
 are not covered: all rights reserved.

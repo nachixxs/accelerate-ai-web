@@ -1,7 +1,7 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
 
-import { DOMINIO, PROVISORIO, SITIO } from './src/dominio.mjs';
+import { MAIL, SITIO } from './src/dominio.mjs';
 // SITIO (la URL pública) arma las URL completas de Open Graph, que WhatsApp necesita para mostrar
 // la imagen. El dominio se cambia en un solo lugar: src/dominio.mjs.
 
@@ -35,11 +35,11 @@ export default defineConfig({
 	],
 	integrations: [
 		{
-			name: 'aviso-dominio-provisorio',
+			name: 'aviso-mail-pendiente',
 			hooks: {
 				'astro:build:done': ({ logger }) => {
-					if (PROVISORIO) {
-						logger.warn(`El dominio es provisorio (${DOMINIO}): la vista previa de WhatsApp no va a funcionar y /legal tiene marcadores ([MAIL]) que no se pueden publicar. Se cambia en un solo lugar: DOMINIO en src/dominio.mjs.`);
+					if (!MAIL) {
+						logger.warn('Falta el mail de contacto: /legal tiene el marcador [MAIL] y no se puede publicar. Se carga en un solo lugar: MAIL en src/dominio.mjs.');
 					}
 				},
 			},
