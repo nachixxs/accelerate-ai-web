@@ -1,0 +1,74 @@
+---
+// Pantalla 4, soporte: el pedido y la respuesta, que la da la agencia (el avatar de la marca,
+// sobre el globo azul oscuro).
+import { Image } from 'astro:assets';
+import Icono from '../Icono.astro';
+import Pantalla from './Pantalla.astro';
+import avatar from '../../assets/identidad/avatar-claro.png';
+---
+
+<Pantalla numero={4} titulo="Soporte">
+	<div class="soporte">
+		<p class="soporte__pedido">¿Podemos sumar el CUIT en las órdenes?</p>
+		<p class="soporte__respuesta">
+			<Image src={avatar} alt="" width={48} class="soporte__quien" />
+			Listo, ya aparece en cada orden.
+		</p>
+	</div>
+	<span class="soporte__mejora">
+		<Icono nombre="arrow-up-right-bold" size={16} />
+		El sistema cambia con tu negocio
+	</span>
+</Pantalla>
+
+<style>
+	.soporte {
+		display: grid;
+		gap: 8px;
+	}
+
+	.soporte p {
+		max-width: 30ch;
+		padding: 10px 14px;
+		border-radius: var(--radius-card);
+	}
+
+	.soporte__pedido {
+		justify-self: start;
+		border: 1px solid var(--p-borde);
+		border-bottom-left-radius: var(--radius-input);
+		color: var(--p-titulo);
+	}
+
+	.soporte__respuesta {
+		justify-self: end;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		border-bottom-right-radius: var(--radius-input);
+		background: var(--brand-primary-deep);
+		color: var(--texto-sobre-accion-tinte);
+	}
+
+	.soporte__quien {
+		flex: none;
+		width: 24px;
+		height: 24px;
+		border-radius: 50%;
+	}
+
+	/* Escritorio con la card fija: se arma mientras su paso cruza la mitad. */
+	@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+		@supports (animation-timeline: view()) and (timeline-scope: none) {
+			.soporte p,
+			.soporte__mejora {
+				animation: entrar-corto var(--curva-salida) both;
+				animation-timeline: --paso-4;
+			}
+
+			.soporte__pedido { animation-range: cover 8% cover 20%; }
+			.soporte__respuesta { animation-range: cover 22% cover 34%; }
+			.soporte__mejora { animation-range: cover 36% cover 46%; }
+		}
+	}
+</style>

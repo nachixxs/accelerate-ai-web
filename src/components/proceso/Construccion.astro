@@ -1,0 +1,116 @@
+---
+// Pantalla 3, construcción: las tres semanas, la bandera de la demo a mitad de camino y las tareas.
+import Icono from '../Icono.astro';
+import Pantalla from './Pantalla.astro';
+---
+
+<Pantalla numero={3} titulo="Construcción">
+	<div class="semanas">
+		<span class="semanas__demo"><Icono nombre="flag-duotone" size={14} /> Demo</span>
+		<span class="semanas__tramo" style="--i: 0">Semana 1</span>
+		<span class="semanas__tramo" style="--i: 1">Semana 2</span>
+		<span class="semanas__tramo" style="--i: 2">Semana 3</span>
+	</div>
+	<ul class="tareas">
+		<li style="--i: 0"><Icono nombre="check-circle-duotone" size={18} />Lo que hoy anotás a mano, cargado</li>
+		<li style="--i: 1"><Icono nombre="check-circle-duotone" size={18} />Demo: lo probás y ajustamos</li>
+		<li style="--i: 2"><Icono nombre="check-circle-duotone" size={18} />Listo para tu equipo</li>
+	</ul>
+</Pantalla>
+
+<style>
+	.semanas {
+		position: relative;
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 4px;
+		padding-top: 36px;
+	}
+
+	.semanas__tramo {
+		/* Sin min-width: 0 un ítem de grilla no baja de su ancho de contenido (aunque la columna
+		   sea 1fr): con la letra más grande, "Semana 3" sin poder bajar de línea empujaba la
+		   grilla entera y aparecía scroll horizontal. */
+		min-width: 0;
+		padding: 8px 2px;
+		border-radius: 8px;
+		background: var(--tinte-fuerte);
+		color: var(--accion-fuerte);
+		/* min() y no rem solo: "letra grande" (Android/iOS) infla el rem pero no el vw, así que
+		   el tope en vw evita que "Semana" desborde su tramo cuando crece la fuente del sistema. */
+		font-size: min(0.8125rem, 3.6vw);
+		font-weight: var(--fw-semibold);
+		text-align: center;
+	}
+
+	.semanas__tramo:nth-of-type(2) { border-radius: var(--radius-pill) 8px 8px var(--radius-pill); }
+	.semanas__tramo:nth-of-type(4) { border-radius: 8px var(--radius-pill) var(--radius-pill) 8px; }
+
+	.semanas__demo {
+		position: absolute;
+		top: 0;
+		left: 50%;
+		translate: -50% 0;
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		padding: 4px 10px;
+		border-radius: var(--radius-pill);
+		background: var(--acento);
+		color: var(--texto-sobre-acento);
+		font-size: 0.8125rem;
+		font-weight: var(--fw-bold);
+		box-shadow: var(--shadow-elevada);
+	}
+
+	.tareas {
+		display: grid;
+		gap: 8px;
+	}
+
+	.tareas li {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.tareas :global(svg) {
+		flex: none;
+		color: var(--p-acento);
+	}
+
+	/* --- Movimiento --- */
+	/* Recorte de izquierda a derecha y no scaleX: así "Semana" no se aplasta mientras avanza. */
+	@keyframes proceso-tramo {
+		from { clip-path: inset(0 100% 0 0); }
+		to { clip-path: inset(0 0 0 0); }
+	}
+
+	/* Celular y tablet, con el view() de la pantalla (--pantalla, en Pantalla.astro). */
+	@media (prefers-reduced-motion: no-preference) and (max-width: 1023px) {
+		@supports (animation-timeline: view()) {
+			.semanas__tramo {
+				animation: proceso-tramo var(--curva-salida) both;
+				animation-timeline: --pantalla;
+				animation-range: cover calc(30% + var(--i) * 8%) cover calc(40% + var(--i) * 8%);
+			}
+		}
+	}
+
+	/* Escritorio con la card fija: se arma mientras su paso cruza la mitad. */
+	@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+		@supports (animation-timeline: view()) and (timeline-scope: none) {
+			.semanas__tramo {
+				animation: proceso-tramo var(--curva-salida) both;
+				animation-timeline: --paso-3;
+				animation-range: cover calc(8% + var(--i) * 14%) cover calc(22% + var(--i) * 14%);
+			}
+
+			.tareas li {
+				animation: entrar-corto var(--curva-salida) both;
+				animation-timeline: --paso-3;
+				animation-range: cover calc(20% + var(--i) * 14%) cover calc(30% + var(--i) * 14%);
+			}
+		}
+	}
+</style>
