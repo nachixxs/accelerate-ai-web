@@ -37,7 +37,8 @@ The home page has no `<link rel="stylesheet">`: Astro inlines the CSS (`build.in
 | Path | What lives there |
 | --- | --- |
 | `src/components/secciones/` | One component per page section (`Portada`, `Rubros`, `QueResolvemos`, `SistemasAMedida`, `PrimerTrabajo`, `ComoTrabajamos`, `TuTiempo`, `PreguntasFrecuentes`, `Cierre`). |
-| `src/components/mocks/` | The animated product mockups: `MockPanel` (hero dashboard), `MockOrdenes`, `MockCaja`, `MockStock`. |
+| `src/components/mocks/` | The animated product mockups: `MockPanel` (hero dashboard: the window and its layout), its parts `PanelCifras`, `PanelGrafico`, `PanelMovimientos`, `PanelModulos` and `PanelAviso`, and `MockOrdenes`, `MockCaja`, `MockStock`. |
+| `src/components/proceso/` | The pieces of `#proceso` (`ComoTrabajamos`): `Riel`, `Paso`, `Pantalla` and one component per step screen (`Auditoria`, `Propuesta`, `Construccion`, `Soporte`). |
 | `src/components/trabajo/` | The pieces of `#trabajo`: phones, conversation, selector, the simulated month. |
 | `src/components/tiempo/` | The calculator in `#tiempo`: controls and the odometer result, each with its `.ts`. |
 | `src/components/legal/` | Text blocks of `/legal`. |
