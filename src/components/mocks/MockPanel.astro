@@ -130,7 +130,7 @@ const movimientos = [
 						<svg viewBox={`0 0 ${ANCHO} ${ALTO}`} preserveAspectRatio="none" aria-hidden="true">
 							<defs>
 								<linearGradient id="tablero-area" x1="0" y1="0" x2="0" y2="1">
-									<stop offset="0" style="stop-color: var(--blue-900)" />
+									<stop offset="0" style="stop-color: var(--fondo-azul)" />
 									<stop offset="1" style="stop-color: var(--surface-card-dark)" />
 								</linearGradient>
 							</defs>
@@ -334,7 +334,7 @@ const movimientos = [
 			inset: 28px 8px 48px;
 			z-index: -1;
 			border-radius: var(--radius-card-lg);
-			background: var(--cyan-400);
+			background: var(--acento-vivo);
 			filter: blur(28px);
 			opacity: 0;
 			transition: opacity 0.3s ease-out;
@@ -363,7 +363,7 @@ const movimientos = [
 		border: 1px solid var(--border-dark);
 		border-radius: var(--radius-card-lg);
 		background: var(--surface-card-dark);
-		box-shadow: 0 32px 80px rgba(15, 36, 80, 0.28), 0 8px 24px rgba(15, 23, 42, 0.12);
+		box-shadow: 0 32px 80px rgb(var(--tinte-sombra) / 0.28), 0 8px 24px rgb(var(--tinte-sombra-neutra) / 0.12);
 		color: var(--text-body-light);
 		font-size: 0.875rem;
 		line-height: 1.35;
@@ -436,8 +436,8 @@ const movimientos = [
 	}
 
 	.modulo--activo {
-		background: var(--blue-950);
-		color: var(--blue-100);
+		background: var(--fondo-azul-oscuro);
+		color: var(--texto-sobre-azul);
 	}
 
 	.modulo__aviso {
@@ -447,8 +447,8 @@ const movimientos = [
 		height: 22px;
 		padding-inline: 8px;
 		border-radius: var(--radius-pill);
-		background: var(--cyan-300);
-		color: var(--navy-950);
+		background: var(--acento);
+		color: var(--texto-sobre-acento);
 		font-size: 0.8125rem;
 		font-weight: var(--fw-bold);
 		line-height: 1;
@@ -526,7 +526,7 @@ const movimientos = [
 	}
 
 	.periodo__opcion--activa {
-		color: var(--white);
+		color: var(--texto-sobre-oscuro);
 	}
 
 	/* --- Las tres cifras. En el celular, las ventas a lo ancho y las otras dos abajo. --- */
@@ -544,7 +544,7 @@ const movimientos = [
 		padding: 12px;
 		border: 1px solid transparent;
 		border-radius: var(--radius-badge);
-		background: var(--navy-850);
+		background: var(--fondo-oscuro-tarjeta);
 		transition: border-color 0.2s ease, translate 0.25s var(--curva-salida);
 	}
 
@@ -578,7 +578,7 @@ const movimientos = [
 	}
 
 	.cifra__variacion {
-		color: var(--cyan-300);
+		color: var(--acento);
 		font-size: 0.8125rem;
 		font-weight: var(--fw-semibold);
 		text-wrap: balance;
@@ -612,7 +612,7 @@ const movimientos = [
 	}
 
 	.grafico__linea {
-		stroke: var(--cyan-400);
+		stroke: var(--acento-vivo);
 		stroke-width: 2.5px;
 		stroke-linecap: round;
 		stroke-linejoin: round;
@@ -639,7 +639,7 @@ const movimientos = [
 		content: '';
 		position: absolute;
 		inset: 0 auto 0 0;
-		border-left: 1px dashed var(--blue-400);
+		border-left: 1px dashed var(--dato-2);
 	}
 
 	.grafico--activo .grafico__guia {
@@ -653,7 +653,7 @@ const movimientos = [
 		width: 12px;
 		height: 12px;
 		border-radius: 50%;
-		background: var(--cyan-400);
+		background: var(--acento-vivo);
 		box-shadow: 0 0 0 3px var(--surface-card-dark);
 		transform: translate(-50%, -50%);
 	}
@@ -668,13 +668,13 @@ const movimientos = [
 		transition: translate 0.2s var(--curva-salida);
 		padding: 4px 12px;
 		border-radius: var(--radius-pill);
-		background: var(--cyan-300);
-		color: var(--navy-950);
+		background: var(--acento);
+		color: var(--texto-sobre-acento);
 		font-size: 0.8125rem;
 		font-weight: var(--fw-bold);
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
-		box-shadow: 0 8px 20px rgba(2, 6, 18, 0.4);
+		box-shadow: 0 8px 20px rgb(var(--tinte-sombra-oscura) / 0.4);
 	}
 
 	.grafico__marcador--derecha .grafico__etiqueta {
@@ -729,7 +729,7 @@ const movimientos = [
 	}
 
 	.movimiento--nuevo {
-		background: rgba(34, 211, 238, 0.08);
+		background: rgb(var(--acento-vivo-canales) / 0.08);
 	}
 
 	/* El fondo recién llegado se apaga con un ::before que solo cambia de opacidad, en vez de
@@ -741,7 +741,7 @@ const movimientos = [
 		inset: 0;
 		z-index: -1;
 		border-radius: inherit;
-		background-color: rgba(34, 211, 238, 0.16);
+		background-color: rgb(var(--acento-vivo-canales) / 0.16);
 		opacity: 0;
 		pointer-events: none;
 	}
@@ -752,13 +752,13 @@ const movimientos = [
 		width: 36px;
 		height: 36px;
 		border-radius: 12px;
-		background: var(--navy-850);
-		color: var(--blue-300);
+		background: var(--fondo-oscuro-tarjeta);
+		color: var(--dato);
 	}
 
 	.movimiento--nuevo .movimiento__icono {
-		background: var(--cyan-300);
-		color: var(--navy-950);
+		background: var(--acento);
+		color: var(--texto-sobre-acento);
 	}
 
 	.movimiento__texto {
@@ -796,8 +796,8 @@ const movimientos = [
 		max-width: calc(100% - 32px);
 		padding: 12px 16px;
 		border-radius: var(--radius-pill);
-		background: var(--cyan-300);
-		color: var(--navy-950);
+		background: var(--acento);
+		color: var(--texto-sobre-acento);
 		font-size: 0.8125rem;
 		font-weight: var(--fw-semibold);
 		line-height: 1.2;
@@ -820,7 +820,7 @@ const movimientos = [
 		padding: 12px 16px 12px 12px;
 		border: 1px solid var(--border-light);
 		border-radius: var(--radius-card);
-		background: var(--white);
+		background: var(--superficie);
 		color: var(--text-heading-dark);
 		font-size: 0.875rem;
 		font-weight: var(--fw-semibold);
@@ -845,7 +845,7 @@ const movimientos = [
 		width: 40px;
 		height: 40px;
 		border-radius: 12px;
-		background: var(--blue-50);
+		background: var(--tinte);
 		color: var(--brand-primary-deep);
 	}
 
@@ -922,7 +922,7 @@ const movimientos = [
 			left: 12px;
 			height: 40px;
 			border-radius: 12px;
-			background: var(--blue-950);
+			background: var(--fondo-azul-oscuro);
 			transition: transform 0.25s var(--curva-salida);
 		}
 
@@ -951,7 +951,7 @@ const movimientos = [
 		.modulos:has(.modulo:nth-child(6):hover)::before { transform: translateY(220px); }
 
 		.modulo:hover {
-			color: var(--blue-100);
+			color: var(--texto-sobre-azul);
 		}
 
 		.modulos:has(.modulo:hover) .modulo--activo:not(:hover) {
@@ -1004,7 +1004,7 @@ const movimientos = [
 		}
 
 		.periodo__opcion:last-child:hover {
-			color: var(--white);
+			color: var(--texto-sobre-oscuro);
 		}
 
 		.cifra:hover {
@@ -1013,7 +1013,7 @@ const movimientos = [
 		}
 
 		.movimiento:hover {
-			background-color: var(--navy-850);
+			background-color: var(--fondo-oscuro-tarjeta);
 		}
 	}
 

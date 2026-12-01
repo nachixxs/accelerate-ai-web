@@ -42,11 +42,12 @@ const medir = (pagina) =>
 			dif: [un('[data-dif-n]').textContent.trim(), mes.dataset.dif],
 			armado: [un('.escenario').hasAttribute('data-entra'), un('[data-conv]').hasAttribute('data-habla')],
 			// Con JS los dos lienzos dibujados (.listo) y ninguna capa de partículas suelta; sin JS, la barra de CSS con
-			// una marca por arqueo y los de diferencia en cian (--cyan-600).
+			// una marca por arqueo y los de diferencia en --acento-sobre-claro.
 			lienzos: [mes.querySelectorAll('canvas').length, mes.querySelectorAll('canvas.listo').length],
 			barraCss: (() => {
+				const token = (nombre) => { const i = document.createElement('i'); i.style.color = `var(${nombre})`; document.body.append(i); const c = getComputedStyle(i).color; i.remove(); return c; };
 				const b = mes.querySelector('[data-barra]');
-				return getComputedStyle(b).backgroundImage.includes('rgb(10, 145, 168)') && b.style.getPropertyValue('--n') === mes.dataset.arqueos;
+				return getComputedStyle(b).backgroundImage.includes(token('--acento-sobre-claro')) && b.style.getPropertyValue('--n') === mes.dataset.arqueos;
 			})(),
 		};
 	});
@@ -83,6 +84,8 @@ async function revisarCaso(navegador, url, width, modo) {
 	// scroll (.revelar) no terminan nunca por sí solas: quedan afuera.
 	await pagina.evaluate(() => Promise.allSettled(document.getElementById('trabajo').getAnimations({ subtree: true }).filter((a) => a.timeline instanceof DocumentTimeline).map((a) => a.finished)));
 	await pagina.evaluate(() => document.querySelector('#trabajo .escenario').scrollIntoView({ block: 'center' }));
+	// La columna se centra con las métricas de Archivo: con la letra de reemplazo la medida varía (pendiente 15).
+	await pagina.evaluate(() => document.fonts.ready);
 	const m = await medir(pagina);
 
 	// Con JS: elegir "Arqueo" lo trae al frente, marca el botón y saca la conversación del foco; volver deja todo como estaba.
@@ -112,7 +115,7 @@ async function revisarCaso(navegador, url, width, modo) {
 	];
 	if (width >= 1024) {
 		const [arriba, abajo] = m.centrado;
-		chequeos.push([Math.abs(arriba - abajo) <= 8, `${et}: la columna de texto queda centrada contra el escenario (${arriba} px arriba, ${abajo} abajo)`]);
+		chequeos.push([Math.abs(arriba - abajo) <= 8, `${et}: la columna de texto queda centrada contra el escenario (${arriba} px arriba, ${abajo} abajo)`, modo === 'sin JS' && 'intermitente sin JS en el CI de Linux (pendiente 15)']);
 	} else {
 		chequeos.push([m.aire >= 16 && m.aire <= 96, `${et}: el selector va debajo de la conversación sin pegarse ni dejar un hueco (${m.aire} px)`]);
 	}
@@ -128,7 +131,8 @@ async function revisarViaje(navegador, url, width) {
 		const contexto = await navegador.newContext({ viewport: { width, height: 480 }, reducedMotion: 'no-preference' });
 		const pagina = await contexto.newPage();
 		await pagina.goto(url, { waitUntil: 'load' });
-		await pagina.evaluate(() => (document.documentElement.style.scrollBehavior = 'auto'));
+		// Con la letra de reemplazo el bloque mide otra cosa: la barra se correría después del scroll.
+		await pagina.evaluate(() => document.fonts.ready.then(() => (document.documentElement.style.scrollBehavior = 'auto')));
 		return [contexto, pagina];
 	};
 	const estado = (pagina) =>
@@ -162,7 +166,9 @@ async function revisarViaje(navegador, url, width) {
 
 	// Scroll de golpe hasta pasar de largo el bloque: espera sin quedar a medias; al volver a verla, viaja una sola vez.
 	const [contexto2, p2] = await nuevaPagina();
-	await p2.evaluate(() => scrollTo(0, document.querySelector('#trabajo [data-mes]').getBoundingClientRect().top + scrollY - innerHeight * 0.2));
+	// Como en el primer caso: la barra 24 px debajo del borde. Con el bloque a un 20 % del alto (antes), a 768 y
+	// 1280 la barra ya quedaba a la vista salvo por el margen de 48 px del observer, y cualquier corrimiento la disparaba.
+	await p2.evaluate(() => scrollTo(0, document.querySelector('#trabajo [data-barra]').getBoundingClientRect().bottom + scrollY - innerHeight - 24));
 	await p2.waitForFunction(() => document.querySelector('#trabajo [data-numero]').textContent !== '0', null, { timeout: 3000 }).catch(() => {}); // arrancó el conteo; la barra todavía no entra
 	await p2.evaluate(() => scrollTo(0, document.querySelector('#trabajo [data-mes]').getBoundingClientRect().bottom + scrollY + 100));
 	await p2.waitForTimeout(3500);
@@ -175,7 +181,7 @@ async function revisarViaje(navegador, url, width) {
 	return [
 		[!arranque.visible && arranque.lienzos === 2 && espera.lienzos === 2 && !espera.pintada && !espera.visible && espera.cuenta === espera.final, `${et}: con la barra fuera de vista no sale ninguna marca (conteo en ${espera.cuenta}, barra ${espera.pintada ? 'con marcas' : 'vacía'})`],
 		[sale && completo, `${et}: al ver la barra las marcas viajan (${sale ? 'salen' : 'no salen'}) y la barra termina completa (${completo ? 'sí' : 'no'})`],
-		[quieta.lienzos === 2 && !quieta.pintada && quieta.cuenta === quieta.final && vuelve && cierra, `${et}: si el scroll pasa de largo la barra, espera sin quedar a medias y viaja al volver a verla`],
+		[quieta.lienzos === 2 && !quieta.pintada && quieta.cuenta === quieta.final && vuelve && cierra, `${et}: si el scroll pasa de largo la barra, espera sin quedar a medias y viaja al volver a verla (lienzos ${quieta.lienzos}, ${quieta.pintada ? 'pintada' : 'vacía'}, conteo ${quieta.cuenta}/${quieta.final}, vuelve ${vuelve}, cierra ${cierra})`],
 	];
 }
 

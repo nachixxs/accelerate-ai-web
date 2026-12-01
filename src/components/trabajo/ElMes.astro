@@ -91,27 +91,27 @@ const ok = (((mes.arqueos - mes.conDiferencia) / mes.arqueos) * 100).toFixed(3);
 
 	/* Los colores de las marcas los lee el script de acá: cada lienzo, los suyos. */
 	.mes__lienzo--campo {
-		--marca: var(--blue-300);
+		--marca: var(--dato);
 		--marca-nueva: var(--brand-primary-deep); /* la tinta fresca de la marca que acaba de nacer */
 	}
 
 	.mes__lienzo--barra {
-		--marca: var(--slate-400);
-		--marca-dif: var(--cyan-600);
+		--marca: var(--trazo-neutro);
+		--marca-dif: var(--acento-sobre-claro);
 	}
 
 	/* Sin JavaScript el lienzo queda en blanco: una textura de puntos ocupa su lugar en el campo y, en la
 	   barra, las 104 marcas exactas (máscara) con las que no cuadraron en cian y más altas. */
 	.mes__lienzo:not(.listo) {
 		min-height: 192px;
-		background: radial-gradient(circle, var(--blue-300) 2px, transparent 2.5px) 0 0 / 8px 8px;
+		background: radial-gradient(circle, var(--dato) 2px, transparent 2.5px) 0 0 / 8px 8px;
 	}
 
 	.mes__lienzo--barra:not(.listo) {
 		min-height: 24px;
 		background:
-			linear-gradient(var(--slate-400), var(--slate-400)) 0 100% / var(--ok) 16px no-repeat,
-			linear-gradient(var(--cyan-600), var(--cyan-600)) 100% 0 / calc(100% - var(--ok)) 100% no-repeat;
+			linear-gradient(var(--trazo-neutro), var(--trazo-neutro)) 0 100% / var(--ok) 16px no-repeat,
+			linear-gradient(var(--acento-sobre-claro), var(--acento-sobre-claro)) 100% 0 / calc(100% - var(--ok)) 100% no-repeat;
 		-webkit-mask-image: repeating-linear-gradient(90deg, #000 0 calc(50% / var(--n)), transparent 0 calc(100% / var(--n)));
 		mask-image: repeating-linear-gradient(90deg, #000 0 calc(50% / var(--n)), transparent 0 calc(100% / var(--n)));
 	}
@@ -159,7 +159,7 @@ const ok = (((mes.arqueos - mes.conDiferencia) / mes.arqueos) * 100).toFixed(3);
 		content: '';
 		width: 4px;
 		height: 12px;
-		background: var(--slate-400);
+		background: var(--trazo-neutro);
 	}
 
 	.mes__leyenda .mes__dif {
@@ -169,7 +169,7 @@ const ok = (((mes.arqueos - mes.conDiferencia) / mes.arqueos) * 100).toFixed(3);
 
 	.mes__leyenda .mes__dif::before {
 		height: 16px;
-		background: var(--cyan-600);
+		background: var(--acento-sobre-claro);
 	}
 
 	/* La cuenta del 32 corre a la par del tinte: ancho fijo para que la leyenda no se mueva. */

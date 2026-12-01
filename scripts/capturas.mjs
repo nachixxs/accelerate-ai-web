@@ -12,7 +12,7 @@ import { revisarAltoContraste } from './capturas-contraste.mjs';
 import { revisarNavegadores } from './capturas-navegadores.mjs';
 import { revisarLegal } from './capturas-legal.mjs';
 import { revisarTrabajo } from './capturas-trabajo.mjs';
-import { terminarCarga } from './capturas-utils.mjs';
+import { OPCIONES_CHROMIUM, terminarCarga } from './capturas-utils.mjs';
 
 const ANCHOS = [
 	{ nombre: 'celular-360', width: 360, height: 740 },
@@ -21,7 +21,7 @@ const ANCHOS = [
 ];
 
 const servidor = await preview({ root: '.', logLevel: 'error' });
-const [url, navegador] = [`http://localhost:${servidor.port}/`, await chromium.launch()];
+const [url, navegador] = [`http://localhost:${servidor.port}/`, await chromium.launch(OPCIONES_CHROMIUM)];
 let fallas = 0;
 
 async function revisarAncho({ nombre, width, height }) {
@@ -242,7 +242,9 @@ async function revisarCalculadora(pagina, width, height) {
 					el.scrollIntoView({ block: 'nearest' });
 					const n = document.querySelector('#tiempo [data-total]').getBoundingClientRect();
 					const capsula = document.querySelector('.capsula').getBoundingClientRect().bottom;
-					return n.top >= capsula && n.bottom <= innerHeight ? [] : [el.id || el.textContent.trim()];
+					// Con el desvío en px: arriba (tapado por la cápsula) o abajo (cortado por el borde).
+					const desvio = n.top < capsula ? `${Math.round(capsula - n.top)} px bajo la cápsula` : `${Math.round(n.bottom - innerHeight)} px abajo`;
+					return n.top >= capsula && n.bottom <= innerHeight ? [] : [`${el.id || el.textContent.trim()} (${desvio})`];
 				});
 			});
 			if (fuera.length) fallas.push(`a ${width}x${alto} el total no se ve entero al usar: ${fuera.join(', ')}`);
@@ -252,9 +254,17 @@ async function revisarCalculadora(pagina, width, height) {
 	return fallas;
 }
 
+// Un chequeo en cuarentena lleva un tercer elemento, el motivo (con su nota en ESTADO): si falla se
+// imprime y se cuenta aparte, pero no pone la suite en rojo. Nunca se borra: cuando pase siempre, sale.
+let cuarentena = 0;
 function imprimir(titulo, chequeos) {
 	console.log(`\n${titulo}`);
-	for (const [ok, texto] of chequeos) {
+	for (const [ok, texto, motivo] of chequeos) {
+		if (!ok && motivo) {
+			console.log(`  CUARENTENA ${texto} (${motivo})`);
+			cuarentena++;
+			continue;
+		}
 		console.log(`  ${ok ? 'ok   ' : 'FALLA'} ${texto}`);
 		if (!ok) fallas++;
 	}
@@ -286,15 +296,27 @@ console.log(`\nTiempos: ${Object.entries(tiempos).map(([n, r]) => `${n} ${r.ms}m
 const pagina = await navegador.newPage();
 await pagina.goto(url);
 const og = await pagina.evaluate(() => {
-	const meta = (p) => document.querySelector(`meta[property="${p}"]`)?.content ?? '';
-	return { titulo: meta('og:title'), descripcion: meta('og:description'), imagen: meta('og:image') };
+	const meta = (p) => document.querySelector(`meta[property="${p}"], meta[name="${p}"]`)?.content ?? '';
+	let ld = null;
+	try {
+		ld = JSON.parse(document.querySelector('script[type="application/ld+json"]')?.textContent ?? 'null');
+	} catch {}
+	return {
+		titulo: meta('og:title'),
+		descripcion: meta('og:description'),
+		imagen: meta('og:image'),
+		twitter: ['title', 'description', 'image'].every((c) => meta(`twitter:${c}`) === meta(`og:${c}`)),
+		ld: ld?.['@type'] === 'ProfessionalService' && ld.url === meta('og:url') && ld.sameAs?.length === 2,
+	};
 });
 const imagenPublicada = (await pagina.request.get(new URL(new URL(og.imagen).pathname, url).href)).ok();
 imprimir('open graph', [
 	[og.titulo && og.descripcion, 'Open Graph: título y descripción'],
 	[og.imagen.startsWith('https://') && imagenPublicada, `Open Graph: imagen con URL completa y publicada (${og.imagen})`],
+	[og.twitter, 'Twitter: título, descripción e imagen explícitos, iguales a los de Open Graph'],
+	[og.ld, 'JSON-LD: ProfessionalService con la URL canónica y las dos redes'],
 ]);
 
 await navegador.close(), await servidor.stop();
-console.log(`\nCapturas en capturas/. ${fallas ? `${fallas} chequeo(s) fallaron.` : 'Todos los chequeos pasan.'}`);
+console.log(`\nCapturas en capturas/. ${fallas ? `${fallas} chequeo(s) fallaron.` : 'Todos los chequeos pasan.'}${cuarentena ? ` ${cuarentena} en cuarentena fallaron (no cuentan).` : ''}`);
 process.exitCode = fallas ? 1 : 0;

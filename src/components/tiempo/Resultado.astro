@@ -100,7 +100,7 @@ const columnas = String(total).padStart(3, ' ').split('');
 	.tiempo__pastilla {
 		position: absolute; top: 0; right: var(--space-2); max-width: calc(100% - 2 * var(--space-2));
 		padding: 10px 16px; border-radius: var(--radius-pill); background: var(--brand-primary-deep);
-		box-shadow: var(--shadow-elevada); color: var(--off-white);
+		box-shadow: var(--shadow-elevada); color: var(--texto-sobre-accion-suave);
 		font-size: 0.9375rem; font-weight: var(--fw-semibold); line-height: 1.2; text-wrap: balance;
 		transform: translateY(-50%);
 	}
@@ -116,7 +116,7 @@ const columnas = String(total).padStart(3, ' ').split('');
 	   200 %. Cada dígito es una columna 0 a 9 en una ranura de 0,9em (el line-height de siempre): la
 	   cifra no suma alto. Ruedan por transición, que se corta y sigue desde donde esté. */
 	.tiempo__numero {
-		position: relative; display: flex; width: fit-content; color: var(--cyan-300);
+		position: relative; display: flex; width: fit-content; color: var(--acento);
 		font-size: min(clamp(5.5rem, 0.5rem + 32vw, 12.5rem), 34vw); font-weight: var(--fw-black);
 		font-variant-numeric: tabular-nums; letter-spacing: -0.04em; line-height: 0.9;
 	}
@@ -130,7 +130,7 @@ const columnas = String(total).padStart(3, ' ').split('');
 	:global(.tiempo[data-arrastrando][data-listo]) .tiempo__tira { transition: none; }
 	/* Un dígito que sale mientras el resto se acomoda: copia suelta que se funde en su lugar. */
 	.tiempo__numero :global(.tiempo__fantasma) { position: absolute; top: 0; pointer-events: none; }
-	.tiempo__unidad { color: var(--blue-100); }
+	.tiempo__unidad { color: var(--texto-sobre-azul); }
 
 	/* Sin JS no hay controles: se ve el ejemplo y se dice que es un ejemplo. */
 	.tiempo__ejemplo { display: none; color: var(--text-body-dark); }

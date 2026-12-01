@@ -182,7 +182,7 @@ const tipos = [
 		gap: 4px;
 		justify-self: start;
 		min-height: 44px;
-		color: var(--cyan-300);
+		color: var(--acento);
 		font-size: var(--type-meta-size);
 		font-weight: var(--fw-semibold);
 		text-decoration: underline;
@@ -191,17 +191,17 @@ const tipos = [
 
 	@media (hover: hover) and (pointer: fine) {
 		.ejemplo__link:hover {
-			color: var(--cyan-200);
+			color: var(--acento-hover);
 		}
 	}
 
 	/* Variedad de fondos: el grande lleva un degradé azul profundo desde abajo. */
 	.ejemplo--ordenes {
-		background: linear-gradient(180deg, var(--surface-card-dark) 45%, var(--blue-950));
+		background: linear-gradient(180deg, var(--surface-card-dark) 45%, var(--fondo-azul-oscuro));
 	}
 
 	.ejemplo--caja {
-		background: linear-gradient(160deg, var(--surface-card-dark) 55%, var(--navy-850));
+		background: linear-gradient(160deg, var(--surface-card-dark) 55%, var(--fondo-oscuro-tarjeta));
 	}
 
 	/* Desde 1024 esta card iguala el alto de la de stock (misma fila de grilla): el mock de caja
@@ -273,8 +273,8 @@ const tipos = [
 		width: 48px;
 		height: 48px;
 		border-radius: 12px;
-		background: var(--blue-950);
-		color: var(--cyan-400);
+		background: var(--fondo-azul-oscuro);
+		color: var(--acento-vivo);
 		transition: background-color 0.2s ease, color 0.2s ease;
 	}
 
@@ -301,14 +301,14 @@ const tipos = [
 		position: absolute;
 		top: var(--space-2);
 		right: var(--space-2);
-		color: var(--cyan-300);
+		color: var(--acento);
 		opacity: 0;
 		transform: translate(-4px, 4px);
 		transition: opacity 0.2s ease, transform 0.25s var(--curva-salida);
 	}
 
 	.tipo:active {
-		border-color: var(--cyan-300);
+		border-color: var(--acento);
 	}
 
 	/* En táctil no hay hover que la muestre: la flecha queda siempre visible, como con el teclado. */
@@ -326,13 +326,13 @@ const tipos = [
 
 	@media (hover: hover) and (pointer: fine) {
 		.tipo:hover {
-			border-color: var(--blue-700);
+			border-color: var(--borde-azul);
 			translate: 0 -4px;
 		}
 
 		.tipo:hover .tipo__icono {
-			background: var(--cyan-300);
-			color: var(--navy-950);
+			background: var(--acento);
+			color: var(--texto-sobre-acento);
 		}
 
 		.tipo:hover :global(.tipo__flecha) {
@@ -349,7 +349,7 @@ const tipos = [
 		justify-content: space-between;
 		gap: var(--space-2);
 		padding: var(--space-3);
-		border: 1.5px dashed var(--blue-700);
+		border: 1.5px dashed var(--borde-azul);
 		border-radius: var(--radius-card);
 		color: var(--text-heading-light);
 		font-size: var(--type-label-size);
@@ -364,7 +364,7 @@ const tipos = [
 
 	.pared__final-texto :global(svg) {
 		flex: none;
-		color: var(--cyan-400);
+		color: var(--acento-vivo);
 	}
 
 	@media (min-width: 768px) {
@@ -428,7 +428,7 @@ const tipos = [
 		}
 
 		.ejemplo:hover {
-			border-color: var(--blue-800);
+			border-color: var(--fondo-azul-medio);
 		}
 	}
 

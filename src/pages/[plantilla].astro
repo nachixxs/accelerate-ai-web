@@ -11,7 +11,7 @@ export function getStaticPaths() {
 }
 ---
 
-<Base title="Imagen Open Graph" description="Plantilla de la imagen para compartir el link.">
+<Base title="Imagen Open Graph" description="Plantilla de la imagen para compartir el link." noindex>
 	<div class="og seccion--oscura con-glow">
 		<Glow tono="azul" esquina="arriba-der" />
 		<Glow tono="cian" esquina="arriba-der" />
@@ -62,8 +62,8 @@ export function getStaticPaths() {
 	.og__chip {
 		padding: 12px 20px;
 		border-radius: var(--radius-pill);
-		background: var(--cyan-300);
-		color: var(--navy-950);
+		background: var(--acento);
+		color: var(--texto-sobre-acento);
 		font-weight: var(--fw-semibold);
 		line-height: 1;
 	}

@@ -351,7 +351,7 @@ const auditoria = [
 		height: var(--marca);
 		border-radius: var(--radius-pill);
 		background: var(--brand-primary-deep);
-		color: var(--white);
+		color: var(--texto-sobre-accion);
 		box-shadow: 0 0 0 8px var(--surface-alt);
 	}
 
@@ -362,7 +362,7 @@ const auditoria = [
 		z-index: -1;
 		border: 1px solid var(--border-light);
 		border-radius: inherit;
-		background: var(--white);
+		background: var(--superficie);
 		opacity: 0;
 	}
 
@@ -397,14 +397,14 @@ const auditoria = [
 	/* --- Las pantallas: card clara en el celular (la propuesta, invertida). Los colores van en
 	   variables: en escritorio las cuatro pasan a ser la misma card invertida. --- */
 	.pantalla {
-		--p-fondo: var(--white);
+		--p-fondo: var(--superficie);
 		--p-borde: var(--border-light);
 		--p-titulo: var(--text-heading-dark);
 		--p-texto: var(--text-body-dark);
 		--p-suave: var(--text-muted-dark);
-		--p-riel: var(--slate-100);
+		--p-riel: var(--neutro-suave);
 		--p-acento: var(--brand-primary-deep);
-		--p-chip-fondo: var(--blue-50);
+		--p-chip-fondo: var(--tinte);
 		--p-chip-texto: var(--brand-primary-deep);
 		grid-column: 2;
 		position: relative;
@@ -439,10 +439,10 @@ const auditoria = [
 		--p-titulo: var(--text-heading-light);
 		--p-texto: var(--text-body-light);
 		--p-suave: var(--text-muted-light);
-		--p-riel: var(--navy-800);
-		--p-acento: var(--cyan-300);
-		--p-chip-fondo: var(--cyan-300);
-		--p-chip-texto: var(--navy-950);
+		--p-riel: var(--fondo-oscuro-hover);
+		--p-acento: var(--acento);
+		--p-chip-fondo: var(--acento);
+		--p-chip-texto: var(--texto-sobre-acento);
 		box-shadow: var(--shadow-card);
 	}
 
@@ -566,8 +566,8 @@ const auditoria = [
 		min-width: 0;
 		padding: 8px 2px;
 		border-radius: 8px;
-		background: var(--blue-100);
-		color: var(--blue-900);
+		background: var(--tinte-fuerte);
+		color: var(--accion-fuerte);
 		/* min() y no rem solo: "letra grande" (Android/iOS) infla el rem pero no el vw, así que
 		   el tope en vw evita que "Semana" desborde su tramo cuando crece la fuente del sistema. */
 		font-size: min(0.8125rem, 3.6vw);
@@ -588,8 +588,8 @@ const auditoria = [
 		gap: 4px;
 		padding: 4px 10px;
 		border-radius: var(--radius-pill);
-		background: var(--cyan-300);
-		color: var(--navy-950);
+		background: var(--acento);
+		color: var(--texto-sobre-acento);
 		font-size: 0.8125rem;
 		font-weight: var(--fw-bold);
 		box-shadow: var(--shadow-elevada);
@@ -637,7 +637,7 @@ const auditoria = [
 		gap: 8px;
 		border-bottom-right-radius: var(--radius-input);
 		background: var(--brand-primary-deep);
-		color: var(--blue-50);
+		color: var(--texto-sobre-accion-tinte);
 	}
 
 	.soporte__quien {
@@ -879,10 +879,10 @@ const auditoria = [
 				--p-titulo: var(--text-heading-light);
 				--p-texto: var(--text-body-light);
 				--p-suave: var(--text-muted-light);
-				--p-riel: var(--navy-800);
-				--p-acento: var(--cyan-300);
-				--p-chip-fondo: var(--cyan-300);
-				--p-chip-texto: var(--navy-950);
+				--p-riel: var(--fondo-oscuro-hover);
+				--p-acento: var(--acento);
+				--p-chip-fondo: var(--acento);
+				--p-chip-texto: var(--texto-sobre-acento);
 				grid-row: 1 / -1;
 				align-self: start;
 				position: sticky;

@@ -9,7 +9,7 @@
 // número grande. Hoy el único canal es WhatsApp (SPECS §1); la lista queda por si se suma otro.
 import Icono from './Icono.astro';
 import Logo from './Logo.astro';
-import { WHATSAPP_NUMERO_VISIBLE, WHATSAPP_URL } from '../config';
+import { INSTAGRAM_URL, LINKEDIN_URL, WHATSAPP_NUMERO_VISIBLE, WHATSAPP_URL } from '../config';
 
 // `raiz` es '/' en las páginas que no son la portada (/legal): los links de sección van a la portada.
 // "Volver arriba" queda en la misma página (#inicio existe en las dos).
@@ -28,8 +28,8 @@ const contactos = [
 
 // Solo las redes de la agencia, sin cuentas personales. Cada una es un botón de ícono (44 px).
 const redes = [
-	{ icono: 'instagram-logo-duotone', nombre: 'Instagram', href: 'https://www.instagram.com/accelerate.ai.arg/' },
-	{ icono: 'linkedin-logo-duotone', nombre: 'LinkedIn', href: 'https://www.linkedin.com/company/accelerateai-ar/' },
+	{ icono: 'instagram-logo-duotone', nombre: 'Instagram', href: INSTAGRAM_URL },
+	{ icono: 'linkedin-logo-duotone', nombre: 'LinkedIn', href: LINKEDIN_URL },
 ];
 
 const anio = new Date().getFullYear();
@@ -84,7 +84,7 @@ const links = [
 					{
 						redes.map(({ icono, nombre, href }) => (
 							<li>
-								<a class="pie__red" href={href} target="_blank" rel="noopener noreferrer" aria-label={`${nombre} de Accelerate.ai (se abre en otra pestaña)`}>
+								<a class="pie__red" href={href} target="_blank" rel="noopener noreferrer" aria-label={`${nombre} de Accelerate.ar (se abre en otra pestaña)`}>
 									<span class="pie__contacto-icono">
 										<Icono nombre={icono} size={20} />
 									</span>
@@ -102,7 +102,7 @@ const links = [
 				Volver arriba
 				<Icono nombre="arrow-up-bold" size={18} />
 			</a>
-			<p class="pie__legal">© {anio} <span translate="no">Accelerate.ai</span>. Todos los derechos reservados.</p>
+			<p class="pie__legal">© {anio} <span translate="no">Accelerate.ar</span>. Todos los derechos reservados.</p>
 		</div>
 	</div>
 </footer>
@@ -177,7 +177,7 @@ const links = [
 		display: inline-flex;
 		align-items: center;
 		min-height: 44px;
-		background: linear-gradient(var(--cyan-300), var(--cyan-300)) no-repeat 0 calc(50% + 0.8em) / 0% 1px;
+		background: linear-gradient(var(--acento), var(--acento)) no-repeat 0 calc(50% + 0.8em) / 0% 1px;
 		color: var(--text-body-light);
 		font-size: var(--type-meta-size);
 		transition: color 0.2s, background-size 0.25s var(--curva-salida);
@@ -186,7 +186,7 @@ const links = [
 	/* Feedback al apretar: cambia de color rápido; al soltar, vuelve con la transición de arriba
 	   (0.2s), más lenta que la de presionar. */
 	.pie__link:active {
-		color: var(--cyan-300);
+		color: var(--acento);
 		transition: color 0.12s var(--curva-salida);
 	}
 
@@ -211,14 +211,14 @@ const links = [
 		height: 40px;
 		border: 1px solid var(--border-dark);
 		border-radius: 12px;
-		color: var(--cyan-300);
+		color: var(--acento);
 		transition: border-color 0.2s;
 	}
 
 	/* Feedback al apretar, igual que el hover pero más rápido: al soltar vuelve con la transición
 	   de reposo de cada elemento (0.2s), más lenta que la de presionar (0.12s). */
 	:is(.pie__contacto, .pie__red):active .pie__contacto-icono {
-		border-color: var(--cyan-300);
+		border-color: var(--acento);
 		transition: border-color 0.12s var(--curva-salida);
 	}
 
@@ -289,7 +289,7 @@ const links = [
 		color: var(--text-body-light);
 		font-size: var(--type-meta-size);
 		text-decoration: underline;
-		text-decoration-color: var(--cyan-300);
+		text-decoration-color: var(--acento);
 		text-decoration-thickness: 1px;
 		text-underline-offset: 4px;
 	}
@@ -315,8 +315,8 @@ const links = [
 	/* Al apretar solo cambia el color (la marca no usa escala): borde cian y fondo navy más claro,
 	   texto claro encima (AA). Rápido al presionar (0,12 s), más lento al soltar (0,2 s). */
 	.pie__arriba:active {
-		border-color: var(--cyan-300);
-		background: var(--navy-800);
+		border-color: var(--acento);
+		background: var(--fondo-oscuro-hover);
 		transition-duration: 0.12s;
 	}
 
@@ -328,7 +328,7 @@ const links = [
 	}
 
 	.pie__arriba :global(svg) {
-		color: var(--cyan-300);
+		color: var(--acento);
 		transition: transform 0.2s var(--curva-salida);
 	}
 
@@ -339,7 +339,7 @@ const links = [
 		}
 
 		:is(.pie__contacto, .pie__red):hover .pie__contacto-icono {
-			border-color: var(--cyan-300);
+			border-color: var(--acento);
 		}
 
 		.pie__contacto:hover .pie__contacto-dato {
@@ -347,7 +347,7 @@ const links = [
 		}
 
 		.pie__arriba:hover {
-			border-color: var(--cyan-300);
+			border-color: var(--acento);
 		}
 
 		.pie__privacidad:hover {

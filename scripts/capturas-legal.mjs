@@ -45,10 +45,12 @@ const medirPagina = (pagina) =>
 			const destino = document.getElementById(a.hash.slice(1));
 			return { id: a.hash, existe: !!destino, igual: destino?.textContent.trim() === a.textContent.trim() };
 		});
-		// El logo del encabezado lleva la A en #2971f2 (la versión claro de la marca): no cuenta.
+		const token = (nombre) => { const i = document.createElement('i'); i.style.color = `var(${nombre})`; document.body.append(i); const c = getComputedStyle(i).color; i.remove(); return c; };
+		// El logo del encabezado lleva la A en --brand-primary (la versión claro de la marca): no cuenta.
+		const [primario, cuerpo] = [token('--brand-primary'), token('--text-body-dark')];
 		const azul = [...document.body.querySelectorAll('*:not(.logo *)')].filter((el) => {
 			const e = getComputedStyle(el);
-			return [e.color, e.backgroundColor, e.borderTopColor, e.fill].includes('rgb(41, 113, 242)');
+			return [e.color, e.backgroundColor, e.borderTopColor, e.fill].includes(primario);
 		});
 		const corta = caja(document.querySelector('.corta'));
 		const franja = caja(document.querySelector('.cabecera__franja'));
@@ -64,7 +66,7 @@ const medirPagina = (pagina) =>
 			// Los links en medio de una oración quedan afuera de las áreas de 44 px (WCAG 2.5.8).
 			chicos: [...document.querySelectorAll('a')].filter((a) => !a.closest('.parte p, .parte li') && caja(a).height > 0 && caja(a).height < 44).map((a) => a.textContent.trim()),
 			// Sin timeline de sección, ningún link de la cápsula tiene que verse como el activo.
-			activo: [...document.querySelectorAll('.capsula__nav a')].some((a) => getComputedStyle(a).color !== 'rgb(51, 65, 85)' || getComputedStyle(a, '::before').opacity !== '0' || getComputedStyle(a, '::after').opacity !== '0'),
+			activo: [...document.querySelectorAll('.capsula__nav a')].some((a) => getComputedStyle(a).color !== cuerpo || getComputedStyle(a, '::before').opacity !== '0' || getComputedStyle(a, '::after').opacity !== '0'),
 			cta: document.querySelector('.capsula__cta').classList.contains('capsula__cta--lleno'),
 		};
 	});

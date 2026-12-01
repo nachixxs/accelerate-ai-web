@@ -1,5 +1,6 @@
 /* Punto de entrada de los estilos globales: los tokens de la marca, en el orden de su styles.css. */
 @import "./tokens/colors.css";
+@import "./tokens/roles.css";
 @import "./tokens/typography.css";
 @import "./tokens/effects.css";
 @import "./tokens/layout.css";
@@ -36,9 +37,9 @@ p, li, dd { text-wrap: pretty; }
 :focus-visible { outline: 3px solid var(--brand-primary-deep); outline-offset: 3px; }
 
 /* Lo que dibuja el navegador también lleva la marca: selección, barra de scroll y cursor de texto. */
-::selection { background: var(--blue-100); color: var(--navy-950); }
-.seccion--oscura ::selection { background: var(--blue-800); color: var(--white); }
-html { scrollbar-color: var(--slate-300) var(--surface-alt); caret-color: var(--brand-primary-deep); }
+::selection { background: var(--seleccion); color: var(--texto-fuerte); }
+.seccion--oscura ::selection { background: var(--seleccion-sobre-oscuro); color: var(--texto-sobre-oscuro); }
+html { scrollbar-color: var(--borde-neutro) var(--surface-alt); caret-color: var(--brand-primary-deep); }
 
 /* El encabezado fijo (80px: la cápsula de 64 más 8 de cada lado) no tapa lo que se muestra: ni el título al que lleva un link ni el
    elemento que recibe el foco con Tab. */
@@ -62,7 +63,7 @@ body { timeline-scope: --s-resolvemos, --s-sistemas, --s-proceso, --s-tiempo, --
 .saltar {
 	position: absolute; top: var(--space-1); left: var(--space-2); z-index: 20;
 	padding: 10px 18px; border-radius: var(--radius-pill);
-	background: var(--navy-950); color: var(--white); font-weight: var(--fw-semibold);
+	background: var(--fondo-oscuro); color: var(--texto-sobre-oscuro); font-weight: var(--fw-semibold);
 	translate: 0 -200%;
 }
 .saltar:focus-visible { translate: 0 0; }
@@ -115,8 +116,8 @@ body { timeline-scope: --s-resolvemos, --s-sistemas, --s-proceso, --s-tiempo, --
 	--curva-cruce: cubic-bezier(0.77, 0, 0.175, 1);
 
 	/* Sombras de las cards sobre el fondo oscuro: las de tokens/ están teñidas para el claro. */
-	--shadow-card-oscura: 0 24px 60px rgba(2, 6, 18, 0.45);
-	--shadow-elevada-oscura: 0 16px 36px rgba(2, 6, 18, 0.45);
+	--shadow-card-oscura: 0 24px 60px rgb(var(--tinte-sombra-oscura) / 0.45);
+	--shadow-elevada-oscura: 0 16px 36px rgb(var(--tinte-sombra-oscura) / 0.45);
 }
 
 @keyframes entrar-subiendo {
