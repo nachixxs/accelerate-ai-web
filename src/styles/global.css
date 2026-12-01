@@ -27,12 +27,13 @@ h1, h2, h3 { color: var(--text-heading-dark); }
    acá el texto es más largo y pretty solo toca el último renglón. */
 p, li, dd { text-wrap: pretty; }
 
-/* tokens/base.css:5 pone el link en el azul claro al :hover, pensado para mouse: en táctil ese
-   color queda pegado después de tocar. Se neutraliza acá porque el token es copia de la marca.
-   .saltar queda afuera: es blanco sobre navy, y ese azul le baja el contraste (2,85:1). */
-@media (hover: none) {
-	a:not(.saltar):hover { color: var(--brand-primary-deep); }
-}
+/* tokens/base.css:5 (copia de la marca) pone el link en #2971f2 al :hover: da 4,20:1 sobre #f7f9fc,
+   por debajo de AA, y en táctil queda pegado después de tocar. Nacho (01/12): el azul pleno sale del
+   hover y queda solo en el botón principal. Misma especificidad que el token y va después, así que
+   los :hover de los componentes siguen ganando como antes. .saltar es blanco sobre navy: conserva su
+   color (con #1f57c2 bajaría a 2,85:1). */
+a:hover { color: var(--brand-primary-deep); }
+.saltar:hover { color: var(--texto-sobre-oscuro); }
 
 :focus-visible { outline: 3px solid var(--brand-primary-deep); outline-offset: 3px; }
 
