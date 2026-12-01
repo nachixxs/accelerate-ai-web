@@ -9,7 +9,7 @@
 // número grande. Hoy el único canal es WhatsApp (SPECS §1); la lista queda por si se suma otro.
 import Icono from './Icono.astro';
 import Logo from './Logo.astro';
-import { WHATSAPP_NUMERO_VISIBLE, WHATSAPP_URL } from '../config';
+import { INSTAGRAM_URL, LINKEDIN_URL, WHATSAPP_NUMERO_VISIBLE, WHATSAPP_URL } from '../config';
 
 // `raiz` es '/' en las páginas que no son la portada (/legal): los links de sección van a la portada.
 // "Volver arriba" queda en la misma página (#inicio existe en las dos).
@@ -28,8 +28,8 @@ const contactos = [
 
 // Solo las redes de la agencia, sin cuentas personales. Cada una es un botón de ícono (44 px).
 const redes = [
-	{ icono: 'instagram-logo-duotone', nombre: 'Instagram', href: 'https://www.instagram.com/accelerate.arg/' },
-	{ icono: 'linkedin-logo-duotone', nombre: 'LinkedIn', href: 'https://www.linkedin.com/company/accelerate.ar/' },
+	{ icono: 'instagram-logo-duotone', nombre: 'Instagram', href: INSTAGRAM_URL },
+	{ icono: 'linkedin-logo-duotone', nombre: 'LinkedIn', href: LINKEDIN_URL },
 ];
 
 const anio = new Date().getFullYear();
@@ -84,7 +84,7 @@ const links = [
 					{
 						redes.map(({ icono, nombre, href }) => (
 							<li>
-								<a class="pie__red" href={href} target="_blank" rel="noopener noreferrer" aria-label={`${nombre} de Accelerate.ai (se abre en otra pestaña)`}>
+								<a class="pie__red" href={href} target="_blank" rel="noopener noreferrer" aria-label={`${nombre} de Accelerate.ar (se abre en otra pestaña)`}>
 									<span class="pie__contacto-icono">
 										<Icono nombre={icono} size={20} />
 									</span>
@@ -102,7 +102,7 @@ const links = [
 				Volver arriba
 				<Icono nombre="arrow-up-bold" size={18} />
 			</a>
-			<p class="pie__legal">© {anio} <span translate="no">Accelerate.ai</span>. Todos los derechos reservados.</p>
+			<p class="pie__legal">© {anio} <span translate="no">Accelerate.ar</span>. Todos los derechos reservados.</p>
 		</div>
 	</div>
 </footer>

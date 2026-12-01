@@ -1,0 +1,242 @@
+---
+// La curva de ventas de la semana del tablero (MockPanel.astro). Con el mouse (o el dedo) una
+// guía sigue al cursor y marca el día y el monto (src/scripts/panel-grafico.ts, lo llama el
+// script de MockPanel); sin JavaScript queda marcado el pico.
+
+// Ventas por día, en miles de pesos. Suman 1.284,5 (el total de la primera cifra).
+const semana = [
+	{ dia: 'Lun', miles: 142.3 },
+	{ dia: 'Mar', miles: 168.9 },
+	{ dia: 'Mié', miles: 151.2 },
+	{ dia: 'Jue', miles: 196.8 },
+	{ dia: 'Vie', miles: 263.5 },
+	{ dia: 'Sáb', miles: 312.4 },
+	{ dia: 'Dom', miles: 49.4 },
+];
+
+// Geometría del gráfico: lienzo de 700 × 200, un punto al centro de cada una de las 7 columnas.
+const ANCHO = 700;
+const ALTO = 200;
+const TOPE = 330; // miles: la línea de arriba de la escala
+const x = (i: number) => 50 + i * 100;
+const y = (miles: number) => ALTO - 10 - (miles / TOPE) * (ALTO - 30);
+const puntos = semana.map(({ miles }, i) => `${x(i)},${y(miles).toFixed(1)}`);
+const linea = `M${puntos.join(' L')}`;
+const area = `${linea} L${x(6)},${ALTO} L${x(0)},${ALTO} Z`;
+const pico = semana.reduce((max, d, i) => (d.miles > semana[max].miles ? i : max), 0);
+// Cada día en % del lienzo, para el marcador que sigue al cursor.
+const dias = semana.map(({ dia, miles }, i) => ({
+	dia,
+	monto: `$ ${Math.round(miles * 1000).toLocaleString('es-AR')}`,
+	x: +((x(i) / ANCHO) * 100).toFixed(2),
+	y: +((y(miles) / ALTO) * 100).toFixed(2),
+}));
+---
+
+<div class="grafico" data-dias={JSON.stringify(dias)} data-pico={pico}>
+	<div class="grafico__lienzo">
+		<svg viewBox={`0 0 ${ANCHO} ${ALTO}`} preserveAspectRatio="none" aria-hidden="true">
+			<defs>
+				<linearGradient id="tablero-area" x1="0" y1="0" x2="0" y2="1">
+					<stop offset="0" style="stop-color: var(--fondo-azul)" />
+					<stop offset="1" style="stop-color: var(--surface-card-dark)" />
+				</linearGradient>
+			</defs>
+			<path class="grafico__area" d={area} fill="url(#tablero-area)" />
+			<path class="grafico__linea" d={linea} pathLength="1" fill="none" vector-effect="non-scaling-stroke" />
+		</svg>
+		<span class="grafico__guia" style={`transform: translateX(${dias[pico].x}%)`}></span>
+		<span class="grafico__marcador" style={`transform: translate(${dias[pico].x}%, ${dias[pico].y}%)`}>
+			<span class="grafico__pico"></span>
+			<span class="grafico__etiqueta">{dias[pico].dia} {dias[pico].monto}</span>
+		</span>
+	</div>
+	<div class="grafico__dias">
+		{semana.map(({ dia }, i) => <span class:list={{ 'grafico__dia--marcado': i === pico }}>{dia}</span>)}
+	</div>
+</div>
+
+<style>
+	.grafico {
+		cursor: pointer;
+	}
+
+	/* --- El gráfico: el SVG se estira al ancho; el trazo no se deforma (non-scaling-stroke) y el
+	   punto del pico es HTML, así queda redondo. --- */
+	/* El margen de arriba es para la etiqueta del pico, que sale por encima del lienzo. */
+	.grafico {
+		display: grid;
+		gap: 8px;
+		margin-top: 16px;
+	}
+
+	/* touch-action: el dedo que se desliza de costado mueve la guía; el que sube o baja, la página. */
+	.grafico__lienzo {
+		position: relative;
+		height: 120px;
+		touch-action: pan-y;
+		/* Tres guías horizontales, recesivas: dan escala sin competir con la curva. */
+		background:
+			linear-gradient(var(--border-dark), var(--border-dark)) 0 15% / 100% 1px no-repeat,
+			linear-gradient(var(--border-dark), var(--border-dark)) 0 50% / 100% 1px no-repeat,
+			linear-gradient(var(--border-dark), var(--border-dark)) 0 100% / 100% 1px no-repeat;
+	}
+
+	.grafico__lienzo svg {
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+	}
+
+	.grafico__linea {
+		stroke: var(--acento-vivo);
+		stroke-width: 2.5px;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-dasharray: 1;
+		stroke-dashoffset: 0;
+	}
+
+	/* La guía y el marcador ocupan todo el lienzo: así se mueven con translate en % del lienzo
+	   (solo transform), y el punto y la etiqueta cuelgan de su esquina de arriba a la izquierda. */
+	.grafico__guia,
+	.grafico__marcador {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		transition: transform 0.2s var(--curva-salida);
+	}
+
+	.grafico__guia {
+		opacity: 0;
+		transition: transform 0.2s var(--curva-salida), opacity 0.2s ease;
+	}
+
+	.grafico__guia::before {
+		content: '';
+		position: absolute;
+		inset: 0 auto 0 0;
+		border-left: 1px dashed var(--dato-2);
+	}
+
+	.grafico--activo .grafico__guia {
+		opacity: 1;
+	}
+
+	.grafico__pico {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 12px;
+		height: 12px;
+		border-radius: 50%;
+		background: var(--acento-vivo);
+		box-shadow: 0 0 0 3px var(--surface-card-dark);
+		transform: translate(-50%, -50%);
+	}
+
+	/* La etiqueta, arriba a la izquierda del punto; en los tres primeros días, a la derecha (a la
+	   izquierda no entra). La ubica translate y no transform: transform es de su entrada. */
+	.grafico__etiqueta {
+		position: absolute;
+		top: 0;
+		left: 0;
+		translate: -100% calc(-100% - 12px);
+		transition: translate 0.2s var(--curva-salida);
+		padding: 4px 12px;
+		border-radius: var(--radius-pill);
+		background: var(--acento);
+		color: var(--texto-sobre-acento);
+		font-size: 0.8125rem;
+		font-weight: var(--fw-bold);
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+		box-shadow: 0 8px 20px rgb(var(--tinte-sombra-oscura) / 0.4);
+	}
+
+	.grafico__marcador--derecha .grafico__etiqueta {
+		translate: 0 calc(-100% - 12px);
+	}
+
+	.grafico__dias {
+		container-type: inline-size;
+		display: grid;
+		grid-template-columns: repeat(7, minmax(0, 1fr));
+		color: var(--text-muted-light);
+		font-size: 0.8125rem;
+		text-align: center;
+	}
+
+	/* "Dom" es el día más ancho: con la letra grande del navegador (150-200%) no entra en su
+	   columna. El tamaño responde al ancho real de la fila (cqi, en px fijos: no crece con la
+	   letra del sistema) y nunca se parte ni se corta (nowrap). */
+	.grafico__dias span {
+		min-width: 0;
+		white-space: nowrap;
+		overflow-wrap: normal;
+		font-size: clamp(8px, 13cqi, 13px);
+		transition: color 0.2s ease;
+	}
+
+	.grafico__dias .grafico__dia--marcado {
+		color: var(--text-heading-light);
+		font-weight: var(--fw-semibold);
+	}
+
+	/* En escritorio el tablero tiene que entrar en la primera pantalla: el lienzo, más bajo. */
+	@media (min-width: 1024px) {
+		.grafico__lienzo {
+			height: 100px;
+		}
+	}
+
+	/* --- Movimiento: la curva se dibuja, el área aparece y el pico y su etiqueta entran al final
+	   (tablero-sube está en MockPanel.astro). --- */
+	@keyframes tablero-linea {
+		from { stroke-dashoffset: 1; }
+	}
+
+	@keyframes tablero-pico {
+		from { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.grafico__linea {
+			animation: tablero-linea 1.2s var(--curva-cruce) 0.9s both;
+		}
+
+		.grafico__area {
+			animation: aparecer 0.8s var(--curva-salida) 1.5s both;
+		}
+
+		.grafico__pico {
+			animation: tablero-pico 0.4s var(--curva-salida) 1.9s both;
+		}
+
+		.grafico__etiqueta {
+			animation: tablero-sube 0.4s var(--curva-salida) 2s both;
+		}
+	}
+
+	/* En el celular el gráfico se arma cuando entra en pantalla, con su propio timeline (ver
+	   MockPanel.astro). */
+	@media (prefers-reduced-motion: no-preference) and (max-width: 639px) {
+		@supports (animation-timeline: view()) {
+			.grafico { view-timeline: --tablero-grafico block; }
+
+			.grafico__linea,
+			.grafico__area,
+			.grafico__pico,
+			.grafico__etiqueta {
+				animation-delay: 0s;
+				animation-duration: auto;
+				animation-timeline: --tablero-grafico;
+			}
+
+			.grafico__linea { animation-range: entry 40% cover 50%; }
+			.grafico__area { animation-range: entry 90% cover 50%; }
+			.grafico__pico { animation-range: cover 45% cover 52%; }
+			.grafico__etiqueta { animation-range: cover 50% cover 56%; }
+		}
+	}
+</style>

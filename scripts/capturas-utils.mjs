@@ -12,3 +12,9 @@ export const terminarCarga = (pagina) =>
 			.filter((a) => a.timeline instanceof DocumentTimeline && a.effect.getComputedTiming().iterations !== Infinity);
 		await Promise.all(deTiempo.map((a) => a.finished.catch(() => {})));
 	});
+
+// Chromium headless en Linux (el CI) aplica hinting completo a la letra y redondea el avance de cada
+// glifo al píxel: el texto sale ~6 % más ancho que en Windows, en macOS o en un celular, y parte
+// renglones de más (la portada a 360 crecía 235 px). Sin hinting mide igual que en Windows, al
+// centésimo de píxel (DIAGNOSTICO-CI-2026-11-27). En Windows el flag no cambia nada.
+export const OPCIONES_CHROMIUM = { args: ['--font-render-hinting=none'] };

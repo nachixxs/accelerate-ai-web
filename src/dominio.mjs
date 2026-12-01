@@ -1,11 +1,10 @@
 // La única fuente del dominio. Es .mjs (y no .ts) porque astro.config.mjs lo importa y Node no
-// carga TypeScript sin un cargador. Con el dominio comprado se cambia solo DOMINIO (ej. 'accelerate.com.ar').
-// Solo el apex final: nunca un *.pages.dev ni www, porque el mail de /legal sale de acá y no existiría.
-// PROVISORIA hasta entonces: .example es un dominio reservado que no existe (ESTADO.md, "Dominio provisorio").
-export const DOMINIO = 'accelerate-ai.example';
+// carga TypeScript sin un cargador. Para cambiar de dominio se cambia solo DOMINIO.
+// Solo el apex final: nunca un *.pages.dev ni www (canonical, Open Graph y sitemap salen de acá).
+export const DOMINIO = 'accelerate.com.ar';
 
-export const PROVISORIO = DOMINIO.endsWith('.example');
 // Apex con https y sin barra final: de acá salen canonical, Open Graph, robots.txt y sitemap.xml.
 export const SITIO = `https://${DOMINIO}`;
-// null mientras el dominio sea provisorio: /legal muestra el marcador [MAIL] en vez de un mail falso.
-export const MAIL = PROVISORIO ? null : `ignacionogpa@${DOMINIO}`;
+// El mail de contacto es un Gmail común (no sale del dominio) y lo pasa Colo. Mientras sea null,
+// /legal muestra el marcador [MAIL], el build avisa y la página no se publica (SPECS §4).
+export const MAIL = null;
