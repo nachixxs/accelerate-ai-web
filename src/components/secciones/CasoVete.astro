@@ -1,0 +1,253 @@
+---
+// #caso: el sistema de una veterinaria, contado como trabajo EN CURSO (decisión de Nacho, 26/11): sin
+// nombres del cliente ni resultados, con capturas del sistema con datos de prueba (notas\veterinaria\
+// capturas-s4, ficticias; en la ficha se tapó el nombre del dueño). Sigue el formato de casos de Colo
+// (27-29/11): el problema, la solución en dos partes y el cierre, que acá es la etapa en la que está.
+// Sin JS: lo único que se mueve es .revelar (global.css). Todo el copy es BORRADOR para Colo y Nacho.
+import { Picture } from 'astro:assets';
+import Icono from '../Icono.astro';
+import ficha from '../../assets/caso-vete/ficha.png';
+import consulta from '../../assets/caso-vete/consulta.png';
+
+const partes = [
+	{
+		num: '01',
+		titulo: 'Cada animal, con su seguimiento',
+		texto: 'La ficha junta las vacunas, las desparasitaciones y los controles de cada animal. Lo vencido sale en rojo, y al registrar una dosis el sistema propone la fecha de la próxima.',
+		img: ficha,
+		alt: 'Ficha de una gata en el sistema: la lista de vacunas y seguimientos, con una desparasitación vencida en rojo, dos con la próxima fecha en verde y dos completos, cada una con su botón «Registrar dosis».',
+	},
+	{
+		num: '02',
+		titulo: 'La consulta y la vacuna, en un solo paso',
+		texto: 'Para cargar una consulta alcanza con el motivo: lo demás es opcional. Si en esa visita se dio una vacuna, se marca ahí mismo y queda en el seguimiento del animal.',
+		img: consulta,
+		alt: 'Final del formulario de consulta: hallazgos, diagnóstico y tratamiento como campos opcionales, y la pregunta «¿Le diste alguna vacuna o desparasitación?» con una desparasitación marcada.',
+	},
+];
+
+const hecho = [
+	'La pantalla de hoy, con los turnos y lo vencido',
+	'La ficha de cada animal, con su historia',
+	'La consulta rápida, que se carga desde el celular',
+	'El seguimiento de vacunas y desparasitaciones',
+	'El aviso por WhatsApp, con el mensaje ya escrito',
+];
+---
+
+<section id="caso" class="seccion caso" aria-labelledby="caso-titulo">
+	<div class="contenedor">
+		<div class="caso__cabeza">
+			<div class="encabezado-seccion revelar">
+				<div class="caso__titulo">
+					<h2 id="caso-titulo" class="t-titular">Una veterinaria deja el papel</h2>
+					<p class="caso__estado"><Icono nombre="hourglass-medium-duotone" size={20} />En curso</p>
+				</div>
+				<p class="t-cuerpo">Un sistema a medida para una veterinaria de un solo profesional, que atiende, vacuna y contesta el WhatsApp con el celular en la mano. Lo estamos poniendo en marcha con él.</p>
+			</div>
+
+			<div class="caso__problema revelar">
+				<h3 class="t-label">El problema</h3>
+				<p class="t-cuerpo">Todo se anotaba en papel. Cuando caía gente de apuro, la consulta se atendía y quedaba sin ficha. Las vacunas dependían de la memoria, y los avisos a los dueños salían cuando se podía.</p>
+				<p class="t-cuerpo"><strong>La condición fue una sola: cargar tenía que ser más rápido que el papel.</strong></p>
+			</div>
+		</div>
+
+		<ol class="caso__partes">
+			{partes.map((p) => (
+				<li class="caso__parte revelar">
+					<div class="caso__texto">
+						<h3 class="t-label caso__parte-titulo"><span class="caso__num" aria-hidden="true">{p.num}</span>{p.titulo}</h3>
+						<p class="t-cuerpo">{p.texto}</p>
+					</div>
+					<figure class="caso__cel">
+						<Picture
+							src={p.img}
+							alt={p.alt}
+							formats={['avif', 'webp']}
+							widths={[248, 372, 496]}
+							sizes="248px"
+							width={750}
+							height={1624}
+							class="caso__img"
+						/>
+					</figure>
+				</li>
+			))}
+		</ol>
+		<p class="caso__nota t-meta">Capturas del sistema con datos de prueba.</p>
+
+		<div class="caso__etapa revelar">
+			<h3 class="t-label">En qué etapa está</h3>
+			<p class="t-cuerpo">La primera versión está hecha y entra en uso en la veterinaria. Lo que el veterinario pida con el día a día, lo ajustamos.</p>
+			<ul class="caso__hecho">
+				{hecho.map((h) => (
+					<li><Icono nombre="check-circle-duotone" size={24} />{h}</li>
+				))}
+			</ul>
+		</div>
+	</div>
+</section>
+
+<style>
+	/* Sigue a #trabajo, en el mismo blanco: los dos son trabajos, uno demo y otro en curso. */
+	.caso {
+		background: var(--surface-page);
+	}
+
+	.caso__cabeza {
+		display: grid;
+		gap: var(--space-5);
+	}
+
+	/* La pastilla de estado va al lado del título; en el celular, si no entra, abajo. */
+	.caso__titulo {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-2);
+	}
+
+	.caso__estado {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-1);
+		min-height: 40px;
+		padding: 4px var(--space-2);
+		border-radius: var(--radius-pill);
+		background: var(--tinte);
+		color: var(--accion-fuerte);
+		font-size: var(--type-meta-size);
+		font-weight: var(--fw-bold);
+	}
+
+	.caso__estado :global(svg) {
+		flex: none;
+	}
+
+	.caso__problema,
+	.caso__texto,
+	.caso__etapa {
+		display: grid;
+		gap: var(--space-2);
+		align-content: start;
+	}
+
+	:is(.caso__problema, .caso__texto, .caso__etapa) .t-cuerpo {
+		color: var(--text-body-dark);
+	}
+
+	.caso__problema strong {
+		color: var(--text-heading-dark);
+	}
+
+	.caso__partes {
+		display: grid;
+		gap: var(--space-6);
+		margin-top: var(--space-6);
+	}
+
+	.caso__parte {
+		display: grid;
+		gap: var(--space-4);
+		min-width: 0;
+	}
+
+	/* El número va en la misma línea que el título, a su izquierda: no es un rótulo encima. */
+	.caso__parte-titulo {
+		display: flex;
+		align-items: baseline;
+		gap: var(--space-2);
+	}
+
+	.caso__num {
+		flex: none;
+		color: var(--brand-primary-deep);
+		font-variant-numeric: tabular-nums;
+	}
+
+	/* El celular: marco con doble bisel, como los de #trabajo, pero quieto. */
+	.caso__cel {
+		justify-self: center;
+		width: min(100%, 248px);
+		padding: 8px;
+		border-radius: 40px;
+		background: var(--borde-oscuro-fuerte);
+		box-shadow: inset 0 1px 0 rgb(var(--filo-luz) / 0.28), var(--shadow-card);
+	}
+
+	.caso__cel :global(.caso__img) {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 750 / 1624;
+		border-radius: 32px;
+		background: var(--neutro-suave); /* hasta que carga la captura */
+	}
+
+	.caso__nota {
+		margin-top: var(--space-3);
+		color: var(--text-muted-dark);
+		text-align: center;
+	}
+
+	.caso__etapa {
+		margin-top: var(--space-6);
+		padding: var(--space-4) var(--space-3);
+		border: 1px solid var(--border-light);
+		border-radius: var(--radius-card);
+		background: var(--surface-alt);
+	}
+
+	.caso__hecho {
+		display: grid;
+		gap: var(--space-2);
+		margin-top: var(--space-1);
+	}
+
+	.caso__hecho li {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--space-1);
+		color: var(--text-heading-dark);
+		font-size: var(--type-cuerpo-size);
+	}
+
+	.caso__hecho :global(svg) {
+		flex: none;
+		color: var(--brand-primary-deep);
+	}
+
+	/* Tablet: las dos partes lado a lado, cada una con su texto arriba y su celular abajo. */
+	@media (min-width: 768px) {
+		.caso__partes {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: var(--space-5);
+		}
+
+		.caso__parte {
+			grid-template-rows: auto 1fr;
+		}
+
+		.caso__cel {
+			align-self: end;
+		}
+
+		.caso__etapa {
+			padding: var(--space-5);
+		}
+
+		.caso__hecho {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			column-gap: var(--space-4);
+		}
+	}
+
+	/* Escritorio: el encabezado y el problema en dos columnas. */
+	@media (min-width: 1024px) {
+		.caso__cabeza {
+			grid-template-columns: 7fr 5fr;
+			align-items: end;
+		}
+	}
+</style>
