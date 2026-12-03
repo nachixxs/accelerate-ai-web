@@ -38,11 +38,13 @@
 	--acento-sobre-claro: var(--cyan-600);        /* el cian que se lee sobre claro (titular, diferencias de El mes) */
 
 	/* --- Superficies oscuras (secciones, mocks y el celular) --- */
+	/* Fondo de las secciones oscuras (sistemas, cierre, pie): el degradé Navy de 160°. */
+	--fondo-seccion-oscura: linear-gradient(160deg, var(--surface-dark), var(--surface-dark-end));
 	--fondo-oscuro: var(--navy-950);              /* botón de cerrar el menú, saltar al contenido, núcleo del celular */
 	--fondo-oscuro-ventana: var(--navy-900);      /* ventana de los mocks */
 	--fondo-oscuro-tarjeta: var(--navy-850);      /* tarjetas dentro de los mocks */
 	--fondo-oscuro-hover: var(--navy-800);        /* hover y rieles sobre oscuro */
-	--borde-oscuro-fuerte: var(--navy-700);       /* marco del celular, huecos, punto de "entregadas" */
+	--borde-oscuro-fuerte: var(--border-dark-strong); /* marco del celular, huecos, punto de "entregadas" (Navy: era navy-700 #334155) */
 	--fondo-azul-oscuro: var(--blue-950);         /* módulo activo, íconos de los tipos de sistema */
 	--fondo-azul: var(--blue-900);                /* etiqueta "urgente", base del degradé del gráfico */
 	--fondo-azul-medio: var(--blue-800);          /* etiqueta de quién, bordes con hover sobre oscuro */

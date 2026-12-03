@@ -6,7 +6,8 @@
 // Tres columnas: la marca (logo + frase), las secciones y el contacto. Lo último de
 // la página es la línea legal: nada va debajo.
 // El contacto, como en minificando: una línea discreta por canal (ícono, canal y dato), no un
-// número grande. Hoy el único canal es WhatsApp (SPECS §1); la lista queda por si se suma otro.
+// número grande. WhatsApp primero (el canal del CTA, SPECS §1) y debajo las redes de la agencia, con el
+// mismo diseño y su usuario a la vista (Nacho, 03/12: «una abajo de la otra», con texto).
 import Icono from './Icono.astro';
 import Logo from './Logo.astro';
 import { INSTAGRAM_URL, LINKEDIN_URL, WHATSAPP_NUMERO_VISIBLE, WHATSAPP_URL } from '../config';
@@ -23,13 +24,10 @@ interface Props {
 const { raiz = '', quieto = false } = Astro.props;
 
 const contactos = [
-	{ icono: 'si:whatsapp', canal: 'WhatsApp', dato: WHATSAPP_NUMERO_VISIBLE, href: WHATSAPP_URL, externo: true },
-];
-
-// Solo las redes de la agencia, sin cuentas personales. Cada una es un botón de ícono (44 px).
-const redes = [
-	{ icono: 'instagram-logo-duotone', nombre: 'Instagram', href: INSTAGRAM_URL },
-	{ icono: 'linkedin-logo-duotone', nombre: 'LinkedIn', href: LINKEDIN_URL },
+	{ icono: 'si:whatsapp', canal: 'WhatsApp', dato: WHATSAPP_NUMERO_VISIBLE, href: WHATSAPP_URL, aviso: 'abre WhatsApp' },
+	// Solo las redes de la agencia, sin cuentas personales.
+	{ icono: 'instagram-logo-duotone', canal: 'Instagram', dato: '@accelerate.ar', href: INSTAGRAM_URL, aviso: 'se abre en otra pestaña' },
+	{ icono: 'linkedin-logo-duotone', canal: 'LinkedIn', dato: 'Accelerate.ar', href: LINKEDIN_URL, aviso: 'se abre en otra pestaña' },
 ];
 
 const anio = new Date().getFullYear();
@@ -49,7 +47,7 @@ const links = [
 	<div class="contenedor">
 		<div class="pie__grilla">
 			<div class="pie__bloque pie__marca" style="--i: 0">
-				<Logo id="pie" fondo="oscuro" class="pie__logo" />
+				<Logo fondo="oscuro" class="pie__logo" />
 				<p>Sistemas a medida para pymes que repiten tareas todos los días.</p>
 			</div>
 
@@ -64,9 +62,9 @@ const links = [
 				<h2 class="pie__titulo">Contacto</h2>
 				<ul class="pie__contactos">
 					{
-						contactos.map(({ icono, canal, dato, href, externo }) => (
+						contactos.map(({ icono, canal, dato, href, aviso }) => (
 							<li>
-								<a class="pie__contacto" href={href} target={externo ? '_blank' : undefined} rel={externo ? 'noopener' : undefined}>
+								<a class="pie__contacto" href={href} target="_blank" rel="noopener noreferrer">
 									<span class="pie__contacto-icono">
 										<Icono nombre={icono} size={18} />
 									</span>
@@ -74,20 +72,7 @@ const links = [
 										<span class="pie__contacto-canal">{canal}</span>
 										<span class="pie__contacto-dato" translate="no">{dato}</span>
 									</span>
-									{externo && <span class="solo-lector"> (abre WhatsApp)</span>}
-								</a>
-							</li>
-						))
-					}
-				</ul>
-				<ul class="pie__redes">
-					{
-						redes.map(({ icono, nombre, href }) => (
-							<li>
-								<a class="pie__red" href={href} target="_blank" rel="noopener noreferrer" aria-label={`${nombre} de Accelerate.ar (se abre en otra pestaña)`}>
-									<span class="pie__contacto-icono">
-										<Icono nombre={icono} size={20} />
-									</span>
+									<span class="solo-lector"> ({aviso})</span>
 								</a>
 							</li>
 						))
@@ -217,7 +202,7 @@ const links = [
 
 	/* Feedback al apretar, igual que el hover pero más rápido: al soltar vuelve con la transición
 	   de reposo de cada elemento (0.2s), más lenta que la de presionar (0.12s). */
-	:is(.pie__contacto, .pie__red):active .pie__contacto-icono {
+	.pie__contacto:active .pie__contacto-icono {
 		border-color: var(--acento);
 		transition: border-color 0.12s var(--curva-salida);
 	}
@@ -227,21 +212,6 @@ const links = [
 		transition: color 0.12s var(--curva-salida);
 	}
 
-	/* Las redes: dos botones de ícono en fila, con el mismo recuadro que el de WhatsApp y a su borde
-	   izquierdo. El link mide 44 px y el recuadro 40, pegado a la izquierda: con 4 px de gap quedan
-	   8 entre recuadros, y el margen de 4 deja 24 entre el de WhatsApp y las redes. */
-	.pie__redes {
-		display: flex;
-		gap: 4px;
-		margin-top: 4px;
-	}
-
-	.pie__red {
-		display: grid;
-		place-items: center start;
-		width: 44px;
-		height: 44px;
-	}
 
 	.pie__contacto-texto {
 		display: grid;
@@ -338,7 +308,7 @@ const links = [
 			color: var(--text-heading-light);
 		}
 
-		:is(.pie__contacto, .pie__red):hover .pie__contacto-icono {
+		.pie__contacto:hover .pie__contacto-icono {
 			border-color: var(--acento);
 		}
 
@@ -366,9 +336,6 @@ const links = [
 		border-radius: 4px;
 	}
 
-	.pie .pie__red:focus-visible {
-		border-radius: 12px;
-	}
 
 	/* Entre 768 y 1023, 2 columnas: la marca a lo ancho arriba y secciones + contacto abajo. Las 3
 	   columnas una al lado de la otra recién entran desde 1024. */

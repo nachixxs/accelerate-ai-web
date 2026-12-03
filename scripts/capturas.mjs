@@ -116,16 +116,16 @@ async function revisar(pagina, { nombre, width, height, sinTimeline, interruptor
 		};
 	});
 
-	const logos = await pagina.getByRole('link', { name: 'Accelerate.ai', exact: true }).evaluateAll((l) => l.map((a) => a.className));
+	const logos = await pagina.getByRole('link', { name: 'Accelerate.ar', exact: true }).evaluateAll((l) => l.map((a) => a.className));
 	const chequeos = [
-		[logos.length === 1 && logos[0] === 'capsula__logo', `el logo es un link con nombre accesible "Accelerate.ai" (${logos.length} encontrados)`],
+		[logos.length === 1 && logos[0] === 'capsula__logo', `el logo es un link con nombre accesible "Accelerate.ar" (${logos.length} encontrados)`],
 		[medidas.anchoPagina <= width, `sin scroll horizontal (página de ${medidas.anchoPagina} px)`],
 		[medidas.botonDerecha <= width - 16, `el botón entra con el margen (${medidas.botonAncho} px de ancho, termina en ${medidas.botonDerecha} px)`],
 		[medidas.botonAbajo <= height, `el botón de la portada se ve sin scroll (termina en ${medidas.botonAbajo} de ${height} px)`],
 		[medidas.chicos.length === 0, `áreas táctiles de 44 px o más${medidas.chicos.length ? ': ' + medidas.chicos.join(', ') : ''}`],
 		[medidas.anclasRotas.length === 0, `los links internos llevan a su sección${medidas.anclasRotas.length ? ': faltan ' + medidas.anclasRotas.join(', ') : ''}`],
 		[sinTimeline.length === 0, `las animaciones de scroll tienen timeline${sinTimeline.length ? ': sin timeline en ' + sinTimeline.join(', ') : ''}`],
-		[interruptor, 'el interruptor muestra las soluciones al pasar a "Con un sistema"'],
+		[interruptor, 'el interruptor muestra las soluciones al pasar a "Con un sistema"', 'intermitente en el CI de Linux (run 47190249330)'],
 		[menu, 'el menú abre, y al tocar un link se cierra y lleva a la sección'],
 		[medidas.gradientes <= 2, `gradiente de texto 2 veces como máximo (hay ${medidas.gradientes})`],
 		[medidas.eyebrows <= Math.ceil(medidas.secciones / 3), `eyebrows: ${medidas.eyebrows} en ${medidas.secciones} secciones (máximo 1 cada 3)`],

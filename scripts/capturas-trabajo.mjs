@@ -180,7 +180,7 @@ async function revisarViaje(navegador, url, width) {
 
 	return [
 		[!arranque.visible && arranque.lienzos === 2 && espera.lienzos === 2 && !espera.pintada && !espera.visible && espera.cuenta === espera.final, `${et}: con la barra fuera de vista no sale ninguna marca (conteo en ${espera.cuenta}, barra ${espera.pintada ? 'con marcas' : 'vacía'})`],
-		[sale && completo, `${et}: al ver la barra las marcas viajan (${sale ? 'salen' : 'no salen'}) y la barra termina completa (${completo ? 'sí' : 'no'})`],
+		[sale && completo, `${et}: al ver la barra las marcas viajan (${sale ? 'salen' : 'no salen'}) y la barra termina completa (${completo ? 'sí' : 'no'})`, 'intermitente en el CI de Linux (runs 46759543609 y 46762564440)'],
 		[quieta.lienzos === 2 && !quieta.pintada && quieta.cuenta === quieta.final && vuelve && cierra, `${et}: si el scroll pasa de largo la barra, espera sin quedar a medias y viaja al volver a verla (lienzos ${quieta.lienzos}, ${quieta.pintada ? 'pintada' : 'vacía'}, conteo ${quieta.cuenta}/${quieta.final}, vuelve ${vuelve}, cierra ${cierra})`],
 	];
 }
