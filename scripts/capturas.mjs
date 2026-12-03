@@ -115,9 +115,9 @@ async function revisar(pagina, { nombre, width, height, sinTimeline, interruptor
 		};
 	});
 
-	const logos = await pagina.getByRole('link', { name: 'Accelerate.ai', exact: true }).evaluateAll((l) => l.map((a) => a.className));
+	const logos = await pagina.getByRole('link', { name: 'Accelerate.ar', exact: true }).evaluateAll((l) => l.map((a) => a.className));
 	const chequeos = [
-		[logos.length === 1 && logos[0] === 'capsula__logo', `el logo es un link con nombre accesible "Accelerate.ai" (${logos.length} encontrados)`],
+		[logos.length === 1 && logos[0] === 'capsula__logo', `el logo es un link con nombre accesible "Accelerate.ar" (${logos.length} encontrados)`],
 		[medidas.anchoPagina <= width, `sin scroll horizontal (página de ${medidas.anchoPagina} px)`],
 		[medidas.botonDerecha <= width - 16, `el botón entra con el margen (${medidas.botonAncho} px de ancho, termina en ${medidas.botonDerecha} px)`],
 		[medidas.botonAbajo <= height, `el botón de la portada se ve sin scroll (termina en ${medidas.botonAbajo} de ${height} px)`],
