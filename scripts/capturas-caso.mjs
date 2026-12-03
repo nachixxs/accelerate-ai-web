@@ -28,6 +28,9 @@ const medirPaso = (pagina) =>
 		const pantalla = caja(e.querySelector('.iph__pantalla'));
 		const sobre = (r) => Math.max(0, Math.min(r.right, pantalla.right) - Math.max(r.left, pantalla.left)) * Math.max(0, Math.min(r.bottom, pantalla.bottom) - Math.max(r.top, pantalla.top)) > 0.3 * pantalla.width * pantalla.height;
 		const capas = visibles('.capa').filter((c) => sobre(caja(c.querySelector('.capa__img'))));
+		// El área segura de abajo: la captura (o la ventana de la que se desliza) termina arriba del indicador de inicio.
+		const inicio = caja(e.querySelector('.iph__inicio'));
+		const seguro = capas.every((c) => caja(c.querySelector(c.classList.contains('capa--desliza') ? '.capa__img' : '.capa__lienzo')).bottom <= inicio.top + 1);
 		const hora = (sel) => visibles(sel).map((el) => el.textContent.trim()).join('/');
 		return {
 			paso: e.dataset.paso,
@@ -40,6 +43,7 @@ const medirPaso = (pagina) =>
 			// Encabezado fijo de 64 px arriba; el giro del teléfono deja 8 px de margen.
 			entero: tel.top >= 56 && tel.bottom <= innerHeight + 8 && tel.left >= -8 && tel.right <= innerWidth + 8,
 			pisa: Math.round(pisa),
+			seguro,
 			relojes: [hora('.reloj__digitos > *'), hora('.dia__hh')],
 			ancho: document.documentElement.scrollWidth - document.documentElement.clientWidth,
 		};
@@ -156,6 +160,7 @@ async function revisarModo(navegador, url, width, modo) {
 		[medidas.every((m) => m.fraseDelPaso), `${et}: una sola frase a la vista y es la del paso (fallan: ${malos((m) => m.fraseDelPaso)})`],
 		[medidas.every((m) => m.capaDelPaso), `${et}: en el teléfono se ven solo las pantallas del paso (fallan: ${malos((m) => m.capaDelPaso)})`],
 		[medidas.every((m) => m.entero && m.pisa === 0), `${et}: el teléfono entero en la ventana y sin pisar el texto (fallan: ${malos((m) => m.entero && m.pisa === 0)})`],
+		[medidas.every((m) => m.seguro), `${et}: la pantalla termina arriba del indicador de inicio (fallan: ${malos((m) => m.seguro)})`],
 		[medidas.every((m) => m.relojes[0] === m.relojes[1] && m.relojes[0] !== ''), `${et}: la hora de la barra de estado es la del reloj grande (fallan: ${malos((m) => m.relojes[0] === m.relojes[1])})`],
 		[medidas.every((m) => m.ancho === 0) && errores.length === 0, `${et}: sin scroll horizontal ni errores de consola (${errores.length ? errores.join(' | ') : 'ninguno'})`],
 	];

@@ -16,6 +16,8 @@ import barraNoche from '../../assets/caso-vete/barra-noche.png';
 export interface Captura {
 	img: ImageMetadata;
 	alt: string;
+	/** El color del borde de abajo de la captura cuando es una hoja: en el teléfono sigue hasta el borde, debajo del área segura. */
+	abajo?: string;
 }
 
 export const cabeza = {
@@ -78,6 +80,7 @@ export const pantallasDia = {
 	},
 	dosis: {
 		img: dosis,
+		abajo: '#ffffff',
 		alt: 'Hoja «Registrar dosis · Nala» de una desparasitación: la fecha (hoy, ayer o elegir día) con el calendario, producto y lote opcionales, «Próxima dosis» y el botón «Registrar dosis».',
 	},
 	agenda: {
@@ -86,6 +89,7 @@ export const pantallasDia = {
 	},
 	avisoOscuro: {
 		img: avisoOscuro,
+		abajo: '#1c1c1f',
 		alt: 'En modo oscuro, la hoja de aviso de un dueño con dos animales, Nala y Pelusa, cada uno con su desparasitación vencida en rojo, y las acciones «Llamar», «Ya le avisé», «Cambiar fecha», «Reiniciar» y «Ver ficha». El nombre del dueño está tapado.',
 	},
 	buscarOscuro: {
