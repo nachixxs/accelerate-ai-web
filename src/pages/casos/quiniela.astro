@@ -1,0 +1,23 @@
+---
+// Opción 2 de estructura (Nacho 03/12): el caso entero en su propia página. Encabezado y pie con los links hacia la
+// portada (raiz="/"); el cierre trae su propio botón principal, así que la cápsula arranca de contorno (ctaPropio).
+import Base from '../../layouts/Base.astro';
+import Encabezado from '../../components/Encabezado.astro';
+import Pie from '../../components/Pie.astro';
+import Volver from '../../components/caso-pagina/Volver.astro';
+import PrimerTrabajo from '../../components/secciones/PrimerTrabajo.astro';
+import Cierre from '../../components/secciones/Cierre.astro';
+---
+
+<Base
+	title="Cajas de quiniela | Casos | Accelerate.ar"
+	description="De siete cuadernos a un solo sistema de gestión: fiados, cobros, pagos y premios, con arqueos calculados y un asistente."
+>
+	<Encabezado raiz="/" ctaPropio />
+	<main id="contenido">
+		<Volver titulo="Caso: cajas de quiniela (demo)" />
+		<PrimerTrabajo />
+		<Cierre />
+	</main>
+	<Pie raiz="/" />
+</Base>

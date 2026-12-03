@@ -2,7 +2,7 @@
 // y las páginas, de src/pages (sin las rutas con parámetros, como la plantilla del OG).
 import type { APIRoute } from 'astro';
 
-const paginas = Object.keys(import.meta.glob('./*.astro'))
+const paginas = Object.keys(import.meta.glob('./**/*.astro'))
 	.filter((archivo) => !archivo.includes('[') && archivo !== './404.astro')
 	.map((archivo) => archivo.slice(2, -'.astro'.length))
 	.map((nombre) => (nombre === 'index' ? '/' : `/${nombre}/`));

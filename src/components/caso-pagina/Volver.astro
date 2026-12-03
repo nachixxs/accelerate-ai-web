@@ -1,0 +1,37 @@
+---
+// La cabecera mínima de las páginas de caso (opción 2): el link de vuelta al resumen de la portada y el h1 de la
+// página, solo para lectores de pantalla (el título visible es el h2 de la sección del caso, que va justo abajo).
+import Icono from '../Icono.astro';
+
+interface Props {
+	titulo: string;
+}
+const { titulo } = Astro.props;
+---
+
+<div class="volver"><div class="contenedor">
+	<h1 class="solo-lector">{titulo}</h1>
+	<a class="volver__link" href="/#casos">
+		<Icono nombre="arrow-left-bold" size={16} />
+		Todos los casos
+	</a>
+</div></div>
+
+<style>
+	/* Deja lugar a la cápsula del encabezado, que flota arriba de todo. */
+	.volver {
+		padding-top: calc(80px + var(--space-3));
+		background: var(--surface-page);
+	}
+
+	.volver__link {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		min-height: 44px;
+		color: var(--accion-hover);
+		font-weight: var(--fw-semibold);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+</style>

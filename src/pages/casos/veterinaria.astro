@@ -1,0 +1,23 @@
+---
+// Opción 2 de estructura (Nacho 03/12): el caso entero en su propia página. Encabezado y pie con los links hacia la
+// portada (raiz="/"); el cierre trae su propio botón principal, así que la cápsula arranca de contorno (ctaPropio).
+import Base from '../../layouts/Base.astro';
+import Encabezado from '../../components/Encabezado.astro';
+import Pie from '../../components/Pie.astro';
+import Volver from '../../components/caso-pagina/Volver.astro';
+import CasoVete from '../../components/secciones/CasoVete.astro';
+import Cierre from '../../components/secciones/Cierre.astro';
+---
+
+<Base
+	title="Veterinaria Mendieta | Casos | Accelerate.ar"
+	description="Un día de Lucio en Veterinaria Mendieta, con el sistema que le armamos: turnos, historias clínicas, vacunas y avisos en el celular."
+>
+	<Encabezado raiz="/" ctaPropio />
+	<main id="contenido">
+		<Volver titulo="Caso: Veterinaria Mendieta" />
+		<CasoVete />
+		<Cierre />
+	</main>
+	<Pie raiz="/" />
+</Base>

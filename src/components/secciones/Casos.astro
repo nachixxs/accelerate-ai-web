@@ -1,0 +1,427 @@
+---
+// #casos (opción 2 de estructura, Nacho 03/12 ~19:00): la portada muestra un resumen de los proyectos y cada uno se abre
+// en su página con el caso entero (/casos/veterinaria/, /casos/quiniela/). Toma el patrón de la captura de referencia
+// (kicker, título, link a la derecha, carrusel de tarjetas verticales con su color propio, captura del sistema arriba,
+// el problema en negrita y «Ver el caso» al pie), con la marca de Accelerate. Toda la tarjeta es el link.
+// El carrusel es scroll horizontal con snap; las flechas solo aparecen (con JS) cuando hay más tarjetas que lugar.
+import { Picture } from 'astro:assets';
+import Icono from '../Icono.astro';
+import { whatsappUrl } from '../../config';
+import hoyVete from '../../assets/caso-vete/hoy.png';
+import arqueoQuiniela from '../../assets/trabajo/arqueo.png';
+
+const casos = [
+	{
+		href: '/casos/veterinaria/',
+		tono: 'claro',
+		estado: 'En uso',
+		chip: 'Datos de prueba',
+		nombre: 'Veterinaria Mendieta',
+		problema: 'Un veterinario solo, con los turnos y las fichas en papel.',
+		bajada: 'Turnos, historias clínicas, vacunas y avisos, en el celular.',
+		img: hoyVete,
+		alt: 'Pantalla «Hoy» del sistema de la veterinaria: los turnos del día y las vacunas por vencer.',
+	},
+	{
+		href: '/casos/quiniela/',
+		tono: 'oscuro',
+		estado: 'Demo',
+		chip: 'Datos ficticios',
+		nombre: 'Cajas de quiniela',
+		problema: 'Siete cuadernos para fiados, cobros, pagos y premios.',
+		bajada: 'Un solo registro, arqueos calculados y un asistente que dice qué revisar.',
+		img: arqueoQuiniela,
+		alt: 'Pantalla de arqueo del sistema de quiniela: lo contado, lo esperado y el resultado «Cuadra».',
+	},
+];
+---
+
+<section id="casos" class="seccion casos" aria-labelledby="casos-titulo">
+	<div class="contenedor">
+		<div class="casos__cabeza revelar">
+			<div class="casos__titulos">
+				<p class="t-eyebrow casos__kicker">Lo que ya armamos</p>
+				<h2 id="casos-titulo" class="t-titular">Sistemas que ya armamos</h2>
+			</div>
+			<a
+				class="casos__charla"
+				href={whatsappUrl('Hola, vi los casos en la web y quiero contarles el de mi negocio.')}
+				target="_blank"
+				rel="noopener"
+			>
+				Contanos el tuyo
+				<Icono nombre="arrow-right-bold" size={16} />
+				<span class="solo-lector"> (abre WhatsApp)</span>
+			</a>
+		</div>
+	</div>
+
+	<div class="casos__pista" data-casos-pista>
+		<ul class="casos__lista" role="list">
+			{casos.map((c) => (
+				<li class:list={['caso', `caso--${c.tono}`]}>
+					<a class="caso__link" href={c.href}>
+						<div class="caso__vista">
+							<span class="caso__chip">{c.chip}</span>
+							<div class="caso__tel">
+								<Picture
+									src={c.img}
+									alt={c.alt}
+									formats={['avif', 'webp']}
+									widths={[220, 260, 440, 520]}
+									sizes="(min-width: 1024px) 260px, 220px"
+									loading="lazy"
+									decoding="async"
+								/>
+							</div>
+						</div>
+						<div class="caso__texto">
+							<p class="caso__nombre">
+								{c.nombre}
+								<span class="caso__estado">{c.estado}</span>
+							</p>
+							<h3 class="caso__problema">{c.problema}</h3>
+							<p class="caso__bajada">{c.bajada}</p>
+							<span class="caso__ver">
+								Ver el caso
+								<span class="caso__flecha" aria-hidden="true"><Icono nombre="arrow-right-bold" size={18} /></span>
+							</span>
+						</div>
+					</a>
+				</li>
+			))}
+		</ul>
+	</div>
+
+	<div class="contenedor">
+		<div class="casos__controles" data-casos-controles hidden>
+			<p class="casos__ayuda">Deslizá para conocer cada caso.</p>
+			<div class="casos__flechas">
+				<button type="button" class="casos__boton" data-casos-mover="-1" aria-label="Caso anterior">
+					<Icono nombre="arrow-left-bold" size={20} />
+				</button>
+				<button type="button" class="casos__boton" data-casos-mover="1" aria-label="Caso siguiente">
+					<Icono nombre="arrow-right-bold" size={20} />
+				</button>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	.casos {
+		background: var(--surface-page);
+		overflow-x: clip;
+	}
+
+	.casos__cabeza {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: end;
+		justify-content: space-between;
+		gap: var(--space-2) var(--space-4);
+		margin-bottom: var(--space-5);
+	}
+
+	.casos__titulos {
+		display: grid;
+		gap: var(--space-1);
+		max-width: 760px;
+	}
+
+	.casos__charla {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		min-height: 44px;
+		color: var(--accion-hover);
+		font-weight: var(--fw-semibold);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	/* La pista ocupa todo el ancho para que la tarjeta siguiente asome por el borde (invita a deslizar);
+	   el padding la alinea con el contenedor. */
+	.casos__pista {
+		overflow-x: auto;
+		scroll-snap-type: x mandatory;
+		scroll-padding-inline: max(var(--space-2), (100vw - 1200px) / 2 + var(--space-2));
+		scrollbar-width: none;
+		overscroll-behavior-x: contain;
+		/* El overflow recorta también en vertical: el padding de la lista deja lugar a la sombra y el margen
+		   negativo lo devuelve, así la sección no crece. */
+		margin-block: calc(-1 * var(--space-4));
+	}
+
+	.casos__pista::-webkit-scrollbar {
+		display: none;
+	}
+
+	.casos__lista {
+		display: flex;
+		gap: var(--space-2);
+		margin: 0;
+		padding: var(--space-4) max(var(--space-2), (100vw - 1200px) / 2 + var(--space-2));
+		list-style: none;
+	}
+
+	.caso {
+		flex: 0 0 min(84vw, 380px);
+		scroll-snap-align: start;
+	}
+
+	.caso__link {
+		display: grid;
+		grid-template-rows: auto 1fr;
+		height: 100%;
+		border-radius: var(--radius-card-lg);
+		overflow: hidden;
+		color: inherit;
+		text-decoration: none;
+		box-shadow: var(--shadow-card);
+		transition: transform 0.25s ease, box-shadow 0.25s ease;
+	}
+
+	.caso--claro .caso__link {
+		background: linear-gradient(180deg, var(--tinte) 0%, var(--superficie) 70%);
+		border: 1px solid var(--border-light);
+		--caso-titulo: var(--text-heading-dark);
+		--caso-texto: var(--text-body-dark);
+		--caso-chip: var(--superficie);
+		--caso-chip-texto: var(--accion-fuerte);
+		--caso-flecha: var(--brand-primary-deep);
+		--caso-flecha-texto: var(--texto-sobre-accion);
+	}
+
+	.caso--oscuro .caso__link {
+		background: var(--fondo-seccion-oscura);
+		--caso-titulo: var(--text-heading-light);
+		--caso-texto: var(--text-body-light);
+		--caso-chip: var(--fondo-oscuro-tarjeta);
+		--caso-chip-texto: var(--acento);
+		--caso-flecha: var(--acento);
+		--caso-flecha-texto: var(--texto-sobre-acento);
+	}
+
+	/* Arriba, el teléfono asoma desde abajo: se ve la parte de arriba de la pantalla. */
+	.caso__vista {
+		position: relative;
+		display: grid;
+		justify-items: center;
+		height: 300px;
+		padding-top: var(--space-6);
+		overflow: hidden;
+	}
+
+	.caso__chip {
+		position: absolute;
+		top: var(--space-2);
+		left: var(--space-2);
+		padding: 4px var(--space-1);
+		border-radius: var(--radius-pill);
+		background: var(--caso-chip);
+		color: var(--caso-chip-texto);
+		font-size: var(--type-meta-size);
+		font-weight: var(--fw-semibold);
+	}
+
+	.caso__tel {
+		width: 220px;
+		padding: 8px 8px 0;
+		border-radius: 36px 36px 0 0;
+		background: var(--fondo-oscuro);
+		box-shadow: 0 24px 48px rgb(var(--tinte-sombra-oscura) / 0.35);
+		transition: transform 0.35s ease;
+	}
+
+	.caso__tel :global(img) {
+		display: block;
+		width: 100%;
+		height: auto;
+		border-radius: 28px 28px 0 0;
+	}
+
+	.caso__texto {
+		display: grid;
+		align-content: start;
+		gap: var(--space-1);
+		padding: var(--space-3);
+	}
+
+	.caso__nombre {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-1);
+		margin: 0;
+		color: var(--caso-texto);
+		font-size: var(--type-meta-size);
+		font-weight: var(--fw-semibold);
+	}
+
+	.caso__estado {
+		padding: 2px var(--space-1);
+		border-radius: var(--radius-pill);
+		background: var(--caso-chip);
+		color: var(--caso-chip-texto);
+	}
+
+	.caso__problema {
+		margin: 0;
+		color: var(--caso-titulo);
+		font-size: var(--type-label-size);
+		font-weight: var(--fw-bold);
+		line-height: 1.25;
+		text-wrap: balance;
+	}
+
+	.caso__bajada {
+		margin: 0;
+		color: var(--caso-texto);
+	}
+
+	.caso__ver {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-1);
+		justify-self: start;
+		margin-top: var(--space-2);
+		color: var(--caso-titulo);
+		font-weight: var(--fw-semibold);
+	}
+
+	.caso__flecha {
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		border-radius: 50%;
+		background: var(--caso-flecha);
+		color: var(--caso-flecha-texto);
+		transition: transform 0.25s ease;
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.caso__link:hover {
+			transform: translateY(-4px);
+			box-shadow: var(--shadow-elevada);
+		}
+
+		.caso__link:hover .caso__tel {
+			transform: translateY(-8px);
+		}
+
+		.caso__link:hover .caso__flecha {
+			transform: translateX(4px);
+		}
+
+		.casos__charla:hover {
+			color: var(--accion-fuerte);
+		}
+	}
+
+	.casos__controles {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-2);
+		margin-top: var(--space-2);
+	}
+
+	.casos__controles[hidden] {
+		display: none;
+	}
+
+	.casos__ayuda {
+		margin: 0;
+		color: var(--text-muted-dark);
+		font-size: var(--type-meta-size);
+	}
+
+	.casos__flechas {
+		display: flex;
+		gap: var(--space-1);
+	}
+
+	.casos__boton {
+		display: grid;
+		place-items: center;
+		width: 48px;
+		height: 48px;
+		border: 1px solid var(--borde-neutro);
+		border-radius: 50%;
+		background: var(--superficie);
+		color: var(--text-heading-dark);
+		cursor: pointer;
+	}
+
+	.casos__boton:disabled {
+		opacity: 0.4;
+		cursor: default;
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.casos__boton:not(:disabled):hover {
+			background: var(--tinte);
+		}
+	}
+
+	/* En escritorio entran todas: se reparten el ancho del contenedor (con dos, una mitad cada una). */
+	@media (min-width: 1024px) {
+		.caso {
+			flex: 1 1 0;
+		}
+
+		.caso__vista {
+			height: 360px;
+		}
+
+		.caso__tel {
+			width: 260px;
+		}
+
+		.caso__texto {
+			padding: var(--space-4);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.caso__link,
+		.caso__tel,
+		.caso__flecha {
+			transition: none;
+		}
+
+		.caso__link:hover,
+		.caso__link:hover .caso__tel,
+		.caso__link:hover .caso__flecha {
+			transform: none;
+		}
+	}
+</style>
+
+<script>
+	// Las flechas aparecen solo si las tarjetas no entran a lo ancho, y se apagan en los extremos.
+	const pista = document.querySelector<HTMLElement>('[data-casos-pista]');
+	const controles = document.querySelector<HTMLElement>('[data-casos-controles]');
+	if (pista && controles) {
+		const botones = [...controles.querySelectorAll<HTMLButtonElement>('[data-casos-mover]')];
+		const actualizar = () => {
+			const sobra = pista.scrollWidth - pista.clientWidth;
+			controles.hidden = sobra <= 1;
+			botones[0].disabled = pista.scrollLeft <= 1;
+			botones[1].disabled = pista.scrollLeft >= sobra - 1;
+		};
+		for (const boton of botones) {
+			boton.addEventListener('click', () => {
+				const tarjeta = pista.querySelector<HTMLElement>('.caso');
+				const paso = (tarjeta?.offsetWidth ?? 300) + 16;
+				const suave = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+				pista.scrollBy({ left: Number(boton.dataset.casosMover) * paso, behavior: suave ? 'smooth' : 'auto' });
+			});
+		}
+		pista.addEventListener('scroll', actualizar, { passive: true });
+		new ResizeObserver(actualizar).observe(pista);
+		actualizar();
+	}
+</script>
