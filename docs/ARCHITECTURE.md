@@ -80,7 +80,7 @@ flowchart LR
   check["astro check"] --> build["astro build"]
   build --> main["scripts/capturas.mjs"]
   main --> sitio["scripts/capturas-sitio.mjs"]
-  main -.->|"runs in parallel"| mods["axe, letra200, contraste, navegadores, legal, trabajo"]
+  main -.->|"runs in parallel"| mods["axe, letra200, contraste, navegadores, legal, caso"]
 ```
 
 | Script | What it checks |
@@ -91,7 +91,7 @@ flowchart LR
 | `capturas-contraste.mjs` | `forcedColors: 'active'` at 360 px (Windows high contrast, emulated): only the chosen toggle option has an outline. |
 | `capturas-navegadores.mjs` | WebKit and Firefox at 360 and 1280 px, with and without reduced motion: no console errors, no horizontal scroll, opacity compared with Chromium. |
 | `capturas-legal.mjs` | `/legal` at 360 and 1280 px, with and without reduced motion. |
-| `capturas-trabajo.mjs` | `#trabajo` at 360, 768, 1024 and 1280 px, with motion, with reduced motion and with JavaScript off. |
+| `capturas-caso.mjs` | `#caso` at 360, 768 and 1280 px, with motion, with reduced motion and with JavaScript off: one step at a time, the phone inside the viewport, the timeline control. |
 | `capturas-sitio.mjs` | The 404 page (status 404, one `h1`, no console errors), the header CTA state, the mobile menu anchors (768 px at 200 % and 100 %, 360 px), the stock and cash-close mockups at 200 % text (no overlaps, seal icon size, amounts on one line), `404.html` in the build, the sitemap, and the headers in `public/_headers`. |
 
 Last full run recorded on 2026-10-12: 256 checks passed, 0 failed (218 from `capturas.mjs` and

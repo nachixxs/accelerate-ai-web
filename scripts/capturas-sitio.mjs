@@ -35,8 +35,8 @@ for (const width of [360, 1280]) {
 		return {
 			h1: document.querySelectorAll('h1').length,
 			titulo: document.querySelector('h1')?.textContent.trim() ?? '',
-			// La propia lleva el logo del sitio; la portada (modo SPA) lleva #trabajo; la del preview de Astro, ninguno.
-			propia: !!document.querySelector('.logo') && !document.querySelector('#trabajo'),
+			// La propia lleva el logo del sitio; la portada (modo SPA) lleva #caso; la del preview de Astro, ninguno.
+			propia: !!document.querySelector('.logo') && !document.querySelector('#caso'),
 			altoLink: Math.min(...aPortada.map((a) => a.getBoundingClientRect().height)),
 			links: aPortada.length,
 			desborde: document.documentElement.scrollWidth - innerWidth,
