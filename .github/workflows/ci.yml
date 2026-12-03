@@ -32,6 +32,10 @@ jobs:
       - name: Navegadores de Playwright
         run: npx playwright install --with-deps chromium webkit firefox
 
+      # Tests unitarios (vitest): el cálculo de la auditoría y su endpoint contra un D1 falso. Rápidos, van antes.
+      - name: Tests unitarios
+        run: npm test
+
       - name: Suite (check, build y capturas)
         run: npm run capturas
 
