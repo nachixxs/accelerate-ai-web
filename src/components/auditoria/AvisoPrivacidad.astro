@@ -1,9 +1,43 @@
 ---
-// Aviso corto de privacidad, al lado del botón que manda los datos. Borrador: lo reemplaza la tanda de copy y legal.
-// La página lo importa tal cual; el texto largo está en /legal#auditoria.
+// Aviso corto de privacidad (Ley 25.326), al lado del botón «Ver mi informe», que es el que manda los datos.
+// Dice quién los recibe, para qué, que tocar el botón es aceptar y dónde pedir la baja; el texto largo
+// (transferencia, plazo, derechos) está en /legal#datos-auditoria. Entra en 3 líneas a 360 px con letra de 14.
+// Si cambia algo de fondo, se sube PRIVACIDAD_VERSION (src/lib/auditoria/privacidad.ts). La página lo importa tal cual.
 ---
 
 <p class="aviso-privacidad">
-	Al tocar «Ver mi informe» nos mandás estos datos para prepararte el informe y escribirte por WhatsApp.
-	Detalle en <a href="/legal#auditoria">privacidad</a>.
+	Al tocar «Ver mi informe», <span translate="no">Accelerate.ar</span> recibe estos datos para armar tu informe y
+	escribirte por WhatsApp. <a href="/legal#datos-auditoria">Privacidad y cómo pedir la baja</a>
 </p>
+
+<style>
+	.aviso-privacidad {
+		max-width: var(--measure-cuerpo);
+		color: var(--text-body-dark);
+		font-size: var(--type-meta-size);
+		font-weight: var(--fw-regular);
+		line-height: 1.5;
+		text-wrap: pretty;
+	}
+
+	/* Subrayado, no solo de color. El :hover global es el azul de máxima saturación, que no llega a AA sobre
+	   claro: el hover y el active van con el azul de acción, y el hover solo con puntero fino. */
+	.aviso-privacidad a {
+		color: var(--brand-primary-deep);
+		font-weight: var(--fw-semibold);
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 3px;
+		overflow-wrap: anywhere;
+	}
+
+	.aviso-privacidad a:active {
+		color: var(--accion-hover);
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.aviso-privacidad a:hover {
+			color: var(--accion-hover);
+		}
+	}
+</style>
