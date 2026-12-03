@@ -40,6 +40,7 @@ export interface Fila {
 	tarea: string; // "Contestar mensajes de WhatsApp"
 	cuenta: string; // "10 a 30 por día, 2 min cada uno, 6 días"
 	horas: [number, number]; // por semana, ya redondeadas a la media hora
+	dijo?: string; // lo que contestó la persona, con el texto de la opción ("Cuaderno o agenda de papel")
 }
 
 /** Un cambio sugerido. El título dice lo que el sistema muestra o registra, nunca que algo "se hace solo". */
@@ -47,7 +48,8 @@ export interface Cambio {
 	titulo: string;
 	hoy: string;
 	conSistema: string;
-	horas: [number, number]; // horas estimadas de esa tarea hoy (no un ahorro prometido)
+	horas: [number, number]; // horas estimadas de esa tarea hoy (no un ahorro prometido); [0, 0] = no se mide en horas
+	nota?: string; // la línea de abajo de la tarjeta: "Horas estimadas que hoy se te van en esta tarea: ..." o "No lo medimos en horas..."
 }
 
 export interface Informe {
