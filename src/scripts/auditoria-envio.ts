@@ -22,6 +22,7 @@ export async function enviarLead(envio: EnvioLead): Promise<{ estado: 'ok' | 'er
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify(envio),
 				signal: control.signal,
+				keepalive: true, // si se cierra la pestaña durante «Guardando…», el envío sigue (el cuerpo mide menos de 16 KB)
 			});
 			const datos = (await respuesta.json().catch(() => null)) as RespuestaEnvio | null;
 			if (respuesta.ok && datos?.ok) return { estado: 'ok', codigo: datos.codigo || envio.codigo };
