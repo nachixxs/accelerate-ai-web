@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LIMITE_GLOBAL, LIMITE_POR_IP, MAX_CUERPO, esUnique, hashIp, ipParaHash, onRequest, onRequestPost } from '../../functions/api/auditoria';
 import type { Env } from '../../functions/api/auditoria';
 import { calcular } from '../../src/lib/auditoria/calculo';
+import { ALFABETO_CODIGO } from '../../src/lib/auditoria/lead';
 import { baseFalsa } from './d1-falso';
 import type { BaseFalsa } from './d1-falso';
 import * as ej from './ejemplos';
@@ -20,6 +21,8 @@ afterEach(() => {
 let contador = 0;
 /** Un UUID distinto por llamada (el único campo que tiene que cambiar entre dos leads). */
 const uuid = () => `00000000-0000-4000-8000-${String(++contador).padStart(12, '0')}`;
+// Códigos válidos y distintos para cualquier i (el alfabeto no tiene 0, 1, I, L ni O).
+const codigoN = (i: number) => `A${ALFABETO_CODIGO[Math.floor(i / 31)]}AA${ALFABETO_CODIGO[i % 31]}`;
 
 function pedido(cuerpo: unknown, opciones: { ip?: string; tipo?: string | null; metodo?: string; crudo?: string } = {}): Request {
 	const headers: Record<string, string> = {};
@@ -174,7 +177,7 @@ describe('POST /api/auditoria', () => {
 
 	it('límite por IP: LIMITE_POR_IP por día y el siguiente es 429', async () => {
 		for (let i = 0; i < LIMITE_POR_IP; i++) {
-			expect((await enviar(ej.envio({ id: uuid(), codigo: `AAAA${i + 2}` }), { ip: '10.0.0.1' })).status).toBe(200);
+			expect((await enviar(ej.envio({ id: uuid(), codigo: codigoN(i) }), { ip: '10.0.0.1' })).status).toBe(200);
 		}
 		const siguiente = await enviar(ej.envio({ id: uuid(), codigo: 'BBBB2' }), { ip: '10.0.0.1' });
 		expect(siguiente.status).toBe(429);
@@ -187,7 +190,7 @@ describe('POST /api/auditoria', () => {
 	it('el límite por IP se renueva al otro día', async () => {
 		vi.useFakeTimers({ toFake: ['Date'] });
 		vi.setSystemTime(new Date('2026-12-03T15:00:00Z'));
-		for (let i = 0; i < LIMITE_POR_IP; i++) await enviar(ej.envio({ id: uuid(), codigo: `AAAA${i + 2}` }), { ip: '10.0.0.1' });
+		for (let i = 0; i < LIMITE_POR_IP; i++) await enviar(ej.envio({ id: uuid(), codigo: codigoN(i) }), { ip: '10.0.0.1' });
 		expect((await enviar(ej.envio({ id: uuid(), codigo: 'BBBB2' }), { ip: '10.0.0.1' })).status).toBe(429);
 		vi.setSystemTime(new Date('2026-12-04T15:00:00Z'));
 		expect((await enviar(ej.envio({ id: uuid(), codigo: 'BBBB3' }), { ip: '10.0.0.1' })).status).toBe(200);
@@ -226,7 +229,7 @@ describe('POST /api/auditoria', () => {
 		expect(await segundo.json()).toEqual({ ok: true, codigo: 'K7M2Q', repetido: true });
 		expect(db.filas()).toHaveLength(1);
 		// Ni siquiera con el cupo de la IP agotado.
-		for (let i = 0; i < LIMITE_POR_IP - 1; i++) await enviar(ej.envio({ id: uuid(), codigo: `AAAA${i + 2}` }), { ip: '10.0.0.9' });
+		for (let i = 0; i < LIMITE_POR_IP - 1; i++) await enviar(ej.envio({ id: uuid(), codigo: codigoN(i) }), { ip: '10.0.0.9' });
 		const tercero = await enviar(ej.envio({ id }), { ip: '10.0.0.9' });
 		expect(await tercero.json()).toEqual({ ok: true, codigo: 'K7M2Q', repetido: true });
 	});
@@ -325,7 +328,7 @@ describe('POST /api/auditoria', () => {
 
 		it('LIMITE_POR_IP + 1 direcciones de la misma /64: la última es 429', async () => {
 			for (let i = 0; i < LIMITE_POR_IP; i++) {
-				expect((await enviar(ej.envio({ id: uuid(), codigo: `AAAA${i + 2}` }), { ip: `2001:db8:1:2::${i + 1}` })).status).toBe(200);
+				expect((await enviar(ej.envio({ id: uuid(), codigo: codigoN(i) }), { ip: `2001:db8:1:2::${i + 1}` })).status).toBe(200);
 			}
 			expect((await enviar(ej.envio({ id: uuid(), codigo: 'BBBB2' }), { ip: '2001:db8:1:2:ffff:eeee:dddd:cccc' })).status).toBe(429);
 			// Otra /64 sigue pasando.
