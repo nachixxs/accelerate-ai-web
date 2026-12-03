@@ -73,6 +73,10 @@ const tam = '(min-width: 1024px) 300px, 64vw';
 		--dia-acento: var(--brand-primary);
 		--dia-acento-texto: var(--accion-hover); /* el azul de marca no llega a AA en texto chico */
 		--dia-fondo: var(--surface-page);
+		/* Cambio de momento en secuencia (texto, hora de la barra y pantallas del teléfono): lo que se va se funde en
+		   --caso-sale y lo que llega entra después, en --caso-entra. Nunca dos encimados a mitad de camino. */
+		--caso-sale: 0.12s;
+		--caso-entra: 0.3s;
 		background: var(--surface-page);
 	}
 
@@ -96,7 +100,7 @@ const tam = '(min-width: 1024px) 300px, 64vw';
 
 	:global(.dia.escena--viva) .dia__texto > :global(*) {
 		grid-area: 1 / 1;
-		transition: opacity 0.38s ease-out, transform 0.5s var(--curva-salida), visibility 0s;
+		transition: opacity var(--caso-entra) ease-out var(--caso-sale), transform 0.4s var(--curva-salida) var(--caso-sale), visibility 0s;
 	}
 
 	:global(.dia.escena--viva[data-en-intro]) .dia__texto > :global(.reloj),
@@ -104,7 +108,7 @@ const tam = '(min-width: 1024px) 300px, 64vw';
 		opacity: 0;
 		visibility: hidden;
 		pointer-events: none;
-		transition: opacity 0.38s ease-out, transform 0.5s var(--curva-salida), visibility 0s 0.38s;
+		transition: opacity var(--caso-sale) ease-out, transform var(--caso-sale) ease-out, visibility 0s var(--caso-sale);
 	}
 
 	/* El cielo: del blanco de la página al azul de la noche, paso a paso (--noche, de 0 a 1). */
@@ -166,11 +170,12 @@ const tam = '(min-width: 1024px) 300px, 64vw';
 	}
 
 	:global(.dia.escena--viva) .dia__hh {
-		transition: opacity 0.38s ease-out;
+		transition: opacity var(--caso-entra) ease-out var(--caso-sale);
 	}
 
 	:global(.dia.escena--viva) .dia__hh:not([data-estado='ahora']) {
 		opacity: 0;
+		transition: opacity var(--caso-sale) ease-out;
 	}
 
 	/* --- Viva --- */

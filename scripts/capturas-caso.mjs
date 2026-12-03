@@ -61,6 +61,33 @@ const medirPaso = (pagina) =>
 		};
 	});
 
+// Cambios de paso que se muestrean cuadro a cuadro (en pasos de la pista; la intro va en negativo): adelante, atrás y
+// los que cambian de pantalla con cada entrada (fundido, empuje, hoja).
+const TRANSICIONES = [[-0.3, 0.5], [0.5, 1.5], [1.5, 2.5], [2.5, 3.5], [3.5, 4.5], [4.5, 5.5], [6.5, 7.5], [4.5, 3.5], [2.5, 1.5]];
+
+// Salta del paso `de` al `a` y mira cada cuadro durante 1,1 s: cuántos textos del mismo tipo (hora grande, frase con su
+// chip, astro, hora de la barra, intro y reloj) se ven a la vez con opacidad > 0,1. Nacho los vio encimados en su iPhone.
+const transicion = (pagina, de, a) =>
+	pagina.evaluate(async ([de, a]) => {
+		const e = document.querySelector('[data-caso-escena]');
+		const ir = (f) => scrollTo({ top: e.getBoundingClientRect().top + scrollY + ((e.offsetHeight - innerHeight) * (+e.dataset.intro + f)) / (+e.dataset.pasos + +e.dataset.intro), behavior: 'instant' });
+		const cuadro = () => new Promise(requestAnimationFrame);
+		ir(de);
+		await new Promise((r) => setTimeout(r, 1400));
+		ir(a);
+		const peor = { textos: 0, donde: '' };
+		const t0 = performance.now();
+		while (performance.now() - t0 < 1100) {
+			await cuadro();
+			const vistos = (sel) => [...e.querySelectorAll(sel)].filter((el) => +getComputedStyle(el).opacity > 0.1 && el.checkVisibility({ visibilityProperty: true })).length;
+			for (const sel of ['.reloj__digitos > *', '.reloj__frases > li', '.reloj__astro > *', '.dia__hh', '.dia__texto > *']) {
+				const n = vistos(sel);
+				if (n > peor.textos) Object.assign(peor, { textos: n, donde: `${sel} a los ${Math.round(performance.now() - t0)} ms` });
+			}
+		}
+		return peor;
+	}, [de, a]);
+
 async function revisarModo(navegador, url, width, modo) {
 	const contexto = await navegador.newContext({
 		viewport: { width, height: width === 360 ? 740 : width === 768 ? 1024 : 800 },
@@ -137,6 +164,8 @@ async function revisarModo(navegador, url, width, modo) {
 			axe.push(`${i}:${r.violations.length ? r.violations.map((v) => `${v.id}x${v.nodes.length}`).join('+') : 0}`);
 		}
 	}
+	const cambios = [];
+	for (const [de, a] of TRANSICIONES) cambios.push({ de, a, ...(await transicion(pagina, de, a)) });
 	// La línea de tiempo: tocar el punto del paso 4 lleva a ese paso, y con el teclado (Inicio y cuatro flechas) también.
 	const estado = () => pagina.evaluate(() => {
 		const e = document.querySelector('[data-caso-escena]');
@@ -176,6 +205,7 @@ async function revisarModo(navegador, url, width, modo) {
 		[medidas.every((m) => m.entero && m.pisa === 0), `${et}: el teléfono entero en la ventana y sin pisar el texto (fallan: ${malos((m) => m.entero && m.pisa === 0)})`],
 		[medidas.every((m) => m.seguro), `${et}: la pantalla termina arriba del indicador de inicio (fallan: ${malos((m) => m.seguro)})`],
 		[medidas.every((m) => m.relojes[0] === m.relojes[1] && m.relojes[0] !== ''), `${et}: la hora de la barra de estado es la del reloj grande (fallan: ${malos((m) => m.relojes[0] === m.relojes[1])}${medidas.filter((m) => m.relojes[0] !== m.relojes[1]).map((m) => ` · paso ${m.paso}: «${m.relojes[0]}» vs «${m.relojes[1]}»`).join('')})`],
+		[cambios.every((c) => c.textos <= 1), `${et}: al cambiar de paso, el texto que sale se va antes de que entre el nuevo (nunca dos con opacidad > 0,1; fallan: ${cambios.filter((c) => c.textos > 1).map((c) => `${c.de}→${c.a}: ${c.textos} en ${c.donde}`).join(' · ') || 'ninguno'})`],
 		[medidas.every((m) => m.ancho === 0) && errores.length === 0, `${et}: sin scroll horizontal ni errores de consola (${errores.length ? errores.join(' | ') : 'ninguno'})`],
 	];
 	chequeos.push(
