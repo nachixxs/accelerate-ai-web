@@ -11,9 +11,14 @@
 //     La IP nunca se guarda: va un hash con la fecha (IPv6: solo el prefijo /64).
 //  7. Las horas y las estrellas las calcula ACÁ con el núcleo; lo que mande el navegador se ignora.
 //  8. `ms < 8000` se guarda con `sospechoso = 1` (no se descarta: puede ser Colo probando rápido).
+//  9. Solo si el INSERT guardó un lead nuevo, se avisa por mail (service binding `AVISO` al Worker de workers/aviso-lead)
+//     con `waitUntil`: la respuesta no espera el mail y un fallo del mail no la cambia. Nunca avisa en honeypot, 4xx, 503,
+//     repetidos, 429 ni 500. El aviso lleva código, rubro, horas y estrellas; nada de la persona.
 import { VERSION_CALCULO, calcular } from '../../src/lib/auditoria/calculo';
 import { estrellas } from '../../src/lib/auditoria/estrellas';
 import { CODIGO_RE, normalizarWhatsApp, nuevoCodigo, validarEnvio } from '../../src/lib/auditoria/lead';
+import { avisarLead } from '../../src/lib/auditoria/aviso';
+import type { ServicioAviso } from '../../src/lib/auditoria/aviso';
 import { ErrorAuditoria } from '../../src/lib/auditoria/tipos';
 import type { RespuestaEnvio } from '../../src/lib/auditoria/tipos';
 
@@ -32,10 +37,14 @@ export interface Env {
 	LEADS_DB?: D1Base;
 	/** Un secreto que se mezcla en el hash de la IP (más difícil de revertir). Si falta, anda igual y avisa una vez. */
 	IP_SALT?: string;
+	/** Service binding al Worker que manda el mail de aviso. Si falta, no se avisa y todo lo demás anda igual. */
+	AVISO?: ServicioAviso;
 }
 interface Evento {
 	request: Request;
 	env: Env;
+	/** Pages lo da en el evento: deja terminar el aviso después de responder. */
+	waitUntil?: (p: Promise<unknown>) => void;
 }
 
 export const MAX_CUERPO = 16 * 1024;
@@ -148,7 +157,7 @@ async function leerCuerpo(request: Request): Promise<string | null> {
 
 let avisoSalVisto = false;
 
-export const onRequestPost = async ({ request, env }: Evento): Promise<Response> => {
+export const onRequestPost = async ({ request, env, waitUntil }: Evento): Promise<Response> => {
 	try {
 		// 1. Forma del pedido
 		if (!(request.headers.get('content-type') ?? '').toLowerCase().startsWith('application/json')) {
@@ -235,6 +244,10 @@ export const onRequestPost = async ({ request, env }: Evento): Promise<Response>
 					)
 					.run();
 				if (cambios(r) === 0) return responder(429, { ok: false, error: 'limite' });
+				// 9. Lead nuevo: aviso por mail sin esperarlo (avisarLead nunca lanza; el catch es por si cambia).
+				const aviso = avisarLead(env, { codigo, rubro: informe.rubro, horasMin: informe.total[0], horasMax: informe.total[1], estrellas: est });
+				if (waitUntil) waitUntil(aviso);
+				else void aviso.catch(() => {});
 				return responder(200, { ok: true, codigo });
 			} catch (e) {
 				if (!esUnique(e) && !esUniqueId(e)) throw e;
