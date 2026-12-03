@@ -29,6 +29,16 @@ export function nuevoId(): string {
 	return crypto.randomUUID();
 }
 
+/**
+ * Firma de lo que la persona cargó (respuestas, contacto y permiso de novedades). Si al volver a mandar la
+ * firma cambió, el lead es otro dato: hace falta id y código nuevos, porque el endpoint trata el mismo id como un
+ * repetido y no actualiza nada. Las claves van ordenadas para que el orden de carga no cambie la firma.
+ */
+export function firmaEnvio(respuestas: Respuestas, contacto: { nombre: string; negocio: string; whatsapp: string; novedades: boolean }): string {
+	const ordenado = (o: object) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1)));
+	return JSON.stringify([ordenado(respuestas), ordenado(contacto)]);
+}
+
 // ---------- WhatsApp ----------
 
 /**

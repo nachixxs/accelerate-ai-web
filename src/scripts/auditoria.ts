@@ -8,7 +8,7 @@
 //   clics de puntero no hacen nada. Un doble toque no saltea preguntas. El teclado no pasa por el candado.
 import { PREGUNTAS, completas, idsSecuencia, respuestaValida, usadas } from '../lib/auditoria/preguntas';
 import { calcular } from '../lib/auditoria/calculo';
-import { normalizarWhatsApp, nuevoCodigo, nuevoId } from '../lib/auditoria/lead';
+import { firmaEnvio, normalizarWhatsApp, nuevoCodigo, nuevoId } from '../lib/auditoria/lead';
 import { mensajeWhatsApp, urlWhatsApp } from '../lib/auditoria/whatsapp';
 import { PRIVACIDAD_VERSION } from '../lib/auditoria/privacidad';
 import type { Contacto, Respuestas } from '../lib/auditoria/tipos';
@@ -23,6 +23,7 @@ interface Estado {
 	respuestas: Respuestas;
 	contacto: Contacto | null;
 	web: string;
+	firma?: string; // de lo último que se mandó: si cambia al reenviar, el lead lleva id y código nuevos
 	origen?: string;
 	envio: EstadoEnvio | null;
 	pantalla: string;
@@ -215,6 +216,13 @@ function iniciar(raiz: HTMLElement) {
 	async function mandar() {
 		const c = estado.contacto;
 		if (!c) return;
+		// Datos corregidos después de mandar: otro id y otro código, o el endpoint lo toma por repetido y no los guarda.
+		const firma = firmaEnvio(usadas(R), c);
+		if (estado.firma && estado.firma !== firma) {
+			[estado.id, estado.codigo] = [nuevoId(), nuevoCodigo()];
+			if (actual === 'informe' || actual === 'error') armarInforme();
+		}
+		estado.firma = firma;
 		estado.envio = 'pendiente';
 		guardar();
 		pintarEstado('pendiente');

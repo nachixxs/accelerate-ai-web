@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALFABETO_CODIGO, CODIGO_RE, normalizarWhatsApp, nuevoCodigo, nuevoId, validarEnvio } from '../../src/lib/auditoria/lead';
+import { ALFABETO_CODIGO, CODIGO_RE, firmaEnvio, normalizarWhatsApp, nuevoCodigo, nuevoId, validarEnvio } from '../../src/lib/auditoria/lead';
 import { calcular } from '../../src/lib/auditoria/calculo';
 import { mensajeWhatsApp, urlWhatsApp } from '../../src/lib/auditoria/whatsapp';
 import * as ej from './ejemplos';
@@ -186,5 +186,22 @@ describe('whatsapp', () => {
 		const url = urlWhatsApp('Hola, soy Ana (código K7M2Q)');
 		expect(url.startsWith('https://wa.me/5492617222711?text=')).toBe(true);
 		expect(decodeURIComponent(url.split('text=')[1])).toBe('Hola, soy Ana (código K7M2Q)');
+	});
+});
+
+describe('firmaEnvio', () => {
+	const contacto = { nombre: 'Ana', negocio: 'Vete Sur', whatsapp: '+5492625634845', novedades: false };
+	const respuestas = { rubro: 'veterinaria', pesa: 'turnos' } as never;
+
+	it('igual con los mismos datos, aunque cambie el orden de las claves', () => {
+		const a = firmaEnvio(respuestas, contacto);
+		expect(firmaEnvio({ pesa: 'turnos', rubro: 'veterinaria' } as never, { novedades: false, whatsapp: contacto.whatsapp, negocio: contacto.negocio, nombre: contacto.nombre })).toBe(a);
+	});
+
+	it('cambia si se corrige el WhatsApp, el permiso de novedades o una respuesta', () => {
+		const a = firmaEnvio(respuestas, contacto);
+		expect(firmaEnvio(respuestas, { ...contacto, whatsapp: '+5492625634846' })).not.toBe(a);
+		expect(firmaEnvio(respuestas, { ...contacto, novedades: true })).not.toBe(a);
+		expect(firmaEnvio({ ...(respuestas as object), pesa: 'caja' } as never, contacto)).not.toBe(a);
 	});
 });

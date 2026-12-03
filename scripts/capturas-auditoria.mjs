@@ -188,6 +188,29 @@ async function revisarInforme(p, nombre, envios, { codigo } = {}) {
 	// Recarga en el informe: sigue ahí y no reenvía lo que ya llegó.
 	await p.reload({ waitUntil: 'load' });
 	chequear((await pantalla(p)) === 'informe' && envios.length === 1, `vete 360: recargar deja el informe y no reenvía (${await pantalla(p)}, ${envios.length} envío(s))`);
+
+	// Volver, mandar lo mismo (mismo id: idempotencia) y después corregir el WhatsApp (otro id y otro código).
+	await p.goBack();
+	await esperar(p, 'contacto');
+	await p.click('[data-ver-informe]');
+	await esperar(p, 'informe');
+	await estadoEnvio(p, 'ok');
+	chequear(envios.length === 2 && envios[1].id === envios[0].id, `vete 360: volver y mandar lo mismo reusa el id (${envios.length} envío(s))`);
+	await p.goBack();
+	await esperar(p, 'contacto');
+	await p.fill('#c-whatsapp', '261 555-9999');
+	await p.click('[data-ver-informe]');
+	await esperar(p, 'informe');
+	await estadoEnvio(p, 'ok');
+	const tercero = envios[2];
+	chequear(
+		envios.length === 3 && tercero.id !== envios[0].id && tercero.codigo !== envios[0].codigo && tercero.contacto.whatsapp !== envios[0].contacto.whatsapp,
+		`vete 360: volver, cambiar el WhatsApp y reenviar lleva otro id y otro código (${envios.length} envío(s))`,
+	);
+	chequear(
+		(await p.textContent('[data-pantalla="informe"] [data-i="codigo"]')) === tercero.codigo,
+		'vete 360: el informe muestra el código nuevo',
+	);
 	chequear(!errores.length, `vete 360: sin errores de consola${errores.length ? ` (${errores.join(' | ')})` : ''}`);
 	await contexto.close();
 }
