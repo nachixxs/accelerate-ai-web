@@ -124,10 +124,10 @@ const { tareas, controles, tarea } = Astro.props;
 	input[type='range']::-webkit-slider-runnable-track { height: 8px; border-radius: var(--radius-pill); background: var(--trazo-neutro-fuerte); }
 	input[type='range']::-webkit-slider-thumb {
 		width: var(--tam); height: var(--tam); margin-top: calc((8px - var(--tam)) / 2);
-		border: 0; background: transparent; -webkit-appearance: none;
+		border: 0; border-radius: 50%; background: transparent; box-shadow: none; outline: none; -webkit-appearance: none;
 	}
 	input[type='range']::-moz-range-track { height: 8px; border-radius: var(--radius-pill); background: var(--trazo-neutro-fuerte); }
-	input[type='range']::-moz-range-thumb { box-sizing: border-box; width: var(--tam); height: var(--tam); border: 0; background: transparent; }
+	input[type='range']::-moz-range-thumb { box-sizing: border-box; width: var(--tam); height: var(--tam); border: 0; border-radius: 50%; background: transparent; box-shadow: none; }
 
 	/* El tramo elegido: una barra que se recorta con clip-path hasta el centro de la perilla. Sin
 	   script, `--f` (0 a 1) la deja en su lugar. */
