@@ -1,0 +1,115 @@
+// Chequeos de #caso («Un día en la vete»: la escena atada al scroll con el reloj, el teléfono y el cielo que
+// oscurece), a 360, 768 y 1280, de tres maneras: con movimiento, con movimiento reducido y sin JS.
+// Con JS recorre la escena parándose en el medio de cada paso y mide lo que una captura no avisa: que el scroll
+// llegue a todos los pasos, una sola frase y una sola pantalla del teléfono a la vista (la del paso), el teléfono
+// entero dentro de la ventana y sin pisar el texto, el reloj de la barra de estado igual al grande, sin scroll
+// horizontal ni errores de consola, y axe en los pasos donde el cielo cambia de color (de día, de tarde, al
+// atardecer y de noche: el texto cambia de color con él y el contraste tiene que dar AA en todos).
+// Sin JS: la escena no se estira, las frases van todas en lista y el teléfono queda en «Hoy».
+import { AxeBuilder } from '@axe-core/playwright';
+
+const ANCHOS = [360, 768, 1280];
+const MODOS = ['movimiento', 'reducido', 'sin JS'];
+const PASOS_AXE = [0, 4, 5, 7];
+const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+// Lo que se mide parado en un paso.
+const medirPaso = (pagina) =>
+	pagina.evaluate(() => {
+		const e = document.querySelector('[data-caso-escena]');
+		const caja = (el) => el.getBoundingClientRect();
+		const visibles = (sel) => [...e.querySelectorAll(sel)].filter((el) => getComputedStyle(el).opacity === '1');
+		const tel = caja(e.querySelector('.iph'));
+		const texto = caja(e.querySelector('.reloj'));
+		const pisa = Math.max(0, Math.min(tel.right, texto.right) - Math.max(tel.left, texto.left)) * Math.max(0, Math.min(tel.bottom, texto.bottom) - Math.max(tel.top, texto.top));
+		const frases = visibles('.reloj__frases > li');
+		// Una pantalla se ve si no está transparente y su captura está sobre la pantalla del teléfono (las que se fueron
+		// empujadas o bajaron como hoja quedan opacas, pero afuera).
+		const pantalla = caja(e.querySelector('.iph__pantalla'));
+		const sobre = (r) => Math.max(0, Math.min(r.right, pantalla.right) - Math.max(r.left, pantalla.left)) * Math.max(0, Math.min(r.bottom, pantalla.bottom) - Math.max(r.top, pantalla.top)) > 0.3 * pantalla.width * pantalla.height;
+		const capas = visibles('.capa').filter((c) => sobre(caja(c.querySelector('.capa__img'))));
+		const hora = (sel) => visibles(sel).map((el) => el.textContent.trim()).join('/');
+		return {
+			paso: e.dataset.paso,
+			frases: frases.length,
+			fraseDelPaso: frases.length === 1 && frases[0].dataset.ver === e.dataset.paso,
+			capas: capas.length,
+			// Todas las que se ven son del paso (una hoja sube sobre la pantalla de abajo: se ven las dos). Las capas con
+			// un rango («0-1») cuentan para cada paso del rango.
+			capaDelPaso: capas.length > 0 && capas.every((c) => { const [a, b = a] = c.dataset.ver.split('-').map(Number); return a <= +e.dataset.paso && +e.dataset.paso <= b; }),
+			// Encabezado fijo de 64 px arriba; el giro del teléfono deja 8 px de margen.
+			entero: tel.top >= 56 && tel.bottom <= innerHeight + 8 && tel.left >= -8 && tel.right <= innerWidth + 8,
+			pisa: Math.round(pisa),
+			relojes: [hora('.reloj__digitos > *'), hora('.dia__hh')],
+			ancho: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+		};
+	});
+
+async function revisarModo(navegador, url, width, modo) {
+	const contexto = await navegador.newContext({
+		viewport: { width, height: width === 360 ? 740 : width === 768 ? 1024 : 800 },
+		reducedMotion: modo === 'reducido' ? 'reduce' : 'no-preference',
+		javaScriptEnabled: modo !== 'sin JS',
+	});
+	const pagina = await contexto.newPage();
+	const errores = [];
+	pagina.on('console', (m) => m.type() === 'error' && errores.push(m.text()));
+	pagina.on('pageerror', (e) => errores.push(String(e)));
+	await pagina.goto(url, { waitUntil: 'networkidle' });
+	const et = `${width} px, ${modo}`;
+
+	if (modo === 'sin JS') {
+		const r = await pagina.evaluate(() => {
+			const e = document.querySelector('[data-caso-escena]');
+			const vistas = (sel) => [...e.querySelectorAll(sel)].filter((el) => el.checkVisibility()).length;
+			return {
+				viva: e.classList.contains('escena--viva'),
+				alto: Math.round(e.getBoundingClientRect().height / innerHeight * 100) / 100,
+				frases: [vistas('.reloj__frases > li'), e.querySelectorAll('.reloj__frases > li').length],
+				capas: vistas('.capa'),
+				ancho: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+			};
+		});
+		await contexto.close();
+		return [
+			[!r.viva && r.alto < 3, `${et}: la escena no se estira (${r.alto} ventanas de alto)`],
+			[r.frases[0] === r.frases[1] && r.frases[0] >= 5, `${et}: las frases del día, todas en lista (${r.frases[0]} de ${r.frases[1]})`],
+			[r.capas === 1, `${et}: el teléfono muestra una sola pantalla, «Hoy» (${r.capas})`],
+			[r.ancho === 0, `${et}: sin scroll horizontal (${r.ancho} px)`],
+		];
+	}
+
+	const pasos = await pagina.evaluate(() => +document.querySelector('[data-caso-escena]').dataset.pasos);
+	const medidas = [];
+	const axe = [];
+	for (let i = 0; i < pasos; i++) {
+		await pagina.evaluate((f) => {
+			const e = document.querySelector('[data-caso-escena]');
+			scrollTo({ top: e.getBoundingClientRect().top + scrollY + (e.offsetHeight - innerHeight) * f, behavior: 'instant' });
+		}, (i + 0.5) / pasos);
+		await pagina.waitForTimeout(1400); // las transiciones más largas (cielo, giro del teléfono) duran 1,2 s
+		medidas.push(await medirPaso(pagina));
+		if (modo === 'movimiento' && width !== 768 && PASOS_AXE.includes(i)) {
+			const r = await new AxeBuilder({ page: pagina }).include('#caso').withTags(TAGS).analyze();
+			axe.push(`${i}:${r.violations.length ? r.violations.map((v) => `${v.id}x${v.nodes.length}`).join('+') : 0}`);
+		}
+	}
+	await contexto.close();
+	const malos = (f) => medidas.flatMap((m, i) => (f(m) ? [] : [i])).join(',') || 'ninguno';
+	const chequeos = [
+		[medidas.every((m, i) => m.paso === String(i)), `${et}: el scroll llega a los ${pasos} pasos (${medidas.map((m) => m.paso).join('')})`],
+		[medidas.every((m) => m.fraseDelPaso), `${et}: una sola frase a la vista y es la del paso (fallan: ${malos((m) => m.fraseDelPaso)})`],
+		[medidas.every((m) => m.capaDelPaso), `${et}: en el teléfono se ven solo las pantallas del paso (fallan: ${malos((m) => m.capaDelPaso)})`],
+		[medidas.every((m) => m.entero && m.pisa === 0), `${et}: el teléfono entero en la ventana y sin pisar el texto (fallan: ${malos((m) => m.entero && m.pisa === 0)})`],
+		[medidas.every((m) => m.relojes[0] === m.relojes[1] && m.relojes[0] !== ''), `${et}: la hora de la barra de estado es la del reloj grande (fallan: ${malos((m) => m.relojes[0] === m.relojes[1])})`],
+		[medidas.every((m) => m.ancho === 0) && errores.length === 0, `${et}: sin scroll horizontal ni errores de consola (${errores.length ? errores.join(' | ') : 'ninguno'})`],
+	];
+	if (axe.length) chequeos.push([axe.every((a) => a.endsWith(':0')), `${et}: axe en los pasos ${PASOS_AXE.join(', ')} (${axe.join(' ')})`]);
+	return chequeos;
+}
+
+export async function revisarCasoVete(navegador, url) {
+	const inicio = Date.now();
+	const casos = await Promise.all(ANCHOS.flatMap((w) => MODOS.map((modo) => revisarModo(navegador, url, w, modo))));
+	return { chequeos: casos.flat(), ms: Date.now() - inicio };
+}

@@ -12,6 +12,7 @@ import { revisarAltoContraste } from './capturas-contraste.mjs';
 import { revisarNavegadores } from './capturas-navegadores.mjs';
 import { revisarLegal } from './capturas-legal.mjs';
 import { revisarTrabajo } from './capturas-trabajo.mjs';
+import { revisarCasoVete } from './capturas-caso.mjs';
 import { OPCIONES_CHROMIUM, terminarCarga } from './capturas-utils.mjs';
 
 const ANCHOS = [
@@ -273,7 +274,7 @@ function imprimir(titulo, chequeos) {
 // Todo corre a la vez: los tres anchos de siempre, más axe, la letra al 200 % y el alto
 // contraste (los tres con la misma instancia de Chromium) y WebKit/Firefox (instancias propias).
 const inicioExtra = Date.now();
-const [resultados, axe, letra200, altoContraste, otrosNavegadores, legal, trabajo] = await Promise.all([
+const [resultados, axe, letra200, altoContraste, otrosNavegadores, legal, trabajo, caso] = await Promise.all([
 	Promise.all(ANCHOS.map(revisarAncho)),
 	revisarAxe(navegador, url),
 	revisarLetra200(navegador, url),
@@ -281,6 +282,7 @@ const [resultados, axe, letra200, altoContraste, otrosNavegadores, legal, trabaj
 	revisarNavegadores(navegador, url),
 	revisarLegal(navegador, url),
 	revisarTrabajo(navegador, url),
+	revisarCasoVete(navegador, url),
 ]);
 ANCHOS.forEach(({ nombre }, i) => imprimir(nombre, resultados[i]));
 imprimir('axe (accesibilidad, 360 y 1280, estado final)', axe.chequeos);
@@ -289,7 +291,8 @@ imprimir('alto contraste de windows (360)', altoContraste.chequeos);
 imprimir('webkit y firefox (360 y 1280, con y sin movimiento)', otrosNavegadores.chequeos);
 imprimir('/legal (privacidad y términos, 360 y 1280, con y sin movimiento)', legal.chequeos);
 imprimir('#trabajo (360, 768, 1024 y 1280, con movimiento, reducido y sin JS)', trabajo.chequeos);
-const tiempos = { axe, 'letra 200%': letra200, 'alto contraste': altoContraste, 'webkit/firefox': otrosNavegadores, legal, trabajo };
+imprimir('#caso (360, 768 y 1280, con movimiento, reducido y sin JS; un paso a la vez)', caso.chequeos);
+const tiempos = { axe, 'letra 200%': letra200, 'alto contraste': altoContraste, 'webkit/firefox': otrosNavegadores, legal, trabajo, caso };
 console.log(`\nTiempos: ${Object.entries(tiempos).map(([n, r]) => `${n} ${r.ms}ms`).join(', ')}, total de todo en paralelo ${Date.now() - inicioExtra}ms`);
 
 // Open Graph: la imagen tiene que estar publicada y con URL completa, o WhatsApp no la muestra.
