@@ -5,6 +5,6 @@ export const DOMINIO = 'accelerate.com.ar';
 
 // Apex con https y sin barra final: de acá salen canonical, Open Graph, robots.txt y sitemap.xml.
 export const SITIO = `https://${DOMINIO}`;
-// El mail de contacto es un Gmail común (no sale del dominio) y lo pasa Colo. Mientras sea null,
+// El mail de contacto: el Gmail de la agencia hasta que ande hola@ con Email Routing (Nacho, 01/12). Si vuelve a null,
 // /legal muestra el marcador [MAIL], el build avisa y la página no se publica (SPECS §4).
-export const MAIL = null;
+export const MAIL = 'Accelerate.ai.arg@gmail.com';
