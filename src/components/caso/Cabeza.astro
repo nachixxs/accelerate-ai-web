@@ -1,0 +1,57 @@
+---
+// La cabeza de los prototipos de #caso: la pastilla «En uso», el título y una sola frase. Clara u oscura.
+import Icono from '../Icono.astro';
+import { cabeza, corto } from './datos';
+
+interface Props {
+	oscura?: boolean;
+}
+const { oscura = false } = Astro.props;
+---
+
+<div class="contenedor">
+	<div class:list={['cabeza revelar', { 'cabeza--oscura': oscura }]}>
+		<p class="cabeza__estado"><Icono nombre="check-circle-duotone" size={20} />{cabeza.estado}</p>
+		<h2 id="caso-titulo" class="t-titular">{cabeza.titulo}</h2>
+		<p class="t-cuerpo">{corto.bajada}</p>
+	</div>
+</div>
+
+<style>
+	.cabeza {
+		display: grid;
+		gap: var(--space-2);
+		justify-items: start;
+		max-width: 760px;
+	}
+
+	.cabeza .t-cuerpo {
+		color: var(--text-body-dark);
+	}
+
+	.cabeza__estado {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-1);
+		min-height: 40px;
+		padding: 4px var(--space-2);
+		border-radius: var(--radius-pill);
+		background: var(--tinte);
+		color: var(--accion-fuerte);
+		font-size: var(--type-meta-size);
+		font-weight: var(--fw-bold);
+	}
+
+	.cabeza--oscura h2 {
+		color: var(--text-heading-light);
+	}
+
+	.cabeza--oscura .t-cuerpo {
+		color: var(--text-body-light);
+	}
+
+	.cabeza--oscura .cabeza__estado {
+		background: var(--fondo-oscuro-hover);
+		color: var(--acento);
+	}
+</style>

@@ -1,5 +1,5 @@
-// El caso de Veterinaria Mendieta, en un solo lugar: lo leen las tres variantes de la sección (CasoVete.astro,
-// VarianteB.astro y VarianteC.astro). Todo es verdadero: sale de notas\veterinaria\CASO-DE-ESTUDIO-borrador.md y del
+// El caso de Veterinaria Mendieta, en un solo lugar: lo leen la variante A (CasoVete.astro) y los tres prototipos de
+// mecánica (caso/Mecanica*.astro). Todo es verdadero: sale de notas\veterinaria\CASO-DE-ESTUDIO-borrador.md y del
 // SPECS de la vete. Nombres públicos por decisión de Nacho (01/12); sin DNI, teléfono, domicilio ni zona; la etapa,
 // sin fechas; sin precios, cifras inventadas ni citas. Las capturas son del sistema con datos de prueba (notas\
 // veterinaria\capturas-s4\375-final, 750x1624) y los nombres de los dueños, que son ficticios, van tapados (criterio
@@ -106,3 +106,44 @@ export const cta: { texto: string; mensaje: string } | null = {
 };
 
 export const notaCapturas = 'Capturas del sistema con datos de prueba. Los nombres de los dueños, tapados.';
+
+// --- Prototipos de mecánica (03/12, Nacho: «A muy mejorada», «menos texto») ---------------------------------------
+// Una frase corta por momento. Los lee MecanicaDia, MecanicaCompu y MecanicaCamara. Copy BORRADOR para Colo y Nacho.
+export const corto = {
+	bajada: 'Lucio Mansilla atiende solo, con el celular en la mano. Le armamos un sistema para eso.',
+	plazo: 'Unas dos semanas de la primera charla a producción.',
+	noSeVe: [
+		{ icono: 'lock-key-duotone', texto: 'Entrada en dos pasos' },
+		{ icono: 'globe-hemisphere-east-duotone', texto: 'Datos en la Unión Europea' },
+		{ icono: 'database-duotone', texto: 'Copia diaria y cifrada' },
+		{ icono: 'clock-counter-clockwise-duotone', texto: 'Nada se borra' },
+		{ icono: 'shield-check-duotone', texto: 'Derechos ARCO de los dueños' },
+	],
+};
+
+// Un día en la vete: la hora del reloj y la de la barra de estado del teléfono son la misma. 10:15 sale de la captura
+// («en 15 min» para el turno de las 10:30). `sol` es la posición en la barra del día (de 8 a 22 h).
+export const dia = [
+	{ hora: '10:15', sol: (10.25 - 8) / 14, frase: 'Abre «Hoy»: los turnos y lo que venció.' },
+	{ hora: '10:32', sol: (10.53 - 8) / 14, frase: 'Atiende. La vacuna se marca en la misma consulta.' },
+	{ hora: '10:41', sol: (10.68 - 8) / 14, frase: 'La ficha propone la próxima dosis.' },
+	{ hora: '19:20', sol: (19.33 - 8) / 14, frase: 'Al cerrar, un aviso por dueño, ya escrito.' },
+	{ hora: '21:05', sol: (21.08 - 8) / 14, frase: 'De noche y en oscuro, el turno de mañana.' },
+];
+
+export const compu = [
+	'Anda en el celular y en cualquier compu.',
+	'En el consultorio, con una mano.',
+	'Lo que carga en uno aparece en el otro.',
+	'Lo vencido, en rojo y a la vista.',
+	'Busca por animal o dueño, aunque escriba mal.',
+	'Un solo sistema, sin papeles.',
+];
+
+export const camara = [
+	{ palabra: 'Hoy.', frase: 'Lo primero que ve al abrir.' },
+	{ palabra: 'Vencidos.', frase: 'En rojo, para no olvidarse.' },
+	{ palabra: 'Un aviso.', frase: 'Uno por dueño, ya escrito.' },
+	{ palabra: 'La ficha.', frase: 'Propone la próxima dosis.' },
+	{ palabra: 'Sin papel.', frase: 'Todo el día, en el celular.' },
+];
