@@ -1,4 +1,4 @@
-// Sitemap estático, sin @astrojs/sitemap: son dos páginas. Las URL salen del `site` de astro.config.mjs
+// Sitemap estático, sin @astrojs/sitemap: son pocas páginas (portada, /auditoria/ y /legal). Las URL salen del `site` de astro.config.mjs
 // y las páginas, de src/pages (sin las rutas con parámetros, como la plantilla del OG).
 import type { APIRoute } from 'astro';
 

@@ -1,0 +1,192 @@
+---
+// Hoja 2 del informe: hasta 3 cambios (hoy / con un sistema / horas de esa tarea hoy), lo que no hace
+// falta cambiar y el cierre, con el único botón azul de la pantalla: WhatsApp con el código de lead
+// en el mensaje (el script le pone el href) y el código a la vista. Impreso, el botón no va: queda
+// el número y el código en texto.
+import BotonWhatsApp from '../BotonWhatsApp.astro';
+import Icono from '../Icono.astro';
+import Logo from '../Logo.astro';
+import { WHATSAPP_NUMERO_VISIBLE } from '../../config';
+---
+
+<article class="aud-hoja" aria-labelledby="cambios-titulo">
+	<header class="aud-hoja__cabecera">
+		<Logo fondo="claro" class="aud-hoja__logo" />
+		<p data-i="negocio"></p>
+	</header>
+	<h2 id="cambios-titulo" class="aud-hoja__titulo">Qué te conviene ordenar primero</h2>
+	<ol class="cambios" data-i="cambios"></ol>
+	<p class="cambios__vacio" data-i="sin-cambios" hidden>Con lo que nos contaste, no vemos nada urgente para cambiar.</p>
+	<template data-t="cambio">
+		<li class="cambio">
+			<h3 class="cambio__titulo"><span class="cambio__numero" aria-hidden="true"></span><span class="cambio__texto"></span></h3>
+			<dl class="cambio__comparacion">
+				<div><dt>Hoy</dt><dd class="cambio__hoy"></dd></div>
+				<div><dt>Con un sistema</dt><dd class="cambio__sistema"></dd></div>
+			</dl>
+			<p class="cambio__horas"></p>
+		</li>
+	</template>
+
+	<section class="bien" data-i="bien" aria-labelledby="bien-titulo">
+		<h3 id="bien-titulo" class="aud-hoja__seccion"><Icono nombre="check-circle-duotone" size={24} />Lo que no hace falta cambiar</h3>
+		<ul data-i="sin-cambiar"></ul>
+	</section>
+
+	<section class="cierre" aria-labelledby="cierre-titulo">
+		<h3 id="cierre-titulo">¿Lo vemos juntos?</h3>
+		<p>Escribinos con tu código y charlamos sobre lo que conviene ordenar. Si no hace falta cambiar nada, también te lo decimos.</p>
+		<div class="aud-no-imprimir" data-wa><BotonWhatsApp /></div>
+		<p class="cierre__codigo">Tu código: <strong data-i="codigo" translate="no"></strong></p>
+		<p class="cierre__impreso">Escribinos por WhatsApp al {WHATSAPP_NUMERO_VISIBLE} con tu código.</p>
+	</section>
+
+	<p class="aud-hoja__nota">Las horas son estimaciones hechas con tus respuestas, no un ahorro prometido.</p>
+	<p class="aud-hoja__pie" aria-hidden="true">Accelerate.ar · Auditoría gratis · 2 de 2</p>
+</article>
+
+<style>
+	.cambios {
+		display: grid;
+		gap: var(--space-2);
+	}
+
+	.cambio {
+		display: grid;
+		gap: 12px;
+		padding: var(--space-2);
+		border: 1px solid var(--border-light);
+		border-radius: var(--radius-badge);
+		break-inside: avoid;
+	}
+
+	/* El número dice el orden: el de más horas primero. */
+	.cambio__titulo {
+		display: flex;
+		align-items: flex-start;
+		gap: 12px;
+		font-size: 1.125rem;
+		font-weight: var(--fw-bold);
+		line-height: 1.3;
+	}
+
+	.cambio__texto {
+		min-width: 0;
+		padding-top: 2px;
+		text-wrap: balance;
+	}
+
+	.cambio__numero {
+		flex: none;
+		display: grid;
+		place-content: center;
+		width: 28px;
+		height: 28px;
+		border-radius: 50%;
+		background: var(--tinte);
+		color: var(--accion-fuerte);
+		font-size: 0.9375rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.cambio__comparacion {
+		display: grid;
+		gap: 12px;
+		margin: 0;
+		font-size: var(--type-meta-size);
+	}
+
+	.cambio__comparacion dt {
+		color: var(--text-soft-dark);
+		font-weight: var(--fw-semibold);
+	}
+
+	.cambio__comparacion dd {
+		margin: 0;
+		color: var(--text-heading-dark);
+	}
+
+	.cambio__horas {
+		padding-top: 12px;
+		border-top: 1px solid var(--border-light);
+		color: var(--text-body-dark);
+		font-size: var(--type-meta-size);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.cambios__vacio {
+		color: var(--text-heading-dark);
+	}
+
+	.bien h3 {
+		display: flex;
+		align-items: center;
+		gap: var(--space-1);
+	}
+
+	.bien h3 :global(svg) {
+		flex: none;
+		color: var(--brand-primary-deep);
+	}
+
+	.bien ul {
+		display: grid;
+		gap: var(--space-1);
+		margin-top: var(--space-1);
+		padding-left: var(--space-4);
+		list-style: disc;
+		color: var(--text-heading-dark);
+		font-size: var(--type-meta-size);
+	}
+
+	.cierre {
+		display: grid;
+		justify-items: start;
+		gap: var(--space-2);
+		padding-top: var(--space-3);
+		border-top: 1px solid var(--border-light);
+	}
+
+	.cierre h3 {
+		font-size: var(--type-label-size);
+		font-weight: var(--fw-bold);
+		line-height: 1.2;
+	}
+
+	.cierre p {
+		max-width: var(--measure-cuerpo);
+	}
+
+	.cierre__codigo strong {
+		color: var(--text-heading-dark);
+		font-variant-numeric: tabular-nums;
+		letter-spacing: 0.02em;
+		user-select: all;
+	}
+
+	.cierre__impreso {
+		display: none;
+	}
+
+	@media (min-width: 40em) {
+		.cambio {
+			padding: var(--space-3);
+		}
+
+		.cambio__comparacion {
+			grid-template-columns: 1fr 1fr;
+			gap: var(--space-3);
+		}
+	}
+
+	@media print {
+		.cambio { padding: 10pt 12pt; gap: 8pt; }
+		.cambio__titulo { font-size: 12pt; }
+		.cambio__comparacion { grid-template-columns: 1fr 1fr; gap: 12pt; font-size: 9.5pt; }
+		.cambio__horas { padding-top: 6pt; font-size: 9.5pt; }
+		.bien { break-inside: avoid; }
+		.cierre { padding-top: 12pt; gap: 8pt; break-inside: avoid; }
+		.cierre h3 { font-size: 14pt; }
+		.cierre__impreso { display: block; }
+	}
+</style>

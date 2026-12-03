@@ -1,0 +1,48 @@
+---
+// Si el cálculo falla (no debería: se valida antes), la persona no se queda sin nada: dice qué pasó,
+// que sus respuestas no se pierden y le deja el WhatsApp con su código (el script pone el href).
+// La línea de estado del envío también va acá: el lead se manda igual.
+import BotonWhatsApp from '../BotonWhatsApp.astro';
+import Icono from '../Icono.astro';
+import EstadoEnvio from './EstadoEnvio.astro';
+---
+
+<section class="aud-columna error" data-pantalla="error" hidden>
+	<Icono nombre="warning-circle-duotone" size={48} class="error__icono" />
+	<h1 class="aud-titulo" tabindex="-1" data-foco>No pudimos armar tu informe</h1>
+	<p class="aud-bajada">
+		Algo falló al hacer la cuenta. Tus respuestas no se pierden: escribinos por WhatsApp con tu código y te armamos el
+		informe nosotros.
+	</p>
+	<p class="error__codigo">Tu código: <strong data-i="codigo" translate="no"></strong></p>
+	<div data-wa><BotonWhatsApp /></div>
+	<EstadoEnvio />
+	<div class="aud-acciones">
+		<button type="button" class="aud-boton aud-boton--texto" data-atras>
+			<Icono nombre="arrow-left-bold" size={20} />
+			Volver a mis datos
+		</button>
+	</div>
+</section>
+
+<style>
+	.error {
+		display: grid;
+		justify-items: start;
+		gap: var(--space-3);
+	}
+
+	.error :global(.error__icono) {
+		color: var(--brand-primary-deep);
+	}
+
+	.error__codigo strong {
+		color: var(--text-heading-dark);
+		letter-spacing: 0.02em;
+		user-select: all;
+	}
+
+	.error .aud-acciones {
+		margin-top: 0;
+	}
+</style>

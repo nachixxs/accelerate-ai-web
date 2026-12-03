@@ -1,0 +1,149 @@
+---
+// Último paso: a nombre de quién va el informe y a qué WhatsApp le escribimos. El permiso para
+// novedades va aparte y sin marcar (opt-in). El aviso de privacidad es del copy y va tal cual,
+// arriba del botón que manda los datos. "aud_x9" es un campo trampa (nombre que ningún autocompletado reconoce; viaja como `web` en el JSON): una persona no lo ve ni lo
+// oye, un bot que completa todo lo llena.
+import AvisoPrivacidad from './AvisoPrivacidad.astro';
+import Icono from '../Icono.astro';
+
+const campos = [
+	{ id: 'nombre', rotulo: 'Tu nombre', autocomplete: 'given-name', max: 60 },
+	{ id: 'negocio', rotulo: 'Nombre del negocio', autocomplete: 'organization', max: 80 },
+];
+---
+
+<section class="aud-columna" data-pantalla="contacto" hidden>
+	<form class="contacto" data-contacto novalidate>
+		<h1 class="aud-titulo" tabindex="-1" data-foco>¿A nombre de quién armamos el informe?</h1>
+		<p class="aud-bajada">Lo ves apenas tocás el botón, y te queda para guardar en PDF.</p>
+
+		<div class="contacto__campos">
+			{
+				campos.map((c) => (
+					<div class="campo">
+						<label for={`c-${c.id}`}>{c.rotulo}</label>
+						<input id={`c-${c.id}`} name={c.id} type="text" autocomplete={c.autocomplete} maxlength={c.max} spellcheck="false" aria-describedby={`e-c-${c.id}`} />
+						<p id={`e-c-${c.id}`} class="aud-error" aria-live="polite"><Icono nombre="warning-circle-duotone" size={20} /><span data-error></span></p>
+					</div>
+				))
+			}
+			<div class="campo">
+				<label for="c-whatsapp">Tu WhatsApp</label>
+				<p id="c-whatsapp-ayuda" class="campo__ayuda">Con código de área, por ejemplo 261&nbsp;555-1234.</p>
+				<input
+					id="c-whatsapp"
+					name="whatsapp"
+					type="tel"
+					inputmode="tel"
+					autocomplete="tel"
+					maxlength="25"
+					aria-describedby="c-whatsapp-ayuda e-c-whatsapp"
+				/>
+				<p id="e-c-whatsapp" class="aud-error" aria-live="polite"><Icono nombre="warning-circle-duotone" size={20} /><span data-error></span></p>
+			</div>
+		</div>
+
+		<label class="permiso">
+			<input class="aud-marca" type="checkbox" name="novedades" />
+			<span>Quiero recibir novedades por WhatsApp</span>
+		</label>
+
+		<div class="trampa" aria-hidden="true">
+			<label>No completes este campo <input type="text" name="aud_x9" tabindex="-1" autocomplete="off" /></label>
+		</div>
+
+		<div class="contacto__envio">
+			<AvisoPrivacidad />
+			<div class="aud-acciones">
+				<button type="button" class="aud-boton aud-boton--texto" data-atras>
+					<Icono nombre="arrow-left-bold" size={20} />
+					Atrás
+				</button>
+				<button type="submit" class="aud-boton aud-boton--lleno" data-ver-informe data-cta-principal>Ver mi informe</button>
+			</div>
+		</div>
+	</form>
+</section>
+
+<style>
+	.contacto {
+		display: grid;
+		gap: var(--space-3);
+	}
+
+	.contacto__campos {
+		display: grid;
+		gap: var(--space-3);
+		margin-top: var(--space-1);
+	}
+
+	.campo {
+		display: grid;
+		gap: var(--space-1);
+	}
+
+	.campo label {
+		color: var(--text-heading-dark);
+		font-size: var(--type-meta-size);
+		font-weight: var(--fw-semibold);
+	}
+
+	.campo__ayuda {
+		color: var(--text-soft-dark);
+		font-size: var(--type-meta-size);
+	}
+
+	/* 48 px de alto y 16 px de letra como mínimo (iPhone hace zoom con menos). */
+	input[type='text'],
+	input[type='tel'] {
+		width: 100%;
+		min-height: 48px;
+		padding: 10px var(--space-2);
+		border: 1.5px solid var(--trazo-neutro-fuerte);
+		border-radius: var(--radius-badge);
+		background: var(--superficie);
+		color: var(--text-heading-dark);
+		font: inherit;
+		font-size: max(16px, 1rem);
+	}
+
+	input:focus-visible {
+		border-color: var(--brand-primary-deep);
+	}
+
+	/* Con error, el borde engorda y pasa a tinta: se lee junto con el ícono y el texto de abajo. */
+	input[aria-invalid='true'] {
+		border-width: 2.5px;
+		border-color: var(--text-heading-dark);
+	}
+
+	.permiso {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		min-height: 48px;
+		color: var(--text-heading-dark);
+		cursor: pointer;
+	}
+
+	/* El campo trampa queda fuera de la pantalla (display: none lo saltean algunos bots). */
+	.trampa {
+		position: absolute;
+		left: -9999px;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+	}
+
+	.contacto__envio {
+		display: grid;
+		gap: var(--space-1);
+		margin-top: var(--space-1);
+		padding-top: var(--space-3);
+		border-top: 1px solid var(--border-light);
+	}
+
+	.contacto__envio .aud-acciones {
+		margin-top: var(--space-2);
+	}
+</style>

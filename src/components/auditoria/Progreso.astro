@@ -1,0 +1,46 @@
+---
+// "Pregunta 3 de 10" arriba de cada pregunta y "Último paso" en el contacto. El total sale de la
+// secuencia del núcleo, que no salta al elegir el rubro. El texto se anuncia (aria-live); la barra
+// es solo para la vista. Sin transición: el cambio de pantalla es instantáneo.
+---
+
+<div class="aud-progreso aud-columna" data-progreso hidden>
+	<p class="aud-progreso__texto" aria-live="polite" data-progreso-texto></p>
+	<div class="aud-progreso__pista" aria-hidden="true"><span data-progreso-barra></span></div>
+</div>
+
+<style>
+	.aud-progreso {
+		display: grid;
+		gap: var(--space-1);
+		margin-bottom: var(--space-4);
+	}
+
+	.aud-progreso__texto {
+		color: var(--text-soft-dark);
+		font-size: var(--type-meta-size);
+		font-weight: var(--fw-semibold);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.aud-progreso__pista {
+		height: 8px;
+		border-radius: var(--radius-pill);
+		background: var(--neutro-suave);
+		overflow: hidden;
+	}
+
+	.aud-progreso__pista span {
+		display: block;
+		height: 100%;
+		border-radius: inherit;
+		background: var(--brand-primary-deep);
+		transform-origin: left;
+		scale: var(--avance, 0) 1;
+	}
+
+	@media (forced-colors: active) {
+		.aud-progreso__pista { border: 1px solid CanvasText; }
+		.aud-progreso__pista span { background: CanvasText; }
+	}
+</style>

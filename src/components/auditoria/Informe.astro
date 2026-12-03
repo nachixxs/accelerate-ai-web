@@ -1,0 +1,62 @@
+---
+// El informe: dos hojas, iguales en pantalla y al imprimir (A4, una por página), y arriba, solo en
+// pantalla, la línea que dice si las respuestas llegaron y el botón de guardar como PDF.
+// Lo llena src/scripts/auditoria-informe.ts con textContent; las filas y los cambios salen de los
+// <template> de cada hoja, así llevan sus estilos con scope.
+import Icono from '../Icono.astro';
+import EstadoEnvio from './EstadoEnvio.astro';
+import HojaResultado from './HojaResultado.astro';
+import HojaCambios from './HojaCambios.astro';
+---
+
+<section class="informe" data-pantalla="informe" hidden>
+	<div class="informe__barra aud-no-imprimir">
+		<EstadoEnvio />
+		<button type="button" class="aud-boton aud-boton--contorno" data-pdf>
+			<Icono nombre="file-pdf-duotone" size={20} />
+			Guardar como PDF
+		</button>
+		<p class="informe__nota-app" data-nota-app hidden>
+			Si no se abre la opción de guardar, abrí esta página en el navegador: tocá los tres puntos de arriba y elegí «Abrir
+			en el navegador».
+		</p>
+	</div>
+	<HojaResultado />
+	<HojaCambios />
+</section>
+
+<style>
+	.informe {
+		display: grid;
+		gap: var(--space-4);
+		width: 100%;
+		max-width: 794px; /* el ancho de un A4 a 96 dpi: la pantalla se parece al PDF */
+		margin-inline: auto;
+	}
+
+	.informe__barra {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-2);
+	}
+
+	.informe__barra .aud-estado {
+		flex: 1 1 280px;
+	}
+
+	.informe__nota-app {
+		flex-basis: 100%;
+		max-width: var(--measure-cuerpo);
+		color: var(--text-body-dark);
+		font-size: var(--type-meta-size);
+	}
+
+	@media print {
+		.informe {
+			display: block;
+			max-width: none;
+		}
+	}
+</style>
