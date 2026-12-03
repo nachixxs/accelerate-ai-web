@@ -1,0 +1,185 @@
+---
+// Los últimos movimientos del tablero (MockPanel.astro): el de arriba es el que llega durante la
+// animación y los otros dos bajan un lugar para hacerle espacio.
+import Icono from '../Icono.astro';
+
+// El primero es el que llega durante la animación; los otros dos ya estaban.
+const movimientos = [
+	{ icono: 'check-circle-duotone', texto: 'Orden #1043 terminada', detalle: 'Pasó sola a “Para entregar”', hora: '10:42' },
+	{ icono: 'package-duotone', texto: 'Papel A4 bajo el mínimo', detalle: 'El pedido al proveedor ya está armado', hora: '10:15' },
+	{ icono: 'cash-register-duotone', texto: 'Caja del lunes cerrada', detalle: 'Cuadró al peso', hora: 'Ayer' },
+];
+---
+
+<div class="movimientos">
+	<strong class="movimientos__titulo">Últimos movimientos</strong>
+	<ul>
+		{
+			movimientos.map(({ icono, texto, detalle, hora }, i) => (
+				<li class:list={['movimiento', i === 0 ? 'movimiento--nuevo' : 'movimiento--previo']} style={`--i: ${i}`}>
+					<span class="movimiento__icono">
+						<Icono nombre={icono} size={18} />
+					</span>
+					<span class="movimiento__texto">
+						{texto}
+						<small>{detalle}</small>
+					</span>
+					<span class="movimiento__hora">{hora}</span>
+				</li>
+			))
+		}
+	</ul>
+</div>
+
+<style>
+	.movimiento {
+		cursor: pointer;
+	}
+
+	.movimientos__titulo {
+		color: var(--text-heading-light);
+		font-weight: var(--fw-semibold);
+	}
+
+	/* --- Los últimos movimientos: el de arriba es el que llega. --- */
+	.movimientos {
+		display: grid;
+		gap: 8px;
+	}
+
+	.movimientos ul {
+		display: grid;
+		gap: 4px;
+	}
+
+	.movimiento {
+		position: relative;
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) minmax(0, max-content);
+		align-items: center;
+		gap: 12px;
+		padding: 8px;
+		border-radius: var(--radius-badge);
+		transition: background-color 0.2s ease;
+	}
+
+	.movimiento--nuevo {
+		background: rgb(var(--acento-vivo-canales) / 0.08);
+	}
+
+	/* El fondo recién llegado se apaga con un ::before que solo cambia de opacidad, en vez de
+	   animar background-color (repinta en el hilo principal en cada cuadro). Sin la animación
+	   (reducido o sin soporte) queda en 0: el tinte final es el de .movimiento--nuevo de arriba. */
+	.movimiento--nuevo::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		border-radius: inherit;
+		background-color: rgb(var(--acento-vivo-canales) / 0.16);
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.movimiento__icono {
+		display: grid;
+		place-items: center;
+		width: 36px;
+		height: 36px;
+		border-radius: 12px;
+		background: var(--fondo-oscuro-tarjeta);
+		color: var(--dato);
+	}
+
+	.movimiento--nuevo .movimiento__icono {
+		background: var(--acento);
+		color: var(--texto-sobre-acento);
+	}
+
+	.movimiento__texto {
+		display: grid;
+		min-width: 0;
+		color: var(--text-heading-light);
+		font-weight: var(--fw-semibold);
+	}
+
+	.movimiento__texto small {
+		color: var(--text-muted-light);
+		font-size: 0.8125rem;
+		font-weight: var(--fw-regular);
+	}
+
+	.movimiento__hora {
+		align-self: start;
+		min-width: 0;
+		padding-top: 4px;
+		color: var(--text-muted-light);
+		font-size: 0.8125rem;
+		font-variant-numeric: tabular-nums;
+		overflow-wrap: anywhere;
+	}
+
+	/* En escritorio el tablero va al lado del titular y tiene que entrar en la primera pantalla:
+	   dos movimientos y no tres. */
+	@media (min-width: 1024px) {
+		.movimiento:nth-child(3) {
+			display: none;
+		}
+	}
+
+	/* Con el mouse, como una app (solo con puntero fino; corre también con movimiento reducido). */
+	@media (hover: hover) and (pointer: fine) {
+		.movimiento:hover {
+			background-color: var(--fondo-oscuro-tarjeta);
+		}
+	}
+
+	/* --- Movimiento. El nuevo entra desde arriba y su fondo cian se apaga despacio; los otros dos
+	   suben con la cascada de la carga (tablero-sube está en MockPanel.astro) y después bajan un
+	   lugar para hacerle espacio. --- */
+	@keyframes tablero-nuevo {
+		from { opacity: 0; transform: translateY(-16px); }
+	}
+
+	@keyframes tablero-fondo-se-apaga {
+		from { opacity: 1; }
+	}
+
+	@keyframes tablero-baja-un-lugar {
+		from { transform: translateY(calc(-100% - 4px)); }
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.movimiento--previo {
+			animation:
+				tablero-sube 0.5s var(--curva-salida) calc(1s + var(--i) * 80ms) both,
+				tablero-baja-un-lugar 0.5s var(--curva-cajon) 2.3s both;
+		}
+
+		.movimiento--nuevo {
+			animation: tablero-nuevo 0.5s var(--curva-salida) 2.35s both;
+		}
+
+		.movimiento--nuevo::before {
+			animation: tablero-fondo-se-apaga 2s var(--curva-salida) 2.35s both;
+		}
+	}
+
+	/* En el celular los movimientos se arman cuando entran en pantalla, con su propio timeline
+	   (ver MockPanel.astro). */
+	@media (prefers-reduced-motion: no-preference) and (max-width: 639px) {
+		@supports (animation-timeline: view()) {
+			.movimientos { view-timeline: --tablero-movimientos block; }
+
+			.movimiento--previo,
+			.movimiento--nuevo {
+				animation-delay: 0s;
+				animation-duration: auto;
+				animation-timeline: --tablero-movimientos;
+			}
+
+			.movimiento--previo { animation-range: entry 20% entry 70%, cover 30% cover 42%; }
+			.movimiento--nuevo { animation-range: cover 30% cover 42%, cover 30% cover 60%; }
+		}
+	}
+</style>
