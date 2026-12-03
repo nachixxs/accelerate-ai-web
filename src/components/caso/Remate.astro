@@ -1,0 +1,145 @@
+---
+// El cierre de los tres prototipos de #caso, después de la escena: la etapa (frase de Nacho, sin tocar) con el botón,
+// el plazo y lo que no se ve en chips de pocas palabras. Claro u oscuro según la mecánica que lo usa.
+import Icono from '../Icono.astro';
+import BotonWhatsApp from '../BotonWhatsApp.astro';
+import { corto, etapa, cta } from './datos';
+
+interface Props {
+	oscuro?: boolean;
+}
+const { oscuro = false } = Astro.props;
+---
+
+<div class:list={['remate', { 'remate--oscuro': oscuro }]}>
+	<div class="remate__etapa revelar">
+		<p class="remate__estado"><span class="remate__punto" aria-hidden="true"></span>En uso</p>
+		<p class="remate__frase">{etapa.frase}</p>
+		<p class="remate__extra">{etapa.extra}</p>
+		{cta && <BotonWhatsApp variante="secundario" texto={cta.texto} mensaje={cta.mensaje} />}
+	</div>
+	<div class="remate__datos revelar">
+		<p class="remate__plazo">{corto.plazo}</p>
+		<h3 class="remate__titulo">Lo que no se ve</h3>
+		<ul class="remate__chips">
+			{corto.noSeVe.map((n) => (
+				<li><Icono nombre={n.icono} size={20} />{n.texto}</li>
+			))}
+		</ul>
+	</div>
+</div>
+
+<style>
+	.remate {
+		display: grid;
+		gap: var(--space-5);
+		padding-block: var(--space-6) 0;
+	}
+
+	.remate__etapa {
+		display: grid;
+		gap: var(--space-2);
+		justify-items: start;
+	}
+
+	.remate__estado {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-1);
+		color: var(--accion-fuerte);
+		font-size: var(--type-meta-size);
+		font-weight: var(--fw-bold);
+	}
+
+	/* Un punto que late: el sistema está andando. */
+	.remate__punto {
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+		background: var(--brand-primary);
+		box-shadow: 0 0 0 0 rgb(var(--accion-canales) / 0.5);
+	}
+
+	.remate__frase {
+		max-width: 22ch;
+		color: var(--text-heading-dark);
+		font-size: var(--type-titular-size);
+		font-weight: var(--fw-bold);
+		line-height: 1.1;
+		letter-spacing: -0.02em;
+		text-wrap: balance;
+	}
+
+	.remate__extra,
+	.remate__plazo {
+		color: var(--text-body-dark);
+		font-size: var(--type-cuerpo-size);
+	}
+
+	.remate__extra {
+		margin-bottom: var(--space-2);
+	}
+
+	.remate__datos {
+		display: grid;
+		gap: var(--space-2);
+		align-content: start;
+	}
+
+	.remate__titulo {
+		margin-top: var(--space-2);
+		color: var(--text-heading-dark);
+		font-size: var(--type-meta-size);
+		font-weight: var(--fw-bold);
+	}
+
+	.remate__chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-1);
+	}
+
+	.remate__chips li {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-1);
+		min-height: 44px;
+		padding: var(--space-1) var(--space-2);
+		border: 1px solid var(--border-light);
+		border-radius: var(--radius-pill);
+		color: var(--text-heading-dark);
+		font-size: var(--type-meta-size);
+		font-weight: var(--fw-medium);
+	}
+
+	.remate__chips :global(svg) {
+		flex: none;
+		color: var(--brand-primary-deep);
+	}
+
+	.remate--oscuro .remate__estado { color: var(--acento); }
+	.remate--oscuro .remate__punto { background: var(--acento); }
+	.remate--oscuro :is(.remate__frase, .remate__titulo, .remate__chips li) { color: var(--text-heading-light); }
+	.remate--oscuro :is(.remate__extra, .remate__plazo) { color: var(--text-body-light); }
+	.remate--oscuro .remate__chips li { border-color: var(--borde-oscuro-fuerte); }
+	.remate--oscuro .remate__chips :global(svg) { color: var(--acento); }
+
+	@media (prefers-reduced-motion: no-preference) {
+		.remate__punto {
+			animation: latido 2.4s ease-out infinite;
+		}
+	}
+
+	@keyframes latido {
+		70% { box-shadow: 0 0 0 10px rgb(var(--accion-canales) / 0); }
+		100% { box-shadow: 0 0 0 0 rgb(var(--accion-canales) / 0); }
+	}
+
+	@media (min-width: 1024px) {
+		.remate {
+			grid-template-columns: 1.3fr 1fr;
+			align-items: end;
+			gap: var(--space-7);
+		}
+	}
+</style>

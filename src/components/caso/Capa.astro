@@ -1,0 +1,265 @@
+---
+// Una pantalla del sistema adentro de Iphone.astro: la captura (750x1624, datos de prueba) debajo de la barra de
+// estado, con sus toques (un dedo que aprieta) y focos (un recuadro que marca algo), en fracciones de la captura.
+// data-ver dice en qué pasos de la escena se ve; caso-escena.ts le pone data-estado (antes, ahora, despues).
+// Entradas: «derecha» (empuja como al abrir una pantalla y sale por la derecha al volver), «abajo» (una hoja que
+// sube, con el velo detrás; la captura se recorta donde empieza la hoja) y «fundido». Una captura más alta que la
+// pantalla (página entera) con `desliza` baja sola adentro del teléfono hasta el final, con la barra de abajo (`pie`) fija;
+// con movimiento reducido se muestra ya abajo, sin desplazarse. Sin JS solo se ve la capa
+// `quieta`, sin toques ni focos. Con movimiento reducido no se desplaza nada: todo es fundido.
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { Captura } from './datos';
+
+interface Marca {
+	x: number;
+	y: number;
+	w?: number;
+	h?: number;
+	demora?: number;
+}
+interface Props {
+	c: Captura;
+	ver: string;
+	entrada?: 'derecha' | 'abajo' | 'fundido';
+	oscura?: boolean;
+	quieta?: boolean;
+	/** Dónde empieza la hoja, en fracción del alto de la captura (entrada «abajo»). */
+	hoja?: number;
+	toques?: Marca[];
+	focos?: Marca[];
+	sizes?: string;
+	/** Segundos que espera antes de bajar por la captura alta. */
+	desliza?: number;
+	/** La barra de abajo de la app, fija mientras la captura alta se desplaza (750 px de ancho). */
+	pie?: ImageMetadata;
+}
+const { c, ver, entrada = 'fundido', oscura = false, quieta = false, hoja = 0, toques = [], focos = [], sizes = '750px', desliza, pie } = Astro.props;
+const alto = c.img.height;
+// Cuánto sube la captura alta para mostrar su final (en % de su propio alto) y dónde va la barra fija (cqi).
+const corre = desliza !== undefined ? `--corre: ${(-(alto - 1624) / alto * 100).toFixed(2)}%; --desliza: ${desliza}s` : '';
+const piePos = pie ? `--pie: ${((1624 - pie.height) / 750 * 100).toFixed(2)}cqi` : '';
+const pos = (m: Marca) =>
+	`--x: ${m.x}; --y: ${m.y}; --w: ${m.w ?? 0}; --h: ${m.h ?? 0}; --demora: ${m.demora ?? 0.6}s`;
+---
+
+<div
+	class:list={['capa', `capa--${entrada}`, { 'capa--oscura': oscura, 'capa--quieta': quieta, 'capa--desliza': desliza !== undefined }]}
+	data-ver={ver}
+	style={[hoja ? `--hoja: ${hoja * 100}%` : '', corre, piePos].filter(Boolean).join('; ') || undefined}
+>
+	{entrada === 'abajo' && <span class="capa__velo" aria-hidden="true"></span>}
+	<div class="capa__img">
+		<div class="capa__lienzo">
+			<Picture src={c.img} alt={c.alt} formats={['avif', 'webp']} widths={[400, 600, 750]} sizes={sizes} width={750} height={alto} />
+			{focos.map((f) => <span class="capa__foco" style={pos(f)} aria-hidden="true"></span>)}
+			{toques.map((t) => <span class="capa__toque" style={pos(t)} aria-hidden="true"></span>)}
+		</div>
+	</div>
+	{pie && <span class="capa__pie" aria-hidden="true"><Picture src={pie} alt="" formats={['avif', 'webp']} widths={[400, 750]} sizes={sizes} /></span>}
+</div>
+
+<style>
+	/* Fondo de las capturas del sistema (no son colores de la marca: los de la app de la vete, claro y oscuro). */
+	.capa {
+		position: absolute;
+		inset: 0;
+		background: #e3e3e6;
+	}
+
+	.capa--oscura {
+		background: #0e0e0f;
+	}
+
+	.capa--abajo {
+		background: none;
+	}
+
+	.capa__img {
+		position: absolute;
+		inset: 10.5cqi 0 auto;
+	}
+
+	.capa__img :global(img) {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	.capa__lienzo {
+		position: relative;
+	}
+
+	/* La captura alta: la ventana va de la barra de estado al borde de abajo y la captura corre adentro. */
+	.capa--desliza .capa__img {
+		inset: 10.5cqi 0 0;
+		overflow: clip;
+	}
+
+	.capa__pie {
+		position: absolute;
+		inset: calc(10.5cqi + var(--pie)) 0 auto;
+	}
+
+	.capa__pie :global(img) {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	.capa--abajo .capa__img {
+		clip-path: inset(var(--hoja) 0 0 0);
+	}
+
+	.capa__velo {
+		position: absolute;
+		inset: 0;
+		background: rgb(var(--tinte-sombra-oscura) / 0.42);
+	}
+
+	.capa__foco,
+	.capa__toque {
+		position: absolute;
+		left: calc(var(--x) * 100%);
+		top: calc(var(--y) * 100%);
+		translate: -50% -50%;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.capa__foco {
+		width: calc(var(--w) * 100%);
+		height: calc(var(--h) * 100%);
+		border: 0.9cqi solid var(--foco, var(--brand-primary));
+		border-radius: 3cqi;
+	}
+
+	.capa__toque {
+		width: 11cqi;
+		aspect-ratio: 1;
+		border: 0.6cqi solid rgb(var(--filo-luz) / 0.95);
+		border-radius: 50%;
+		background: rgb(var(--tinte-sombra-oscura) / 0.32);
+	}
+
+	/* Sin JS: solo la capa quieta, limpia. */
+	:global(.caso-escena:not(.escena--viva)) .capa:not(.capa--quieta),
+	:global(.caso-escena:not(.escena--viva)) .capa__velo,
+	:global(.caso-escena:not(.escena--viva)) .capa__foco,
+	:global(.caso-escena:not(.escena--viva)) .capa__toque {
+		display: none;
+	}
+
+	/* --- Con la escena viva --- */
+	:global(.escena--viva) .capa {
+		transition: opacity 0.45s ease-out, transform 0.75s var(--curva-cajon);
+	}
+
+	:global(.escena--viva) .capa:not([data-estado='ahora']) {
+		pointer-events: none;
+	}
+
+	:global(.escena--viva) .capa--fundido:not([data-estado='ahora']) {
+		opacity: 0;
+	}
+
+	:global(.escena--viva) .capa--abajo:not([data-estado='ahora']) .capa__velo {
+		opacity: 0;
+	}
+
+	:global(.escena--viva) .capa__velo {
+		transition: opacity 0.5s ease-out;
+	}
+
+	:global(.escena--viva) .capa__img {
+		transition: transform 0.7s var(--curva-cajon);
+	}
+
+	:global(.escena--viva) .capa[data-estado='ahora'] .capa__foco {
+		animation: foco-entra 0.5s var(--curva-salida) var(--demora) both, foco-late 1.6s ease-in-out calc(var(--demora) + 0.5s) 2;
+	}
+
+	:global(.escena--viva) .capa[data-estado='ahora'] .capa__toque {
+		animation: toque 1.3s var(--curva-salida) var(--demora) both;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		:global(.escena--viva) .capa--derecha {
+			box-shadow: -6cqi 0 10cqi rgb(var(--tinte-sombra-oscura) / 0.18);
+		}
+
+		:global(.escena--viva) .capa--derecha:not([data-estado='ahora']) {
+			transform: translateX(104%);
+		}
+
+		:global(.escena--viva) .capa--fundido {
+			transform: scale(1.03);
+		}
+
+		:global(.escena--viva) .capa--fundido[data-estado='ahora'] {
+			transform: none;
+		}
+
+		:global(.escena--viva) .capa--abajo:not([data-estado='ahora']) .capa__img {
+			transform: translateY(100%);
+		}
+	}
+
+	/* Baja por la captura cuando le toca; al irse vuelve arriba después del fundido. */
+	:global(.escena--viva) .capa--desliza .capa__lienzo {
+		transition: transform 0s 0.5s;
+	}
+
+	:global(.escena--viva) .capa--desliza[data-estado='ahora'] .capa__lienzo {
+		transform: translateY(var(--corre));
+		transition: transform 2.8s cubic-bezier(0.45, 0, 0.2, 1) var(--desliza);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		:global(.escena--viva) .capa--desliza .capa__lienzo {
+			transform: translateY(var(--corre));
+			transition: none;
+		}
+
+		:global(.escena--viva) .capa:not([data-estado='ahora']),
+		:global(.escena--viva) .capa--abajo:not([data-estado='ahora']) .capa__img {
+			opacity: 0;
+		}
+
+		:global(.escena--viva) .capa__img {
+			transition: opacity 0.45s ease-out;
+		}
+
+		:global(.escena--viva) .capa[data-estado='ahora'] .capa__foco {
+			animation: aparecer 0.4s ease-out var(--demora) both;
+			opacity: 1;
+		}
+
+		:global(.escena--viva) .capa[data-estado='ahora'] .capa__toque {
+			animation: toque-suave 1.3s ease-out var(--demora) both;
+		}
+	}
+
+	@keyframes foco-entra {
+		from { opacity: 0; scale: 1.12; }
+		to { opacity: 1; scale: 1; }
+	}
+
+	@keyframes foco-late {
+		50% { box-shadow: 0 0 0 1.6cqi rgb(var(--accion-canales) / 0.22); }
+	}
+
+	/* El dedo baja, aprieta y se va. */
+	@keyframes toque {
+		0% { opacity: 0; scale: 1.5; }
+		30% { opacity: 1; scale: 1; }
+		45% { scale: 0.82; }
+		65% { opacity: 1; scale: 1; }
+		100% { opacity: 0; scale: 1.25; }
+	}
+
+	@keyframes toque-suave {
+		0%, 100% { opacity: 0; }
+		30%, 65% { opacity: 1; }
+	}
+</style>
