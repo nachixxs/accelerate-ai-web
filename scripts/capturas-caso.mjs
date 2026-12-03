@@ -88,7 +88,13 @@ async function revisarModo(navegador, url, width, modo) {
 			scrollTo({ top: e.getBoundingClientRect().top + scrollY + (e.offsetHeight - innerHeight) * f, behavior: 'instant' });
 		}, (i + 0.5) / pasos);
 		await pagina.waitForTimeout(1400); // las transiciones más largas (cielo, giro del teléfono) duran 1,2 s
-		medidas.push(await medirPaso(pagina));
+		// En el runner de Linux el primer paso a veces sigue fundiendo a los 1,4 s: si algo no cerró, se espera y se mide otra vez.
+		let medida = await medirPaso(pagina);
+		if (!(medida.fraseDelPaso && medida.capaDelPaso && medida.relojes[0] === medida.relojes[1])) {
+			await pagina.waitForTimeout(1500);
+			medida = await medirPaso(pagina);
+		}
+		medidas.push(medida);
 		if (modo === 'movimiento' && width !== 768 && PASOS_AXE.includes(i)) {
 			const r = await new AxeBuilder({ page: pagina }).include('#caso').withTags(TAGS).analyze();
 			axe.push(`${i}:${r.violations.length ? r.violations.map((v) => `${v.id}x${v.nodes.length}`).join('+') : 0}`);
