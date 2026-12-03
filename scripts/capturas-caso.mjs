@@ -176,11 +176,17 @@ async function revisarModo(navegador, url, width, modo) {
 			axe.push(`${i}:${r.violations.length ? r.violations.map((v) => `${v.id}x${v.nodes.length}`).join('+') : 0}`);
 		}
 	}
-	// Desde la noche (paso 7), volver de golpe hasta que la escena asoma por abajo de la ventana: a los 4 cuadros ya está
-	// la intro, con el cielo de día, sin restos del paso 7 a medio fundir (Nacho los vio en su iPhone al subir rápido).
+	// Desde la noche (paso 7), volver rápido (en 20 cuadros, pasando por todos los pasos) hasta que la escena asoma por
+	// abajo de la ventana: a los 4 cuadros ya está la intro, con el cielo de día, sin restos de los pasos a medio fundir
+	// (Nacho los vio en su iPhone al subir rápido).
 	const restos = await pagina.evaluate(async () => {
 		const e = document.querySelector('[data-caso-escena]');
-		scrollTo({ top: e.getBoundingClientRect().top + scrollY - innerHeight * 0.5, behavior: 'instant' });
+		const desde = scrollY;
+		const hasta = e.getBoundingClientRect().top + scrollY - innerHeight * 0.5;
+		for (let k = 1; k <= 20; k++) {
+			scrollTo({ top: desde + ((hasta - desde) * k) / 20, behavior: 'instant' });
+			await new Promise(requestAnimationFrame);
+		}
 		for (let k = 0; k < 4; k++) await new Promise(requestAnimationFrame);
 		const op = (s) => +getComputedStyle(e.querySelector(s)).opacity;
 		const cv = document.createElement('canvas').getContext('2d');

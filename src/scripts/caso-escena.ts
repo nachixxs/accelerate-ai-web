@@ -44,7 +44,11 @@ export function escenas() {
 			el.style.setProperty('--avance', avance.toFixed(4));
 			// data-suelta: el escenario no está fijo (entra, sale o se pasó de largo con un scroll rápido). Ahí la escena no
 			// anima, queda en su estado: sin restos de un paso a medio fundir al volver rápido (Nacho, en su iPhone).
-			el.toggleAttribute('data-suelta', Math.abs(escenario?.getBoundingClientRect().top ?? 0) > 1);
+			const suelta = Math.abs(escenario?.getBoundingClientRect().top ?? 0) > 1;
+			// Las transiciones que ya corrían (de pasos por los que pasó volando) siguen aunque el CSS las corte: se terminan.
+			if (suelta && !el.hasAttribute('data-suelta'))
+				for (const a of el.getAnimations({ subtree: true })) if ('transitionProperty' in a) a.finish();
+			el.toggleAttribute('data-suelta', suelta);
 			const crudo = avance * (pasos + intro) - intro;
 			el.toggleAttribute('data-en-intro', crudo < 0);
 			const paso = Math.min(pasos - 1, Math.max(0, Math.floor(crudo)));
