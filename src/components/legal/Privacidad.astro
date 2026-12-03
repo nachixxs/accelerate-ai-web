@@ -2,6 +2,8 @@
 // Primera parte de /legal. El mail sale de MAIL en src/dominio.mjs. Mientras falte
 // queda el marcador [MAIL], y la página no se publica con él (SPECS §4,
 // scripts/capturas-legal.mjs avisa si quedan). El texto de la AAIP va literal (Res. AAIP 14/2018, art. 3).
+// Los links del mail van entre <!--email_off--> para que Cloudflare no los reescriba con su
+// «Email Address Obfuscation» (que pide JS y cambia el HTML); el ajuste de la zona queda prendido (Nacho, 03/12).
 import { whatsappUrl } from '../../config';
 import { MAIL } from '../../dominio.mjs';
 
@@ -46,7 +48,7 @@ const consulta = whatsappUrl('Hola, quiero consultar los datos míos que tienen.
 	<h3 id="whatsapp">WhatsApp y Meta</h3>
 	<p>
 		WhatsApp es un servicio de Meta Platforms, no nuestro. Cuando nos escribís, Meta procesa tus mensajes en
-		servidores que están fuera de la Argentina. Si preferís no usarlo, podés escribirnos por mail a <a href={`mailto:${mail}`}>{mail}</a>.
+		servidores que están fuera de la Argentina. Si preferís no usarlo, podés escribirnos por mail a <!--email_off--><a href={`mailto:${mail}`}>{mail}</a><!--/email_off-->.
 	</p>
 
 	<h3 id="hosting">Hosting y datos técnicos</h3>
@@ -77,7 +79,7 @@ const consulta = whatsappUrl('Hola, quiero consultar los datos míos que tienen.
 	</ul>
 	<p>Corregir, actualizar o borrar no tiene costo, y lo hacemos dentro de los 5&nbsp;días hábiles.</p>
 	<p>
-		Podés pedirlo <a href={consulta} target="_blank" rel="noopener">escribiéndonos por WhatsApp<span class="solo-lector"> (abre WhatsApp)</span></a> o por mail a <a href={`mailto:${mail}`}>{mail}</a>. No hace falta ningún formato especial: alcanza con que nos cuentes qué necesitás.
+		Podés pedirlo <a href={consulta} target="_blank" rel="noopener">escribiéndonos por WhatsApp<span class="solo-lector"> (abre WhatsApp)</span></a> o por mail a <!--email_off--><a href={`mailto:${mail}`}>{mail}</a><!--/email_off-->. No hace falta ningún formato especial: alcanza con que nos cuentes qué necesitás.
 	</p>
 
 	<h3 id="aaip">Reclamos ante la AAIP</h3>
