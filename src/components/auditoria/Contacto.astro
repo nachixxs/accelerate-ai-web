@@ -1,7 +1,7 @@
 ---
 // Último paso: a nombre de quién va el informe y a qué WhatsApp le escribimos. El permiso para
 // novedades va aparte y sin marcar (opt-in). El aviso de privacidad es del copy y va tal cual,
-// arriba del botón que manda los datos. "web" es un campo trampa: una persona no lo ve ni lo
+// arriba del botón que manda los datos. "aud_x9" es un campo trampa (nombre que ningún autocompletado reconoce; viaja como `web` en el JSON): una persona no lo ve ni lo
 // oye, un bot que completa todo lo llena.
 import AvisoPrivacidad from './AvisoPrivacidad.astro';
 import Icono from '../Icono.astro';
@@ -49,7 +49,7 @@ const campos = [
 		</label>
 
 		<div class="trampa" aria-hidden="true">
-			<label>Tu web <input type="text" name="web" tabindex="-1" autocomplete="off" /></label>
+			<label>No completes este campo <input type="text" name="aud_x9" tabindex="-1" autocomplete="off" /></label>
 		</div>
 
 		<div class="contacto__envio">

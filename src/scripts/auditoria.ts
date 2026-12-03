@@ -205,7 +205,7 @@ function iniciar(raiz: HTMLElement) {
 		boton.disabled = true;
 		const [nombre, negocio, whatsapp] = ['nombre', 'negocio', 'whatsapp'].map((n) => campo(n).value.trim());
 		estado.contacto = { nombre, negocio, whatsapp, novedades: campo('novedades').checked };
-		estado.web = campo('web').value;
+		estado.web = campo('aud_x9').value;
 		estado.ms = Date.now() - (estado.inicio ?? Date.now());
 		if (!completas(usadas(R))) return mostrar('contacto', 'replace'); // lo lleva a la que falta
 		mostrar('informe', 'push');

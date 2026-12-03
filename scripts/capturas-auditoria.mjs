@@ -157,13 +157,15 @@ async function revisarInforme(p, nombre, envios, { codigo } = {}) {
 	const v = await p.evaluate(() => ({
 		invalidos: document.querySelectorAll('[data-contacto] [aria-invalid="true"]').length,
 		foco: document.activeElement?.id,
-		letra: Math.min(...[...document.querySelectorAll('[data-contacto] input:not([name=web]):not([type=checkbox])')].map((i) => parseFloat(getComputedStyle(i).fontSize))),
+		letra: Math.min(...[...document.querySelectorAll('[data-contacto] input:not([name=aud_x9]):not([type=checkbox])')].map((i) => parseFloat(getComputedStyle(i).fontSize))),
 		tel: document.querySelector('#c-whatsapp').matches('[type=tel][inputmode=tel][autocomplete=tel]'),
 		permiso: document.querySelector('[name=novedades]').checked,
+		trampa: (() => { const t = document.querySelector('[data-contacto] .trampa input'); return !!t && t.name === 'aud_x9' && t.autocomplete === 'off' && !document.querySelector('[data-contacto] [name=web]') && !/web/i.test(t.closest('label').textContent); })(),
 		aviso: !!document.querySelector('[data-contacto] .aviso-privacidad ~ * [data-ver-informe], [data-contacto] .aviso-privacidad + .aud-acciones [data-ver-informe]'),
 	}));
 	chequear(v.invalidos === 3 && v.foco === 'c-nombre', `contacto 360: sin datos marca los 3 campos y lleva el foco al primero (${v.invalidos}, foco ${v.foco})`);
 	chequear(v.letra >= 16 && v.tel && !v.permiso && v.aviso, `contacto 360: campos de ${v.letra} px, WhatsApp tel, permiso sin marcar, aviso arriba del botón`);
+	chequear(v.trampa, 'contacto 360: el campo trampa se llama aud_x9, sin autocompletado y su rótulo no dice «web»');
 	await p.fill('#c-whatsapp', '123');
 	await p.click('[data-ver-informe]');
 	chequear((await p.textContent('#e-c-whatsapp')).includes('código de área') && (await pantalla(p)) === 'contacto', 'contacto 360: un WhatsApp inválido no pasa y dice cómo escribirlo');
