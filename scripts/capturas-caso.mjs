@@ -176,6 +176,15 @@ async function revisarModo(navegador, url, width, modo) {
 			axe.push(`${i}:${r.violations.length ? r.violations.map((v) => `${v.id}x${v.nodes.length}`).join('+') : 0}`);
 		}
 	}
+	// WebKit (Safari) se caía con la transición de filter en las capas del teléfono (bisección en la CI, 03/12): ninguna
+	// pieza del teléfono anima filter (ni `all`, que lo incluye).
+	const conFilter = await pagina.evaluate(() => [...document.querySelectorAll('[data-caso-escena] .iph *')]
+		.filter((el) => {
+			const s = getComputedStyle(el);
+			const durs = s.transitionDuration.split(',').map(parseFloat);
+			return s.transitionProperty.split(',').some((p, i) => ['filter', 'all'].includes(p.trim()) && durs[i % durs.length] > 0);
+		})
+		.map((el) => el.className).slice(0, 3));
 	const cambios = [];
 	for (const [de, a] of TRANSICIONES) cambios.push({ de, a, ...(await transicion(pagina, de, a)) });
 	// La línea de tiempo: tocar el punto del paso 4 lleva a ese paso, y con el teclado (Inicio y cuatro flechas) también.
@@ -218,6 +227,7 @@ async function revisarModo(navegador, url, width, modo) {
 		[medidas.every((m) => m.seguro), `${et}: la pantalla termina arriba del indicador de inicio (fallan: ${malos((m) => m.seguro)})`],
 		[medidas.every((m) => m.relojes[0] === m.relojes[1] && m.relojes[0] !== ''), `${et}: la hora de la barra de estado es la del reloj grande (fallan: ${malos((m) => m.relojes[0] === m.relojes[1])}${medidas.filter((m) => m.relojes[0] !== m.relojes[1]).map((m) => ` · paso ${m.paso}: «${m.relojes[0]}» vs «${m.relojes[1]}»`).join('')})`],
 		[cambios.every((c) => c.textos <= 1), `${et}: al cambiar de paso, el texto que sale se va antes de que entre el nuevo (nunca dos con opacidad > 0,1; fallan: ${cambios.filter((c) => c.textos > 1).map((c) => `${c.de}→${c.a}: ${c.textos} en ${c.donde}`).join(' · ') || 'ninguno'})`],
+		[conFilter.length === 0, `${et}: ninguna pieza del teléfono tiene transición de filter, que tiraba WebKit (${conFilter.join(' · ') || 'ninguna'})`],
 		[cambios.every((c) => !c.fantasma), `${et}: al cambiar de paso, una pantalla por vez en el teléfono (ninguna a medio fundir sobre otra; fallan: ${cambios.filter((c) => c.fantasma).map((c) => `${c.de}→${c.a} ${c.fantasma}`).join(' · ') || 'ninguno'})`],
 		[medidas.every((m) => m.ancho === 0) && errores.length === 0, `${et}: sin scroll horizontal ni errores de consola (${errores.length ? errores.join(' | ') : 'ninguno'})`],
 	];

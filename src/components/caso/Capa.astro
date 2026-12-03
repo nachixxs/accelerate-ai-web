@@ -184,13 +184,13 @@ const pos = (m: Marca) =>
 	   (como en el teléfono); la hoja sube sobre su pantalla, que sigue a la vista. Al volver (data-dir="atras") y con
 	   movimiento reducido, todo es así: primero se va una y después entra la otra. */
 	:global(.escena--viva) .capa {
-		transition: opacity var(--caso-entra) ease-out var(--caso-sale), transform 0.64s var(--curva-cajon) var(--caso-sale), filter var(--caso-entra) ease-out var(--caso-sale);
+		transition: opacity var(--caso-entra) ease-out var(--caso-sale), transform 0.64s var(--curva-cajon) var(--caso-sale);
 	}
 
 	:global(.escena--viva) .capa:not([data-estado='ahora']) {
 		opacity: 0;
 		pointer-events: none;
-		transition: opacity var(--caso-sale) ease-out, transform 0s var(--caso-sale), filter 0s var(--caso-sale);
+		transition: opacity var(--caso-sale) ease-out, transform 0s var(--caso-sale);
 	}
 
 	:global(.escena--viva) .capa--abajo:not([data-estado='ahora']) .capa__velo {
@@ -201,8 +201,10 @@ const pos = (m: Marca) =>
 		transition: opacity 0.42s ease-out;
 	}
 
+	/* Sin transiciones de filter en las capas: WebKit (el motor de Safari) se caía con el difuminado animado (bisección
+	   en la CI, 03/12). Las pantallas entran con opacidad y transform, nada más. */
 	:global(.escena--viva) .capa__img {
-		transition: transform 0.6s var(--curva-cajon), filter 0.5s ease-out;
+		transition: transform 0.6s var(--curva-cajon);
 	}
 
 	/* Un foco o un toque con su propio data-ver se ve solo en esos pasos de la pantalla (la misma pantalla en varios pasos). */
@@ -233,7 +235,7 @@ const pos = (m: Marca) =>
 			transition: opacity 0s 0.64s;
 		}
 
-		/* La hoja no se funde: baja y sube entera, con un leve difuminado que se va. */
+		/* La hoja no se funde: baja y sube entera. */
 		:global(.escena--viva) .capa--abajo,
 		:global(.escena--viva) .capa--abajo:not([data-estado='ahora']) {
 			opacity: 1;
@@ -242,13 +244,11 @@ const pos = (m: Marca) =>
 
 		:global(.escena--viva) .capa--abajo:not([data-estado='ahora']) .capa__img {
 			transform: translateY(100%);
-			filter: blur(5px);
 		}
 
-		/* La que entra por fundido llega apenas grande y difuminada (después de que la otra se fue). */
+		/* La que entra por fundido llega apenas grande (después de que la otra se fue). */
 		:global(.escena--viva) .capa--fundido:not([data-estado='ahora']) {
 			transform: scale(1.03);
-			filter: blur(4px);
 		}
 	}
 
