@@ -75,15 +75,27 @@ const transicion = (pagina, de, a) =>
 		ir(de);
 		await new Promise((r) => setTimeout(r, 1400));
 		ir(a);
-		const peor = { textos: 0, donde: '' };
+		const peor = { textos: 0, donde: '', fantasma: '' };
+		const pan = e.querySelector('.iph__pantalla').getBoundingClientRect();
+		const op = (el) => +getComputedStyle(el).opacity;
+		const sobre = (c) => { const r = c.querySelector('.capa__img').getBoundingClientRect(); return Math.max(0, Math.min(r.right, pan.right) - Math.max(r.left, pan.left)) * Math.max(0, Math.min(r.bottom, pan.bottom) - Math.max(r.top, pan.top)) > 0.3 * pan.width * pan.height; };
 		const t0 = performance.now();
 		while (performance.now() - t0 < 1100) {
 			await cuadro();
-			const vistos = (sel) => [...e.querySelectorAll(sel)].filter((el) => +getComputedStyle(el).opacity > 0.1 && el.checkVisibility({ visibilityProperty: true })).length;
+			const ms = Math.round(performance.now() - t0);
+			const vistos = (sel) => [...e.querySelectorAll(sel)].filter((el) => op(el) > 0.1 && el.checkVisibility({ visibilityProperty: true })).length;
 			for (const sel of ['.reloj__digitos > *', '.reloj__frases > li', '.reloj__astro > *', '.dia__hh', '.dia__texto > *']) {
 				const n = vistos(sel);
-				if (n > peor.textos) Object.assign(peor, { textos: n, donde: `${sel} a los ${Math.round(performance.now() - t0)} ms` });
+				if (n > peor.textos) Object.assign(peor, { textos: n, donde: `${sel} a los ${ms} ms` });
 			}
+			// Pantalla doble: una capa a medio fundir (opacidad entre 0,1 y 0,9) con otra a la vista sobre la pantalla, salvo
+			// que las dos sean del paso, o que la que se funde sea una hoja sobre la pantalla que se queda (con movimiento
+			// reducido la hoja aparece y se va con un fundido).
+			const capas = [...e.querySelectorAll('.capa')].filter((c) => op(c) > 0.1 && sobre(c));
+			const ahora = (c) => c.dataset.estado === 'ahora';
+			const hoja = (c, d) => c.classList.contains('capa--abajo') && ahora(d);
+			if (!peor.fantasma && capas.some((c) => op(c) < 0.9 && capas.some((d) => d !== c && !(ahora(c) && ahora(d)) && !hoja(c, d))))
+				peor.fantasma = `a los ${ms} ms: ${capas.map((c) => `${c.dataset.ver}=${op(c).toFixed(2)}`).join(', ')}`;
 		}
 		return peor;
 	}, [de, a]);
@@ -206,6 +218,7 @@ async function revisarModo(navegador, url, width, modo) {
 		[medidas.every((m) => m.seguro), `${et}: la pantalla termina arriba del indicador de inicio (fallan: ${malos((m) => m.seguro)})`],
 		[medidas.every((m) => m.relojes[0] === m.relojes[1] && m.relojes[0] !== ''), `${et}: la hora de la barra de estado es la del reloj grande (fallan: ${malos((m) => m.relojes[0] === m.relojes[1])}${medidas.filter((m) => m.relojes[0] !== m.relojes[1]).map((m) => ` · paso ${m.paso}: «${m.relojes[0]}» vs «${m.relojes[1]}»`).join('')})`],
 		[cambios.every((c) => c.textos <= 1), `${et}: al cambiar de paso, el texto que sale se va antes de que entre el nuevo (nunca dos con opacidad > 0,1; fallan: ${cambios.filter((c) => c.textos > 1).map((c) => `${c.de}→${c.a}: ${c.textos} en ${c.donde}`).join(' · ') || 'ninguno'})`],
+		[cambios.every((c) => !c.fantasma), `${et}: al cambiar de paso, una pantalla por vez en el teléfono (ninguna a medio fundir sobre otra; fallan: ${cambios.filter((c) => c.fantasma).map((c) => `${c.de}→${c.a} ${c.fantasma}`).join(' · ') || 'ninguno'})`],
 		[medidas.every((m) => m.ancho === 0) && errores.length === 0, `${et}: sin scroll horizontal ni errores de consola (${errores.length ? errores.join(' | ') : 'ninguno'})`],
 	];
 	chequeos.push(

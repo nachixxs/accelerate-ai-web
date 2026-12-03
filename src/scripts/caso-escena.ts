@@ -46,6 +46,8 @@ export function escenas() {
 			const paso = Math.min(pasos - 1, Math.max(0, Math.floor(crudo)));
 			if (paso === destino) destino = null;
 			if (el.dataset.paso === String(paso)) return;
+			// Hacia dónde va (el CSS cambia de pantalla distinto al avanzar y al volver).
+			if (el.dataset.paso) el.dataset.dir = paso > Number(el.dataset.paso) ? 'adelante' : 'atras';
 			el.dataset.paso = String(paso);
 			for (const { p, a, b } of piezas) p.dataset.estado = paso < a ? 'antes' : paso > b ? 'despues' : 'ahora';
 			if (riel) {
