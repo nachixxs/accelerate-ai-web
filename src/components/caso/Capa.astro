@@ -35,12 +35,14 @@ interface Props {
 	pie?: ImageMetadata;
 }
 const { c, ver, entrada = 'fundido', oscura = false, quieta = false, hoja = 0, toques = [], focos = [], sizes = '750px', desliza, pie } = Astro.props;
+// Nacho, 03/12: la escena, un 15 % más rápida; las demoras de toques, focos y desliza también.
+const RITMO = 0.85;
 const alto = c.img.height;
 // Cuánto sube la captura alta para mostrar su final (en % de su propio alto) y dónde va la barra fija (cqi).
-const corre = desliza !== undefined ? `--corre: ${(-(alto - 1624) / alto * 100).toFixed(2)}%; --desliza: ${desliza}s` : '';
+const corre = desliza !== undefined ? `--corre: ${(-(alto - 1624) / alto * 100).toFixed(2)}%; --desliza: ${(desliza * RITMO).toFixed(2)}s` : '';
 const piePos = pie ? `--pie: ${((1624 - pie.height) / 750).toFixed(4)}` : '';
 const pos = (m: Marca) =>
-	`--x: ${m.x}; --y: ${m.y}; --w: ${m.w ?? 0}; --h: ${m.h ?? 0}; --demora: ${m.demora ?? 0.6}s`;
+	`--x: ${m.x}; --y: ${m.y}; --w: ${m.w ?? 0}; --h: ${m.h ?? 0}; --demora: ${((m.demora ?? 0.6) * RITMO).toFixed(2)}s`;
 ---
 
 <div
@@ -166,7 +168,7 @@ const pos = (m: Marca) =>
 
 	/* --- Con la escena viva --- */
 	:global(.escena--viva) .capa {
-		transition: opacity 0.45s ease-out, transform 0.75s var(--curva-cajon);
+		transition: opacity 0.38s ease-out, transform 0.64s var(--curva-cajon);
 	}
 
 	:global(.escena--viva) .capa:not([data-estado='ahora']) {
@@ -182,19 +184,19 @@ const pos = (m: Marca) =>
 	}
 
 	:global(.escena--viva) .capa__velo {
-		transition: opacity 0.5s ease-out;
+		transition: opacity 0.42s ease-out;
 	}
 
 	:global(.escena--viva) .capa__img {
-		transition: transform 0.7s var(--curva-cajon);
+		transition: transform 0.6s var(--curva-cajon);
 	}
 
 	:global(.escena--viva) .capa[data-estado='ahora'] .capa__foco {
-		animation: foco-entra 0.5s var(--curva-salida) var(--demora) both, foco-late 1.6s ease-in-out calc(var(--demora) + 0.5s) 2;
+		animation: foco-entra 0.42s var(--curva-salida) var(--demora) both, foco-late 1.36s ease-in-out calc(var(--demora) + 0.42s) 2;
 	}
 
 	:global(.escena--viva) .capa[data-estado='ahora'] .capa__toque {
-		animation: toque 1.3s var(--curva-salida) var(--demora) both;
+		animation: toque 1.1s var(--curva-salida) var(--demora) both;
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
@@ -221,12 +223,12 @@ const pos = (m: Marca) =>
 
 	/* Baja por la captura cuando le toca; al irse vuelve arriba después del fundido. */
 	:global(.escena--viva) .capa--desliza .capa__lienzo {
-		transition: transform 0s 0.5s;
+		transition: transform 0s 0.42s;
 	}
 
 	:global(.escena--viva) .capa--desliza[data-estado='ahora'] .capa__lienzo {
 		transform: translateY(var(--corre));
-		transition: transform 2.8s cubic-bezier(0.45, 0, 0.2, 1) var(--desliza);
+		transition: transform 2.4s cubic-bezier(0.45, 0, 0.2, 1) var(--desliza);
 	}
 
 	@media (prefers-reduced-motion: reduce) {
@@ -241,16 +243,16 @@ const pos = (m: Marca) =>
 		}
 
 		:global(.escena--viva) .capa__img {
-			transition: opacity 0.45s ease-out;
+			transition: opacity 0.38s ease-out;
 		}
 
 		:global(.escena--viva) .capa[data-estado='ahora'] .capa__foco {
-			animation: aparecer 0.4s ease-out var(--demora) both;
+			animation: aparecer 0.34s ease-out var(--demora) both;
 			opacity: 1;
 		}
 
 		:global(.escena--viva) .capa[data-estado='ahora'] .capa__toque {
-			animation: toque-suave 1.3s ease-out var(--demora) both;
+			animation: toque-suave 1.1s ease-out var(--demora) both;
 		}
 	}
 

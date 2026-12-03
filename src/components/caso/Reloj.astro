@@ -236,15 +236,15 @@ const textos = dia.map((d) => `${d.hora}, ${d.funcion}`);
 	}
 
 	:global(.escena--viva) :is(.reloj__grande, .reloj__frase, .reloj__funcion, .reloj__marcas, .reloj__rotulo) {
-		transition: color 0.8s ease, border-color 0.8s ease;
+		transition: color 0.68s ease, border-color 0.68s ease;
 	}
 
 	:global(.escena--viva) .reloj__punto {
-		transition: background-color 0.4s ease, border-color 0.8s ease;
+		transition: background-color 0.34s ease, border-color 0.68s ease;
 	}
 
 	:global(.escena--viva) .reloj__cambia {
-		transition: opacity 0.45s ease-out, transform 0.6s var(--curva-salida);
+		transition: opacity 0.38s ease-out, transform 0.5s var(--curva-salida);
 	}
 
 	/* Los que esperan o ya pasaron quedan corridos encima del riel: transparentes y sin tomar el toque. */
@@ -256,7 +256,7 @@ const textos = dia.map((d) => `${d.hora}, ${d.funcion}`);
 	@media (prefers-reduced-motion: no-preference) {
 		.reloj__relleno,
 		.reloj__carro {
-			transition: transform 0.9s var(--curva-salida);
+			transition: transform 0.76s var(--curva-salida);
 		}
 
 		:global(.escena--viva) .reloj__cambia[data-estado='antes'] {
@@ -269,7 +269,7 @@ const textos = dia.map((d) => `${d.hora}, ${d.funcion}`);
 
 		/* El punto que se prende late una vez. */
 		:global(.escena--viva) .reloj__punto[data-estado='ahora'] {
-			animation: punto 0.6s var(--curva-salida);
+			animation: punto 0.5s var(--curva-salida);
 		}
 	}
 

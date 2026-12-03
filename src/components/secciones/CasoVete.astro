@@ -113,7 +113,7 @@ const tam = '(min-width: 1024px) 300px, 64vw';
 		inset: 0;
 		overflow: clip;
 		background-color: color-mix(in oklab, var(--surface-page), var(--surface-dark) calc(var(--noche, 0) * 100%));
-		transition: background-color 1.2s ease;
+		transition: background-color 1s ease;
 	}
 
 	/* La luz hace el arco del sol con --sol (sube a la mañana, baja a la tarde); de noche es la luna. */
@@ -142,7 +142,7 @@ const tam = '(min-width: 1024px) 300px, 64vw';
 			radial-gradient(1px 1px at 8% 66%, rgb(var(--filo-luz) / 0.6), transparent),
 			radial-gradient(1.5px 1.5px at 72% 70%, rgb(var(--filo-luz) / 0.7), transparent);
 		opacity: clamp(0, (var(--noche, 0) - 0.6) * 2.5, 1);
-		transition: opacity 1.4s ease;
+		transition: opacity 1.2s ease;
 	}
 
 	.dia__grilla {
@@ -166,7 +166,7 @@ const tam = '(min-width: 1024px) 300px, 64vw';
 	}
 
 	:global(.dia.escena--viva) .dia__hh {
-		transition: opacity 0.45s ease-out;
+		transition: opacity 0.38s ease-out;
 	}
 
 	:global(.dia.escena--viva) .dia__hh:not([data-estado='ahora']) {
@@ -203,12 +203,12 @@ const tam = '(min-width: 1024px) 300px, 64vw';
 		}
 
 		.dia__luz {
-			transition: transform 1.4s var(--curva-salida);
+			transition: transform 1.2s var(--curva-salida);
 		}
 
 		:global(.dia.escena--viva) .dia__tel :global(.iph) {
 			transform: perspective(1600px) rotateY(var(--giro-y, 0deg)) rotateX(var(--giro-x, 0deg));
-			transition: transform 1.2s var(--curva-salida);
+			transition: transform 1s var(--curva-salida);
 		}
 	}
 
