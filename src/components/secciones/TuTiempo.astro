@@ -5,7 +5,9 @@
 // El botón de WhatsApp manda ese número y esa tarea. Sin JS, o donde el navegador avisa que no
 // hay scripting, se ve el ejemplo ya calculado y sin controles (el HTML trae el estado final).
 // Las piezas están en `src/components/tiempo/`: los controles, la card del resultado y sus scripts.
+// Debajo, el link a /auditoria (la versión completa de esta cuenta, por rubro): link y no botón lleno.
 import BotonWhatsApp from '../BotonWhatsApp.astro';
+import Icono from '../Icono.astro';
 import Controles from '../tiempo/Controles.astro';
 import Resultado from '../tiempo/Resultado.astro';
 
@@ -45,11 +47,39 @@ const controles = [
 				<BotonWhatsApp variante="contorno-card" texto="Contanos en qué se te van" mensaje={mensaje} />
 			</Resultado>
 		</div>
+
+		<!-- Entrada a la auditoría: un link y no un botón (un solo azul lleno a la vista). Sin JS se ve igual. -->
+		<a class="tiempo__auditoria" href="/auditoria">
+			Hacé la auditoría completa (2&nbsp;minutos)
+			<Icono nombre="arrow-right-bold" size={20} />
+		</a>
 	</div>
 </section>
 
 <style>
 	.tiempo__calc { display: grid; gap: var(--space-5); margin-top: var(--space-5); }
+
+	/* Link con 44 px de alto para el dedo. El :hover global es el azul de máxima saturación, que no llega a
+	   AA sobre claro: va el azul de acción, y el hover solo con puntero fino. */
+	.tiempo__auditoria {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-1);
+		min-height: 44px;
+		margin-top: var(--space-4);
+		color: var(--brand-primary-deep);
+		font-size: var(--type-cuerpo-size);
+		font-weight: var(--fw-semibold);
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 4px;
+	}
+	.tiempo__auditoria :global(svg) { flex-shrink: 0; }
+	.tiempo__auditoria:focus-visible { border-radius: var(--radius-input); }
+	.tiempo__auditoria:active { color: var(--accion-hover); }
+	@media (hover: hover) and (pointer: fine) {
+		.tiempo__auditoria:hover { color: var(--accion-hover); }
+	}
 
 	/* Debajo de 1024 la card va arriba de los controles y el botón, después: los tres son hijos
 	   directos de esta grilla (la salida es `display: contents`) y se ordenan con `order`, que está
