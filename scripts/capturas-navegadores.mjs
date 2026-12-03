@@ -66,6 +66,14 @@ async function referenciaChromium(navegadorChromium, url, { width, height }, { r
 // pasar tal cual (no se filtra el mensaje, se lo trata como la falla real que sería).
 const FUENTE_RECHAZADA = /downloadable font:/i;
 
+// Combinaciones en las que el motor se cayó (evento 'crash' de la página), para distinguirlas de otros cortes.
+const caidas = new Set();
+// Cuarentena (ESTADO-CASO-VETE, 03/12): en el runner de Linux, WebKit a 360 con movimiento se cae (crash del motor, sin
+// falta de memoria: 13,3 de 15,6 GB libres) al sacar la captura de página completa después de la opción 3 de #caso.
+// En Windows no se reproduce y en el iPhone de Nacho la página no se cae. La causa se busca en la rama
+// claude/bisect-webkit (scripts/bisect-webkit.mjs). Solo entra en cuarentena ese corte por crash, en esa combinación.
+const CRASH_EN_CUARENTENA = new Set(['webkit-360-con-movimiento']);
+
 async function cargarPagina(navegador, contextoOpts, url) {
 	for (let intento = 1; intento <= 2; intento++) {
 		const contexto = await navegador.newContext(contextoOpts);
@@ -89,7 +97,10 @@ async function cargarPagina(navegador, contextoOpts, url) {
 async function probarCombo(navegador, nombreNavegador, url, referencia, { nombre: anchoNombre, width, height }, { nombre: motivoNombre, reducedMotion }) {
 	const prefijo = `${nombreNavegador}-${anchoNombre}-${motivoNombre}`;
 	const { contexto, pagina, errores } = await cargarPagina(navegador, { viewport: { width, height }, reducedMotion }, url);
-	pagina.on('crash', () => console.log(`  [diagnóstico] ${prefijo}: la página se cayó (crash del motor)`));
+	pagina.on('crash', () => {
+		caidas.add(prefijo);
+		console.log(`  [diagnóstico] ${prefijo}: la página se cayó (crash del motor)`);
+	});
 	await pagina.screenshot({ path: `capturas/${prefijo}-primera-pantalla.png` });
 	const botonVisible = await pagina.evaluate((h) => {
 		const boton = document.querySelector('.portada a[href^="https://wa.me"]');
@@ -150,9 +161,12 @@ export async function revisarNavegadores(navegadorChromium, url) {
 			const combos = await Promise.all(
 				ANCHOS.flatMap((ancho) =>
 					MOTIVOS.map((motivo) =>
-						probarCombo(navegador, nombre, url, referencias.get(`${ancho.nombre}-${motivo.nombre}`), ancho, motivo).catch((e) => [
-							[false, `${nombre}-${ancho.nombre}-${motivo.nombre}: la combinación se cortó (${desconectado ? 'el navegador se cerró' : 'la página o el contexto se cerraron'}; ${memoria()}): ${String(e).split('\n')[0]}`],
-						]),
+						probarCombo(navegador, nombre, url, referencias.get(`${ancho.nombre}-${motivo.nombre}`), ancho, motivo).catch((e) => {
+							const combo = `${nombre}-${ancho.nombre}-${motivo.nombre}`;
+							const chequeo = [false, `${combo}: la combinación se cortó (${caidas.has(combo) ? 'crash del motor' : desconectado ? 'el navegador se cerró' : 'la página o el contexto se cerraron'}; ${memoria()}): ${String(e).split('\n')[0]}`];
+							if (caidas.has(combo) && CRASH_EN_CUARENTENA.has(combo)) chequeo.push('crash de WebKit en Linux, bisección en claude/bisect-webkit');
+							return [chequeo];
+						}),
 					),
 				),
 			);

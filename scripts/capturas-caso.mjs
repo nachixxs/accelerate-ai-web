@@ -108,14 +108,21 @@ async function revisarModo(navegador, url, width, modo) {
 
 	// La intro (la pastilla, el título y la frase) se ve al entrar en el escenario, entera y sin pisar el teléfono.
 	await irA(-intro / 2);
-	await pagina.waitForTimeout(1200);
+	// Como en los pasos: se espera (hasta 3 s) a que la intro quede opaca y el reloj apagado, en vez de un tiempo fijo.
+	await pagina
+		.waitForFunction(() => {
+			const e = document.querySelector('[data-caso-escena]');
+			return getComputedStyle(e.querySelector('.dia__intro')).opacity === '1' && getComputedStyle(e.querySelector('.reloj')).opacity === '0';
+		}, null, { timeout: 3000, polling: 100 })
+		.catch(() => {});
 	const enIntro = await pagina.evaluate(() => {
 		const e = document.querySelector('[data-caso-escena]');
 		const i = e.querySelector('.dia__intro');
 		const a = i.getBoundingClientRect();
 		const t = e.querySelector('.iph').getBoundingClientRect();
 		const pisa = Math.max(0, Math.min(a.right, t.right) - Math.max(a.left, t.left)) * Math.max(0, Math.min(a.bottom, t.bottom) - Math.max(a.top, t.top));
-		return { marca: e.hasAttribute('data-en-intro'), opaca: getComputedStyle(i).opacity === '1' && getComputedStyle(e.querySelector('.reloj')).opacity === '0', adentro: a.top >= 64 && a.bottom <= innerHeight && t.bottom <= innerHeight + 8, pisa: Math.round(pisa) };
+		const [oi, or] = [getComputedStyle(i).opacity, getComputedStyle(e.querySelector('.reloj')).opacity];
+		return { marca: e.hasAttribute('data-en-intro'), opaca: oi === '1' && or === '0', intro: oi, reloj: or, scroll: Math.round(scrollY), adentro: a.top >= 64 && a.bottom <= innerHeight && t.bottom <= innerHeight + 8, pisa: Math.round(pisa) };
 	});
 
 	const medidas = [];
