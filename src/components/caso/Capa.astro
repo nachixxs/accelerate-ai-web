@@ -3,9 +3,12 @@
 // estado, con sus toques (un dedo que aprieta) y focos (un recuadro que marca algo), en fracciones de la captura.
 // data-ver dice en qué pasos de la escena se ve; caso-escena.ts le pone data-estado (antes, ahora, despues).
 // Entradas: «derecha» (empuja como al abrir una pantalla y sale por la derecha al volver), «abajo» (una hoja que
-// sube, con el velo detrás; la captura se recorta donde empieza la hoja) y «fundido». Sin JS solo se ve la capa
+// sube, con el velo detrás; la captura se recorta donde empieza la hoja) y «fundido». Una captura más alta que la
+// pantalla (página entera) con `desliza` baja sola adentro del teléfono hasta el final, con la barra de abajo (`pie`) fija;
+// con movimiento reducido se muestra ya abajo, sin desplazarse. Sin JS solo se ve la capa
 // `quieta`, sin toques ni focos. Con movimiento reducido no se desplaza nada: todo es fundido.
 import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import type { Captura } from './datos';
 
 interface Marca {
@@ -26,23 +29,34 @@ interface Props {
 	toques?: Marca[];
 	focos?: Marca[];
 	sizes?: string;
+	/** Segundos que espera antes de bajar por la captura alta. */
+	desliza?: number;
+	/** La barra de abajo de la app, fija mientras la captura alta se desplaza (750 px de ancho). */
+	pie?: ImageMetadata;
 }
-const { c, ver, entrada = 'fundido', oscura = false, quieta = false, hoja = 0, toques = [], focos = [], sizes = '750px' } = Astro.props;
+const { c, ver, entrada = 'fundido', oscura = false, quieta = false, hoja = 0, toques = [], focos = [], sizes = '750px', desliza, pie } = Astro.props;
+const alto = c.img.height;
+// Cuánto sube la captura alta para mostrar su final (en % de su propio alto) y dónde va la barra fija (cqi).
+const corre = desliza !== undefined ? `--corre: ${(-(alto - 1624) / alto * 100).toFixed(2)}%; --desliza: ${desliza}s` : '';
+const piePos = pie ? `--pie: ${((1624 - pie.height) / 750 * 100).toFixed(2)}cqi` : '';
 const pos = (m: Marca) =>
 	`--x: ${m.x}; --y: ${m.y}; --w: ${m.w ?? 0}; --h: ${m.h ?? 0}; --demora: ${m.demora ?? 0.6}s`;
 ---
 
 <div
-	class:list={['capa', `capa--${entrada}`, { 'capa--oscura': oscura, 'capa--quieta': quieta }]}
+	class:list={['capa', `capa--${entrada}`, { 'capa--oscura': oscura, 'capa--quieta': quieta, 'capa--desliza': desliza !== undefined }]}
 	data-ver={ver}
-	style={hoja ? `--hoja: ${hoja * 100}%` : undefined}
+	style={[hoja ? `--hoja: ${hoja * 100}%` : '', corre, piePos].filter(Boolean).join('; ') || undefined}
 >
 	{entrada === 'abajo' && <span class="capa__velo" aria-hidden="true"></span>}
 	<div class="capa__img">
-		<Picture src={c.img} alt={c.alt} formats={['avif', 'webp']} widths={[400, 600, 750]} sizes={sizes} width={750} height={1624} />
-		{focos.map((f) => <span class="capa__foco" style={pos(f)} aria-hidden="true"></span>)}
-		{toques.map((t) => <span class="capa__toque" style={pos(t)} aria-hidden="true"></span>)}
+		<div class="capa__lienzo">
+			<Picture src={c.img} alt={c.alt} formats={['avif', 'webp']} widths={[400, 600, 750]} sizes={sizes} width={750} height={alto} />
+			{focos.map((f) => <span class="capa__foco" style={pos(f)} aria-hidden="true"></span>)}
+			{toques.map((t) => <span class="capa__toque" style={pos(t)} aria-hidden="true"></span>)}
+		</div>
 	</div>
+	{pie && <span class="capa__pie" aria-hidden="true"><Picture src={pie} alt="" formats={['avif', 'webp']} widths={[400, 750]} sizes={sizes} /></span>}
 </div>
 
 <style>
@@ -67,6 +81,27 @@ const pos = (m: Marca) =>
 	}
 
 	.capa__img :global(img) {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	.capa__lienzo {
+		position: relative;
+	}
+
+	/* La captura alta: la ventana va de la barra de estado al borde de abajo y la captura corre adentro. */
+	.capa--desliza .capa__img {
+		inset: 10.5cqi 0 0;
+		overflow: clip;
+	}
+
+	.capa__pie {
+		position: absolute;
+		inset: calc(10.5cqi + var(--pie)) 0 auto;
+	}
+
+	.capa__pie :global(img) {
 		display: block;
 		width: 100%;
 		height: auto;
@@ -170,7 +205,22 @@ const pos = (m: Marca) =>
 		}
 	}
 
+	/* Baja por la captura cuando le toca; al irse vuelve arriba después del fundido. */
+	:global(.escena--viva) .capa--desliza .capa__lienzo {
+		transition: transform 0s 0.5s;
+	}
+
+	:global(.escena--viva) .capa--desliza[data-estado='ahora'] .capa__lienzo {
+		transform: translateY(var(--corre));
+		transition: transform 2.8s cubic-bezier(0.45, 0, 0.2, 1) var(--desliza);
+	}
+
 	@media (prefers-reduced-motion: reduce) {
+		:global(.escena--viva) .capa--desliza .capa__lienzo {
+			transform: translateY(var(--corre));
+			transition: none;
+		}
+
 		:global(.escena--viva) .capa:not([data-estado='ahora']),
 		:global(.escena--viva) .capa--abajo:not([data-estado='ahora']) .capa__img {
 			opacity: 0;
