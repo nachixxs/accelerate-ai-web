@@ -6,7 +6,17 @@
 // (el LCP) y tiene que pintarse de entrada.
 import BotonWhatsApp from '../BotonWhatsApp.astro';
 import Glow from '../Glow.astro';
+import Icono from '../Icono.astro';
 import MockPanel from '../mocks/MockPanel.astro';
+
+// Las promesas que aprobó Colo el 26/11 para la portada (y solo para la web): en el orden del
+// proceso, de la auditoría al soporte. El plazo es el de las preguntas frecuentes y de Cómo trabajamos.
+const promesas = [
+	'Auditoría gratis y sin compromiso',
+	'Tu sistema, listo en 1 a 3 semanas',
+	'Soporte todos los meses',
+	'Te contesta una persona, no un bot',
+];
 ---
 
 <section id="inicio" class="portada con-glow" aria-labelledby="portada-titulo">
@@ -25,9 +35,16 @@ import MockPanel from '../mocks/MockPanel.astro';
 			<div class="portada__cta entrada" style="--orden: 2">
 				<BotonWhatsApp />
 			</div>
-			<p class="t-meta portada__nota entrada" style="--orden: 3">
-				Gratis y sin compromiso. <span style="display: inline-block">Te contesta una persona, no un bot.</span>
-			</p>
+			<ul class="t-meta portada__promesas entrada" style="--orden: 3">
+				{
+					promesas.map((texto) => (
+						<li>
+							<Icono nombre="check-circle-duotone" size={18} />
+							{texto}
+						</li>
+					))
+				}
+			</ul>
 		</div>
 
 		<div class="portada__producto">
@@ -64,9 +81,24 @@ import MockPanel from '../mocks/MockPanel.astro';
 		color: var(--text-body-dark);
 	}
 
-	.portada__nota {
-		color: var(--text-muted-dark);
-		text-wrap: balance;
+	/* Las promesas, una por renglón, con el mismo tilde de las tareas de Cómo trabajamos. En el
+	   tercer nivel de texto de la paleta Navy (#475569): el secundario (#64748b) quedaba en 4,5:1
+	   justo, y acá abajo del botón pesa lo que se promete. */
+	.portada__promesas {
+		display: grid;
+		gap: var(--space-1);
+		color: var(--text-soft-dark);
+	}
+
+	.portada__promesas li {
+		display: flex;
+		align-items: center;
+		gap: var(--space-1);
+	}
+
+	.portada__promesas :global(svg) {
+		flex: none;
+		color: var(--brand-primary-deep);
 	}
 
 	.portada__producto {
