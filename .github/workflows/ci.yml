@@ -30,14 +30,14 @@ jobs:
       - run: npm ci
 
       - name: Navegadores de Playwright
-        run: npx playwright install --with-deps chromium webkit firefox
+        run: npx playwright install --with-deps webkit
 
       # Tests unitarios (vitest): el cálculo de la auditoría y su endpoint contra un D1 falso. Rápidos, van antes.
       - name: Tests unitarios
         run: npm test
 
-      - name: Suite (check, build y capturas)
-        run: npm run capturas
+      - name: Bisección del crash de WebKit (rama de diagnóstico)
+        run: npx astro build > /dev/null && node scripts/bisect-webkit.mjs
 
       # Si un navegador se cae a mitad de la suite, esto dice si lo mató el kernel por falta de memoria.
       - name: Memoria, si falló
