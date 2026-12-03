@@ -20,39 +20,40 @@ const porPaso = dia
 // Desde la mitad de la noche, el texto pasa a claro (contraste AA sobre el cielo oscuro).
 const deNoche = dia.flatMap((d, i) => (d.noche >= 0.5 ? [`[data-paso="${i}"]`] : [])).join(',');
 const oscuro = `.dia.escena--viva:is(${deNoche}){--dia-titulo:var(--text-heading-light);--dia-suave:var(--text-muted-light);--dia-riel:var(--borde-oscuro-fuerte);--dia-acento:var(--acento);--dia-acento-texto:var(--acento);--dia-fondo:var(--surface-dark)}.dia.escena--viva:is(${deNoche}) .iph{--iph-tinta:var(--texto-sobre-oscuro)}`;
-const tam = '(min-width: 1024px) 340px, 64vw';
+const tam = '(min-width: 1024px) 300px, 64vw';
 ---
 
 <section id="caso" class="seccion caso-dia" aria-labelledby="caso-titulo">
-	<Cabeza />
-
 	<Fragment set:html={`<style>${porPaso}${oscuro}</style>`} />
-	<Escena pasos={dia.length} alto={70} class="dia" etiqueta="Un día de Lucio en la veterinaria, de la mañana a la noche">
+	<Escena pasos={dia.length} intro={0.6} alto={58} class="dia" etiqueta="Un día de Lucio en la veterinaria, de la mañana a la noche">
 		<div class="dia__cielo" aria-hidden="true">
 			<span class="dia__estrellas"></span>
 			<span class="dia__luz"></span>
 		</div>
 		<div class="contenedor dia__grilla">
-			<Reloj />
+			<div class="dia__texto">
+				<Cabeza class="dia__intro" />
+				<Reloj />
+			</div>
 
 			<div class="dia__tel">
 				<Iphone>
 					<Capa c={p.hoy} ver="0-1" quieta sizes={tam} focos={[{ x: 0.4, y: 0.771, w: 0.36, h: 0.036, demora: 0.7 }]} />
 					<Capa c={p.dosis} ver="1" entrada="abajo" hoja={0.06} sizes={tam}
 						focos={[{ x: 0.2, y: 0.881, w: 0.36, h: 0.034, demora: 0.9 }]}
-						toques={[{ x: 0.5, y: 0.949, demora: 1.6 }]} />
-					<Capa c={p.hoy} ver="2" sizes={tam} toques={[{ x: 0.816, y: 0.414, demora: 0.8 }]} />
+						toques={[{ x: 0.5, y: 0.949, demora: 1.6, boton: { x: 0.5, y: 0.948, w: 0.915, h: 0.0634, tapa: '#ffffff' } }]} />
+					<Capa c={p.hoy} ver="2" sizes={tam} toques={[{ x: 0.816, y: 0.414, demora: 0.8, boton: { x: 0.816, y: 0.414, w: 0.213, h: 0.054, tapa: '#ffffff' } }]} />
 					<Capa c={p.consulta} ver="3" entrada="derecha" sizes={tam}
 						focos={[{ x: 0.5, y: 0.589, w: 0.9, h: 0.055, demora: 0.8 }]}
-						toques={[{ x: 0.12, y: 0.589, demora: 1.4 }]} />
-					<Capa c={p.agenda} ver="4" sizes={tam} toques={[{ x: 0.777, y: 0.128, demora: 1 }]} />
-					<Capa c={p.avisoOscuro} ver="5" oscura sizes={tam} toques={[{ x: 0.3, y: 0.505, demora: 1.2 }]} />
+						toques={[{ x: 0.12, y: 0.589, demora: 1.4, boton: { x: 0.119, y: 0.588, w: 0.063, h: 0.029, tapa: '#ffffff', r: 1.2 } }]} />
+					<Capa c={p.agenda} ver="4" sizes={tam} toques={[{ x: 0.777, y: 0.128, demora: 1, boton: { x: 0.777, y: 0.128, w: 0.36, h: 0.053, tapa: '#e3e3e6' } }]} />
+					<Capa c={p.avisoOscuro} ver="5" oscura sizes={tam} toques={[{ x: 0.3, y: 0.505, demora: 1.2, boton: { x: 0.5, y: 0.505, w: 0.915, h: 0.0634, tapa: '#1c1c1f' } }]} />
 					<Capa c={p.buscarOscuro} ver="6" entrada="derecha" oscura sizes={tam}
 						focos={[{ x: 0.5, y: 0.14, w: 0.94, h: 0.066, demora: 0.6 }]}
-						toques={[{ x: 0.5, y: 0.23, demora: 1.6 }]} />
+						toques={[{ x: 0.5, y: 0.23, demora: 1.6, boton: { x: 0.5, y: 0.2315, w: 0.9, h: 0.078, tapa: '#151517', r: 1 } }]} />
 					<Capa c={p.fichaNoche} ver="7" entrada="derecha" oscura sizes={tam} desliza={1} pie={barraNocheImg}
 						focos={[{ x: 0.5, y: 0.8, w: 0.93, h: 0.26, demora: 4 }]}
-						toques={[{ x: 0.5, y: 0.597, demora: 4.6 }]} />
+						toques={[{ x: 0.5, y: 0.597, demora: 4.6, boton: { x: 0.5, y: 0.597, w: 0.824, h: 0.0346, tapa: '#151517' } }]} />
 					<Fragment slot="hora">{dia.map((d, i) => <span class="dia__hh" data-ver={String(i)}>{d.hora}</span>)}</Fragment>
 				</Iphone>
 			</div>
@@ -75,9 +76,35 @@ const tam = '(min-width: 1024px) 340px, 64vw';
 		background: var(--surface-page);
 	}
 
-	/* --- La escena --- */
-	:global(.dia) {
-		margin-top: var(--space-5);
+	/* La escena arranca con la sección: la intro va adentro, en la columna del texto (sin blanco arriba). */
+	.caso-dia {
+		padding-top: 0;
+	}
+
+	.dia__texto {
+		display: grid;
+		gap: var(--space-4);
+		width: 100%;
+		max-width: 520px;
+	}
+
+	/* Viva: la intro y el reloj comparten el lugar. La intro se ve mientras la escena está en data-en-intro y se funde
+	   con el primer paso; visibility saca de la tabulación lo que no se ve (el riel es un control). */
+	:global(.dia.escena--viva) .dia__texto {
+		align-items: center;
+	}
+
+	:global(.dia.escena--viva) .dia__texto > :global(*) {
+		grid-area: 1 / 1;
+		transition: opacity 0.38s ease-out, transform 0.5s var(--curva-salida), visibility 0s;
+	}
+
+	:global(.dia.escena--viva[data-en-intro]) .dia__texto > :global(.reloj),
+	:global(.dia.escena--viva:not([data-en-intro])) .dia__texto > :global(.dia__intro) {
+		opacity: 0;
+		visibility: hidden;
+		pointer-events: none;
+		transition: opacity 0.38s ease-out, transform 0.5s var(--curva-salida), visibility 0s 0.38s;
 	}
 
 	/* El cielo: del blanco de la página al azul de la noche, paso a paso (--noche, de 0 a 1). */
@@ -86,7 +113,7 @@ const tam = '(min-width: 1024px) 340px, 64vw';
 		inset: 0;
 		overflow: clip;
 		background-color: color-mix(in oklab, var(--surface-page), var(--surface-dark) calc(var(--noche, 0) * 100%));
-		transition: background-color 1.2s ease;
+		transition: background-color 1s ease;
 	}
 
 	/* La luz hace el arco del sol con --sol (sube a la mañana, baja a la tarde); de noche es la luna. */
@@ -115,7 +142,7 @@ const tam = '(min-width: 1024px) 340px, 64vw';
 			radial-gradient(1px 1px at 8% 66%, rgb(var(--filo-luz) / 0.6), transparent),
 			radial-gradient(1.5px 1.5px at 72% 70%, rgb(var(--filo-luz) / 0.7), transparent);
 		opacity: clamp(0, (var(--noche, 0) - 0.6) * 2.5, 1);
-		transition: opacity 1.4s ease;
+		transition: opacity 1.2s ease;
 	}
 
 	.dia__grilla {
@@ -139,7 +166,7 @@ const tam = '(min-width: 1024px) 340px, 64vw';
 	}
 
 	:global(.dia.escena--viva) .dia__hh {
-		transition: opacity 0.45s ease-out;
+		transition: opacity 0.38s ease-out;
 	}
 
 	:global(.dia.escena--viva) .dia__hh:not([data-estado='ahora']) {
@@ -167,13 +194,21 @@ const tam = '(min-width: 1024px) 340px, 64vw';
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
+		:global(.dia.escena--viva:not([data-en-intro])) .dia__texto > :global(.dia__intro) {
+			transform: translateY(-24px);
+		}
+
+		:global(.dia.escena--viva[data-en-intro]) .dia__texto > :global(.reloj) {
+			transform: translateY(24px);
+		}
+
 		.dia__luz {
-			transition: transform 1.4s var(--curva-salida);
+			transition: transform 1.2s var(--curva-salida);
 		}
 
 		:global(.dia.escena--viva) .dia__tel :global(.iph) {
 			transform: perspective(1600px) rotateY(var(--giro-y, 0deg)) rotateX(var(--giro-x, 0deg));
-			transition: transform 1.2s var(--curva-salida);
+			transition: transform 1s var(--curva-salida);
 		}
 	}
 
@@ -185,7 +220,7 @@ const tam = '(min-width: 1024px) 340px, 64vw';
 		}
 
 		:global(.dia.escena--viva) .dia__tel :global(.iph) {
-			--iph-ancho: min(340px, calc((100svh - 64px - 96px) / 2.1));
+			--iph-ancho: min(300px, calc((100svh - 64px - 160px) / 2.1));
 		}
 
 		.dia__grilla {

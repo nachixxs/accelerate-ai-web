@@ -40,6 +40,9 @@ const medirPaso = (pagina) =>
 		const pantalla = caja(e.querySelector('.iph__pantalla'));
 		const sobre = (r) => Math.max(0, Math.min(r.right, pantalla.right) - Math.max(r.left, pantalla.left)) * Math.max(0, Math.min(r.bottom, pantalla.bottom) - Math.max(r.top, pantalla.top)) > 0.3 * pantalla.width * pantalla.height;
 		const capas = visibles('.capa').filter((c) => sobre(caja(c.querySelector('.capa__img'))));
+		// El área segura de abajo: la captura (o la ventana de la que se desliza) termina arriba del indicador de inicio.
+		const inicio = caja(e.querySelector('.iph__inicio'));
+		const seguro = capas.every((c) => caja(c.querySelector(c.classList.contains('capa--desliza') ? '.capa__img' : '.capa__lienzo')).bottom <= inicio.top + 1);
 		const hora = (sel) => visibles(sel).map((el) => el.textContent.trim()).join('/');
 		return {
 			paso: e.dataset.paso,
@@ -52,6 +55,7 @@ const medirPaso = (pagina) =>
 			// Encabezado fijo de 64 px arriba; el giro del teléfono deja 8 px de margen.
 			entero: tel.top >= 56 && tel.bottom <= innerHeight + 8 && tel.left >= -8 && tel.right <= innerWidth + 8,
 			pisa: Math.round(pisa),
+			seguro,
 			relojes: [hora('.reloj__digitos > *'), hora('.dia__hh')],
 			ancho: document.documentElement.scrollWidth - document.documentElement.clientWidth,
 		};
@@ -91,15 +95,34 @@ async function revisarModo(navegador, url, width, modo) {
 		];
 	}
 
-	const pasos = await pagina.evaluate(() => +document.querySelector('[data-caso-escena]').dataset.pasos);
+	const { pasos, intro } = await pagina.evaluate(() => {
+		const e = document.querySelector('[data-caso-escena]');
+		return { pasos: +e.dataset.pasos, intro: +(e.dataset.intro ?? 0) };
+	});
+	// Lleva el scroll a una posición de la pista medida en pasos (la intro va antes del paso 0).
+	const irA = (enPasos) =>
+		pagina.evaluate(([f]) => {
+			const e = document.querySelector('[data-caso-escena]');
+			scrollTo({ top: e.getBoundingClientRect().top + scrollY + (e.offsetHeight - innerHeight) * f, behavior: 'instant' });
+		}, [(intro + enPasos) / (pasos + intro)]);
+
+	// La intro (la pastilla, el título y la frase) se ve al entrar en el escenario, entera y sin pisar el teléfono.
+	await irA(-intro / 2);
+	await pagina.waitForTimeout(1200);
+	const enIntro = await pagina.evaluate(() => {
+		const e = document.querySelector('[data-caso-escena]');
+		const i = e.querySelector('.dia__intro');
+		const a = i.getBoundingClientRect();
+		const t = e.querySelector('.iph').getBoundingClientRect();
+		const pisa = Math.max(0, Math.min(a.right, t.right) - Math.max(a.left, t.left)) * Math.max(0, Math.min(a.bottom, t.bottom) - Math.max(a.top, t.top));
+		return { marca: e.hasAttribute('data-en-intro'), opaca: getComputedStyle(i).opacity === '1' && getComputedStyle(e.querySelector('.reloj')).opacity === '0', adentro: a.top >= 64 && a.bottom <= innerHeight && t.bottom <= innerHeight + 8, pisa: Math.round(pisa) };
+	});
+
 	const medidas = [];
 	const axe = [];
 	for (let i = 0; i < pasos; i++) {
-		await pagina.evaluate((f) => {
-			const e = document.querySelector('[data-caso-escena]');
-			scrollTo({ top: e.getBoundingClientRect().top + scrollY + (e.offsetHeight - innerHeight) * f, behavior: 'instant' });
-		}, (i + 0.5) / pasos);
-		await pagina.waitForTimeout(1400); // las transiciones más largas (cielo, giro del teléfono) duran 1,2 s
+		await irA(i + 0.5);
+		await pagina.waitForTimeout(1200); // las transiciones más largas (cielo, giro del teléfono) duran 1 s
 		// En el runner de Linux el paso a veces no quedó asentado (sigue fundiendo o el script no recalculó): se espera a que
 		// la frase del paso esté a la vista y las dos horas coincidan; si no llega, un empujón de 1 px al scroll y otra espera.
 		// Después se mide igual que siempre: si nunca se asienta, el chequeo falla.
@@ -114,16 +137,52 @@ async function revisarModo(navegador, url, width, modo) {
 			axe.push(`${i}:${r.violations.length ? r.violations.map((v) => `${v.id}x${v.nodes.length}`).join('+') : 0}`);
 		}
 	}
+	// La línea de tiempo: tocar el punto del paso 4 lleva a ese paso, y con el teclado (Inicio y cuatro flechas) también.
+	const estado = () => pagina.evaluate(() => {
+		const e = document.querySelector('[data-caso-escena]');
+		const r = e.querySelector('[data-riel]');
+		return { paso: e.dataset.paso, ahora: r.getAttribute('aria-valuenow'), texto: r.getAttribute('aria-valuetext') };
+	});
+	const punto = await pagina.evaluate(() => {
+		const r = document.querySelector('[data-riel]');
+		const c = r.getBoundingClientRect();
+		return { x: c.left + c.width * +r.dataset.en.split(',')[4], y: c.top + c.height / 2, alto: Math.round(c.height) };
+	});
+	await pagina.mouse.click(punto.x, punto.y);
+	await pagina.waitForTimeout(1600);
+	const tocado = await estado();
+	await pagina.focus('[data-riel]');
+	await pagina.keyboard.press('Home');
+	await pagina.waitForTimeout(1600);
+	const inicio = await estado();
+	for (let k = 0; k < 4; k++) await pagina.keyboard.press('ArrowRight');
+	await pagina.waitForTimeout(1600);
+	const teclado = await estado();
+	// Arrastrar sobre la línea del punto 4 al 6 deja el paso 6.
+	const x6 = await pagina.evaluate(() => { const r = document.querySelector('[data-riel]'); const c = r.getBoundingClientRect(); return c.left + c.width * +r.dataset.en.split(',')[6]; });
+	await pagina.mouse.move(punto.x, punto.y);
+	await pagina.mouse.down();
+	await pagina.mouse.move(x6, punto.y, { steps: 8 });
+	await pagina.mouse.up();
+	await pagina.waitForTimeout(1200);
+	const arrastrado = await estado();
 	await contexto.close();
 	const malos = (f) => medidas.flatMap((m, i) => (f(m) ? [] : [i])).join(',') || 'ninguno';
 	const chequeos = [
+		[enIntro.marca && enIntro.opaca && enIntro.adentro && enIntro.pisa === 0, `${et}: la intro se ve al entrar en el escenario, entera y sin pisar el teléfono (${JSON.stringify(enIntro)})`],
 		[medidas.every((m, i) => m.paso === String(i)), `${et}: el scroll llega a los ${pasos} pasos (${medidas.map((m) => m.paso).join('')})`],
 		[medidas.every((m) => m.fraseDelPaso), `${et}: una sola frase a la vista y es la del paso (fallan: ${malos((m) => m.fraseDelPaso)}${medidas.filter((m) => !m.fraseDelPaso).map((m) => ` · paso ${m.paso}: ${m.frases} frases`).join('')})`],
 		[medidas.every((m) => m.capaDelPaso), `${et}: en el teléfono se ven solo las pantallas del paso (fallan: ${malos((m) => m.capaDelPaso)})`],
 		[medidas.every((m) => m.entero && m.pisa === 0), `${et}: el teléfono entero en la ventana y sin pisar el texto (fallan: ${malos((m) => m.entero && m.pisa === 0)})`],
+		[medidas.every((m) => m.seguro), `${et}: la pantalla termina arriba del indicador de inicio (fallan: ${malos((m) => m.seguro)})`],
 		[medidas.every((m) => m.relojes[0] === m.relojes[1] && m.relojes[0] !== ''), `${et}: la hora de la barra de estado es la del reloj grande (fallan: ${malos((m) => m.relojes[0] === m.relojes[1])}${medidas.filter((m) => m.relojes[0] !== m.relojes[1]).map((m) => ` · paso ${m.paso}: «${m.relojes[0]}» vs «${m.relojes[1]}»`).join('')})`],
 		[medidas.every((m) => m.ancho === 0) && errores.length === 0, `${et}: sin scroll horizontal ni errores de consola (${errores.length ? errores.join(' | ') : 'ninguno'})`],
 	];
+	chequeos.push(
+		[tocado.paso === '4' && tocado.ahora === '5' && punto.alto >= 44, `${et}: tocar el punto 4 de la línea de tiempo lleva al paso 4 (paso ${tocado.paso}, «${tocado.texto}», riel de ${punto.alto} px)`],
+		[inicio.paso === '0' && teclado.paso === '4' && teclado.ahora === '5', `${et}: con el teclado, Inicio va al paso 0 y cuatro flechas al 4 (${inicio.paso} → ${teclado.paso})`],
+		[arrastrado.paso === '6', `${et}: arrastrar sobre la línea del punto 4 al 6 lleva al paso 6 (paso ${arrastrado.paso})`],
+	);
 	if (axe.length) chequeos.push([axe.every((a) => a.endsWith(':0')), `${et}: axe en los pasos ${PASOS_AXE.join(', ')} (${axe.join(' ')})`]);
 	return chequeos;
 }

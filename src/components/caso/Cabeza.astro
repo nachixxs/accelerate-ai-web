@@ -1,20 +1,20 @@
 ---
-// La cabeza de los prototipos de #caso: la pastilla «En uso», el título y una sola frase. Clara u oscura.
+// La cabeza de #caso: la pastilla «En uso», el título y una sola frase. Clara u oscura. Va adentro del escenario
+// de «Un día en la vete» (secciones/CasoVete.astro), en la columna del texto: ahí se funde con el primer paso.
 import Icono from '../Icono.astro';
 import { cabeza, corto } from './datos';
 
 interface Props {
 	oscura?: boolean;
+	class?: string;
 }
-const { oscura = false } = Astro.props;
+const { oscura = false, class: clase } = Astro.props;
 ---
 
-<div class="contenedor">
-	<div class:list={['cabeza revelar', { 'cabeza--oscura': oscura }]}>
-		<p class="cabeza__estado"><Icono nombre="check-circle-duotone" size={20} />{cabeza.estado}</p>
-		<h2 id="caso-titulo" class="t-titular">{cabeza.titulo}</h2>
-		<p class="t-cuerpo">{corto.bajada}</p>
-	</div>
+<div class:list={['cabeza', clase, { 'cabeza--oscura': oscura }]}>
+	<p class="cabeza__estado"><Icono nombre="check-circle-duotone" size={20} />{cabeza.estado}</p>
+	<h2 id="caso-titulo" class="t-titular">{cabeza.titulo}</h2>
+	<p class="t-cuerpo">{corto.bajada}</p>
 </div>
 
 <style>

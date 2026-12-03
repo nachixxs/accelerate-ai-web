@@ -6,13 +6,15 @@ interface Props {
 	pasos: number;
 	/** Cuánto scroll lleva cada paso, en svh. */
 	alto?: number;
+	/** Pasos de scroll (puede ser fracción) antes del primero, con la escena en data-en-intro. */
+	intro?: number;
 	class?: string;
 	etiqueta: string;
 }
-const { pasos, alto = 80, class: clase, etiqueta } = Astro.props;
+const { pasos, alto = 80, intro = 0, class: clase, etiqueta } = Astro.props;
 ---
 
-<div class:list={['caso-escena', clase]} data-caso-escena data-pasos={pasos} style={`--pasos: ${pasos}; --alto-paso: ${alto}svh`} role="group" aria-label={etiqueta}>
+<div class:list={['caso-escena', clase]} data-caso-escena data-pasos={pasos} data-intro={intro || undefined} style={`--pasos: ${pasos + intro}; --alto-paso: ${alto}svh`} role="group" aria-label={etiqueta}>
 	<div class="escena__escenario">
 		<slot />
 	</div>
