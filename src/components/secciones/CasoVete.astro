@@ -53,7 +53,7 @@ const tam = '(min-width: 1024px) 340px, 64vw';
 					<Capa c={p.fichaNoche} ver="7" entrada="derecha" oscura sizes={tam} desliza={1} pie={barraNocheImg}
 						focos={[{ x: 0.5, y: 0.8, w: 0.93, h: 0.26, demora: 4 }]}
 						toques={[{ x: 0.5, y: 0.597, demora: 4.6 }]} />
-					<Fragment slot="hora">{dia.map((d, i) => <span class="dia__hh reloj__cambia" data-ver={String(i)}>{d.hora}</span>)}</Fragment>
+					<Fragment slot="hora">{dia.map((d, i) => <span class="dia__hh" data-ver={String(i)}>{d.hora}</span>)}</Fragment>
 				</Iphone>
 			</div>
 		</div>
@@ -136,6 +136,14 @@ const tam = '(min-width: 1024px) 340px, 64vw';
 
 	:global(.caso-escena:not(.escena--viva)) .dia__hh:not(:first-child) {
 		display: none;
+	}
+
+	:global(.dia.escena--viva) .dia__hh {
+		transition: opacity 0.45s ease-out;
+	}
+
+	:global(.dia.escena--viva) .dia__hh:not([data-estado='ahora']) {
+		opacity: 0;
 	}
 
 	/* --- Viva --- */
