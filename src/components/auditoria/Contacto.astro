@@ -22,7 +22,7 @@ const campos = [
 				campos.map((c) => (
 					<div class="campo">
 						<label for={`c-${c.id}`}>{c.rotulo}</label>
-						<input id={`c-${c.id}`} name={c.id} type="text" autocomplete={c.autocomplete} maxlength={c.max} aria-describedby={`e-c-${c.id}`} />
+						<input id={`c-${c.id}`} name={c.id} type="text" autocomplete={c.autocomplete} maxlength={c.max} spellcheck="false" aria-describedby={`e-c-${c.id}`} />
 						<p id={`e-c-${c.id}`} class="aud-error" aria-live="polite"><Icono nombre="warning-circle-duotone" size={20} /><span data-error></span></p>
 					</div>
 				))
