@@ -6,12 +6,14 @@ import { terminarCarga } from './capturas-utils.mjs';
 
 const VARIANTES = {
 	base: '',
-	'sin-caso': '#caso{display:none!important}',
-	'sin-blur': '#caso *{filter:none!important}',
-	'sin-pulsar': '.pulsar,.pulsar *,.pulsar__halo{animation:none!important;display:none!important}',
-	'sin-anim-caso': '#caso *,#caso *::before,#caso *::after{animation:none!important;transition:none!important}',
-	'sin-anim-capa': '.capa,.capa *,.capa *::before,.capa *::after{animation:none!important;transition:none!important}',
-	'sin-trans-caso': '#caso *,#caso *::before,#caso *::after{transition:none!important}',
+	't-img': '.capa__img{transition:none!important}',
+	't-fundido': '.capa--fundido{transition:none!important}',
+	't-velo': '.capa__velo{transition:none!important}',
+	't-lienzo': '.capa__lienzo{transition:none!important}',
+	't-capa': '.capa{transition:none!important}',
+	't-resto-caso': '#caso *:not(.capa):not(.capa *){transition:none!important}',
+	'sin-filter-trans': '.capa,.capa *{transition-property:opacity,transform!important}',
+	'sin-sombra': '.capa{box-shadow:none!important}',
 };
 const REAL = 'real-viewport'; // recorre #caso paso a paso con capturas de ventana, como alguien en el celular
 
@@ -63,7 +65,7 @@ async function intento(nombre, css) {
 	}
 }
 
-for (const [nombre, css] of [...Object.entries(VARIANTES), [REAL, '']]) {
+for (const [nombre, css] of Object.entries(VARIANTES)) {
 	const r = [];
 	for (let k = 0; k < 3; k++) r.push(await intento(nombre, css));
 	console.log(`BISECT ${nombre.padEnd(15)} ${r.join(' | ')}`);
