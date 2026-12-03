@@ -1,0 +1,13 @@
+---
+// La línea que dice la verdad sobre el envío del lead, en el informe y en la pantalla de error.
+// Los tres íconos vienen en el HTML y el script muestra el que toca (data-estado en el <p>); el
+// texto lo pone el script. Es role=status: se anuncia sin mover el foco.
+import Icono from '../Icono.astro';
+---
+
+<p class="aud-estado" role="status" data-estado-envio>
+	<Icono nombre="clock-duotone" size={20} class="aud-estado__icono aud-estado__icono--pendiente" />
+	<Icono nombre="check-circle-duotone" size={20} class="aud-estado__icono aud-estado__icono--ok" />
+	<Icono nombre="warning-circle-duotone" size={20} class="aud-estado__icono aud-estado__icono--error" />
+	<span data-estado-texto></span>
+</p>

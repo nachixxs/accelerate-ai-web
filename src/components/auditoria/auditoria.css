@@ -1,0 +1,287 @@
+/* Lo que comparten las pantallas de /auditoria (portada, preguntas, contacto, informe y error): la
+   columna, los títulos, los botones, la marca de los radios y checkboxes y los errores. Es CSS
+   global, pero solo lo importa src/pages/auditoria.astro y todo va con el prefijo aud-. Las
+   pantallas vienen todas en el HTML (ocultas) y el script muestra una por vez, así que no hay
+   elementos armados con createElement: las filas del informe salen de un <template>. */
+
+/* [hidden] le gana a cualquier display de estas reglas (trampa conocida de ESTADO). */
+.aud [hidden] { display: none !important; }
+
+.aud {
+	padding-block: var(--space-5) var(--space-6);
+}
+
+/* Una columna de lectura: 640 px para preguntar, el informe usa la suya (el ancho de una hoja A4). */
+.aud-columna {
+	width: 100%;
+	max-width: 640px;
+	margin-inline: auto;
+}
+
+.aud-titulo {
+	font-size: var(--type-titular-size);
+	font-weight: var(--type-titular-weight);
+	line-height: var(--type-titular-lh);
+	letter-spacing: var(--type-titular-ls);
+	text-wrap: balance;
+	color: var(--text-heading-dark);
+}
+
+/* El foco que pone el script al cambiar de pantalla: el título se lee, pero no lleva anillo
+   (no se llega con Tab, tabindex=-1). */
+.aud [data-foco]:focus { outline: none; }
+
+.aud-bajada {
+	max-width: var(--measure-cuerpo);
+	color: var(--text-body-dark);
+	font-size: var(--type-cuerpo-size);
+	line-height: var(--type-cuerpo-lh);
+}
+
+/* --- Botones ---
+   Lleno: el relleno de #1f57c2 de la 404 ("Ir a la portada"), sin brillo ni despegue: son botones
+   de la auditoría, no el CTA de WhatsApp. Lleva data-cta-principal: mientras se ve, el CTA del
+   encabezado queda de contorno (un solo azul lleno a la vista). Contorno: acciones de apoyo.
+   Texto: Atrás. */
+.aud-acciones {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-2);
+	margin-top: var(--space-4);
+}
+
+.aud-boton {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-1);
+	min-height: 48px;
+	max-width: 100%;
+	padding: 12px var(--space-3);
+	border: 0;
+	border-radius: var(--radius-pill);
+	background: transparent;
+	color: var(--brand-primary-deep);
+	font: inherit;
+	font-size: 1.0625rem;
+	font-weight: var(--fw-semibold);
+	line-height: 1.2;
+	text-align: center;
+	cursor: pointer;
+	user-select: none;
+	transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.aud-boton svg { flex: none; }
+
+.aud-boton--lleno {
+	background: var(--brand-primary-deep);
+	color: var(--texto-sobre-accion);
+	box-shadow: var(--shadow-elevada);
+}
+
+.aud-boton--contorno {
+	border: 1.5px solid var(--brand-primary-deep);
+}
+
+/* Atrás: sin caja, en el color del texto; el área táctil sigue siendo de 48 px. */
+.aud-boton--texto {
+	padding-inline: var(--space-2);
+	margin-inline-start: calc(var(--space-2) * -1);
+	color: var(--text-body-dark);
+}
+
+.aud-boton--lleno:active { background: var(--accion-hover); }
+.aud-boton--contorno:active,
+.aud-boton--texto:active { background: var(--tinte); }
+
+@media (hover: hover) and (pointer: fine) {
+	.aud-boton--lleno:hover { background: var(--accion-hover); }
+	.aud-boton--contorno:hover,
+	.aud-boton--texto:hover { background: var(--tinte); color: var(--brand-primary-deep); }
+}
+
+/* Mientras manda los datos: se lee igual, y el texto dice qué está pasando. */
+.aud-boton[disabled] {
+	background: var(--neutro-suave);
+	color: var(--text-body-dark);
+	box-shadow: none;
+	cursor: progress;
+}
+
+/* --- Radios y checkboxes nativos, con la marca de la web ---
+   El input es el control (se enfoca, se anuncia, se marca con el teclado); solo cambia su dibujo.
+   El borde de slate-500 sobre blanco da 4,8:1. */
+.aud-marca {
+	appearance: none;
+	flex: none;
+	display: grid;
+	place-content: center;
+	width: 24px;
+	height: 24px;
+	margin: 0;
+	border: 2px solid var(--trazo-neutro-fuerte);
+	border-radius: 50%;
+	background: var(--superficie);
+	cursor: pointer;
+}
+
+.aud-marca[type='checkbox'] { border-radius: 6px; }
+
+.aud-marca:checked {
+	border-color: var(--brand-primary-deep);
+	background: var(--brand-primary-deep);
+}
+
+.aud-marca[type='radio']:checked::before {
+	content: '';
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--texto-sobre-accion);
+}
+
+/* El tilde: dos bordes de una caja girada. */
+.aud-marca[type='checkbox']:checked::before {
+	content: '';
+	width: 6px;
+	height: 11px;
+	margin-top: -2px;
+	border: solid var(--texto-sobre-accion);
+	border-width: 0 2.5px 2.5px 0;
+	rotate: 45deg;
+}
+
+/* En alto contraste el relleno desaparece: la marca vuelve a la del sistema. */
+@media (forced-colors: active) {
+	.aud-marca { appearance: auto; }
+	.aud-marca::before { display: none; }
+}
+
+/* --- Errores ---
+   La web no tiene un color de problema (roles.css): el error se lee por el ícono, el texto en tinta
+   y el borde del campo, nunca solo por color. */
+.aud-error {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--space-1);
+	margin-top: var(--space-2);
+	color: var(--text-heading-dark);
+	font-size: var(--type-meta-size);
+	font-weight: var(--fw-semibold);
+	line-height: 1.4;
+}
+
+/* La región aria-live existe siempre (si aparece junto con el texto, algunos lectores no la anuncian):
+   vacía no ocupa lugar ni muestra el ícono. */
+.aud-error:has(> span:empty) { margin: 0; }
+.aud-error:has(> span:empty) svg { display: none; }
+.aud-error svg { flex: none; margin-top: 1px; color: var(--brand-primary-deep); }
+
+/* --- Línea de estado del envío (informe y error): ícono + texto, nunca solo color --- */
+.aud-estado {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--space-1);
+	min-width: 0;
+	color: var(--text-heading-dark);
+	font-size: var(--type-meta-size);
+	font-weight: var(--fw-medium);
+	line-height: 1.45;
+}
+
+.aud-estado svg { flex: none; color: var(--brand-primary-deep); }
+.aud-estado__icono { display: none; }
+.aud-estado[data-estado='pendiente'] .aud-estado__icono--pendiente,
+.aud-estado[data-estado='ok'] .aud-estado__icono--ok,
+.aud-estado[data-estado='error'] .aud-estado__icono--error { display: block; }
+
+/* --- Hojas del informe: blancas, con la sombra teñida de la marca (una sola forma de profundidad) --- */
+.aud-hoja {
+	display: grid;
+	align-content: start;
+	gap: var(--space-3);
+	min-width: 0;
+	padding: var(--space-3) var(--space-2);
+	border-radius: var(--radius-card);
+	background: var(--superficie);
+	box-shadow: var(--shadow-card);
+}
+
+.aud-hoja__cabecera {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-1) var(--space-2);
+	padding-bottom: var(--space-2);
+	border-bottom: 1px solid var(--border-light);
+	color: var(--text-soft-dark);
+	font-size: var(--type-meta-size);
+	overflow-wrap: anywhere;
+}
+
+.aud-hoja__logo { width: 152px; height: auto; }
+
+.aud-hoja__titulo {
+	font-size: var(--type-label-size);
+	font-weight: var(--fw-bold);
+	line-height: 1.2;
+	letter-spacing: -0.01em;
+	text-wrap: balance;
+	overflow-wrap: anywhere;
+}
+
+.aud-hoja__seccion {
+	font-size: 1.125rem;
+	font-weight: var(--fw-bold);
+	line-height: 1.3;
+}
+
+.aud-hoja__nota {
+	color: var(--text-soft-dark);
+	font-size: var(--type-meta-size);
+}
+
+.aud-hoja__pie { display: none; }
+
+@media (min-width: 40em) {
+	.aud-hoja { padding: var(--space-5); }
+}
+
+/* --- Impresión: solo las dos hojas del informe ---
+   Sin encabezado, pie, menú, progreso ni botones. Sin zoom: las medidas de impresión están en
+   Informe.astro, en pt y mm. */
+@media print {
+	@page { size: A4; margin: 14mm 16mm; }
+
+	body { background: var(--superficie); }
+
+	.saltar,
+	.encabezado,
+	.pie,
+	#menu,
+	.aud-progreso,
+	.aud-no-imprimir { display: none !important; }
+
+	.aud { padding: 0; }
+	.aud .contenedor { padding: 0; max-width: none; }
+
+	/* Una hoja por página, sin sombra ni radios. */
+	.aud-hoja { gap: 12pt; padding: 0; border-radius: 0; box-shadow: none; font-size: 10.5pt; }
+	.aud-hoja + .aud-hoja { break-before: page; }
+	.aud-hoja__cabecera { padding-bottom: 8pt; font-size: 9pt; }
+	.aud-hoja__logo { width: 120px; }
+	.aud-hoja__titulo { font-size: 18pt; }
+	.aud-hoja__seccion { font-size: 12pt; }
+	.aud-hoja__nota { font-size: 9pt; }
+	.aud-hoja__pie {
+		display: block;
+		padding-top: 8pt;
+		border-top: 1px solid var(--border-light);
+		color: var(--text-soft-dark);
+		font-size: 8.5pt;
+	}
+}

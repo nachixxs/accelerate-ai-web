@@ -1,0 +1,80 @@
+---
+// La auditoría gratis (idea 2 de Colo, mudada a la web el 03/12/2026): un cuestionario por rubro que
+// termina en un informe de horas por semana, imprimible como PDF, y en un WhatsApp con el código de lead.
+// Todas las pantallas vienen en el HTML y el script (src/scripts/auditoria.ts) muestra una por vez.
+// Sin JavaScript, o si se rompe, queda la portada completa con su salida por WhatsApp.
+// Las preguntas, el cálculo y el lead son del núcleo (src/lib/auditoria/); el endpoint es
+// functions/api/auditoria.ts (Cloudflare Pages Functions).
+import Base from '../layouts/Base.astro';
+import Encabezado from '../components/Encabezado.astro';
+import Pie from '../components/Pie.astro';
+import Glow from '../components/Glow.astro';
+import Portada from '../components/auditoria/Portada.astro';
+import Progreso from '../components/auditoria/Progreso.astro';
+import Pregunta from '../components/auditoria/Pregunta.astro';
+import Contacto from '../components/auditoria/Contacto.astro';
+import Informe from '../components/auditoria/Informe.astro';
+import ErrorInforme from '../components/auditoria/ErrorInforme.astro';
+import { PREGUNTAS, idsSecuencia } from '../lib/auditoria/preguntas';
+import type { Respuestas } from '../lib/auditoria/tipos';
+import '../components/auditoria/auditoria.css';
+
+// Cuántas preguntas puede tener la auditoría según las respuestas: se recorren todas las ramas
+// (por cada pregunta de una opción, una respuesta por cada secuencia distinta que produce), así la
+// portada dice el número exacto aunque el núcleo cambie las ramas.
+const largos = new Set<number>();
+const recorrer = (r: Respuestas) => {
+	const ids = idsSecuencia(r);
+	const pendiente = ids.find((id) => r[id] === undefined);
+	if (!pendiente) return largos.add(ids.length);
+	const p = PREGUNTAS[pendiente];
+	if (p.tipo !== 'una') return recorrer({ ...r, [pendiente]: p.tipo === 'texto' ? '' : [p.opciones![0].valor] });
+	const vistas = new Set<string>();
+	for (const { valor } of p.opciones ?? []) {
+		const siguiente = { ...r, [pendiente]: valor };
+		const firma = idsSecuencia(siguiente).join();
+		if (!vistas.has(firma)) vistas.add(firma), recorrer(siguiente);
+	}
+};
+recorrer({});
+const minimo = Math.min(...largos);
+const maximo = Math.max(...largos);
+---
+
+<Base
+	title="Auditoría gratis: cuántas horas se te van por semana | Accelerate.ar"
+	description={`Contestá entre ${minimo} y ${maximo} preguntas sobre cómo trabajás y te armamos un informe gratis: las horas que se te van por semana en tareas que se repiten y qué conviene ordenar primero.`}
+>
+	<Encabezado raiz="/" ctaPropio />
+	<main id="contenido" class="aud con-glow" data-auditoria>
+		<Glow tono="cian" fondo="claro" esquina="arriba-izq" />
+		<div id="inicio" class="contenedor">
+			<Portada minimo={minimo} maximo={maximo} />
+			<Progreso />
+			{Object.values(PREGUNTAS).map((p) => <Pregunta pregunta={p} />)}
+			<Contacto />
+			<Informe />
+			<ErrorInforme />
+		</div>
+	</main>
+	<Pie raiz="/" quieto />
+</Base>
+
+<script>
+	import '../scripts/auditoria';
+</script>
+
+<style>
+	/* La cápsula del encabezado es sticky y ocupa 80 px en el flujo: con el margen negativo el fondo
+	   arranca en y=0 y el glow pasa por detrás de la cápsula, como en la 404 y /legal. */
+	.aud {
+		min-height: max(560px, 80dvh);
+		margin-top: -80px;
+		padding-top: calc(80px + var(--space-5));
+	}
+
+	@media print {
+		.aud { min-height: 0; margin-top: 0; padding-top: 0; }
+		.aud :global(.glow) { display: none; }
+	}
+</style>
