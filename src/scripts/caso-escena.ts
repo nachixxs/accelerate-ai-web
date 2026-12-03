@@ -77,23 +77,25 @@ export function escenas() {
 			const f = (x - r.left) / r.width;
 			return en.reduce((mejor, v, i) => (Math.abs(v - f) < Math.abs(en[mejor] - f) ? i : mejor), 0);
 		};
-		let arrastre: number | null = null;
+		// Arrastrar va paso a paso sin suavizar (el escenario está fijo: anima el CSS); un toque, al soltar, va suave.
+		let arrastre: { paso: number; movio: boolean } | null = null;
 		riel.addEventListener('pointerdown', (ev) => {
 			if (ev.button !== 0) return;
 			riel.setPointerCapture(ev.pointerId);
-			arrastre = cercano(ev.clientX);
-			irA(arrastre, true);
+			arrastre = { paso: cercano(ev.clientX), movio: false };
 		});
 		riel.addEventListener('pointermove', (ev) => {
-			if (arrastre === null) return;
+			if (!arrastre) return;
 			const i = cercano(ev.clientX);
-			if (i === arrastre) return;
-			arrastre = i;
+			if (i === arrastre.paso) return;
+			arrastre = { paso: i, movio: true };
 			irA(i, false);
 		});
-		const soltar = () => (arrastre = null);
-		riel.addEventListener('pointerup', soltar);
-		riel.addEventListener('pointercancel', soltar);
+		riel.addEventListener('pointerup', () => {
+			if (arrastre && !arrastre.movio) irA(arrastre.paso, true);
+			arrastre = null;
+		});
+		riel.addEventListener('pointercancel', () => (arrastre = null));
 		riel.addEventListener('keydown', (ev) => {
 			const actual = destino ?? Number(el.dataset.paso);
 			const a = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[ev.key];

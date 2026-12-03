@@ -119,8 +119,37 @@ async function revisarModo(navegador, url, width, modo) {
 			axe.push(`${i}:${r.violations.length ? r.violations.map((v) => `${v.id}x${v.nodes.length}`).join('+') : 0}`);
 		}
 	}
+	// La línea de tiempo: tocar el punto del paso 4 lleva a ese paso, y con el teclado (Inicio y cuatro flechas) también.
+	const estado = () => pagina.evaluate(() => {
+		const e = document.querySelector('[data-caso-escena]');
+		const r = e.querySelector('[data-riel]');
+		return { paso: e.dataset.paso, ahora: r.getAttribute('aria-valuenow'), texto: r.getAttribute('aria-valuetext') };
+	});
+	const punto = await pagina.evaluate(() => {
+		const r = document.querySelector('[data-riel]');
+		const c = r.getBoundingClientRect();
+		return { x: c.left + c.width * +r.dataset.en.split(',')[4], y: c.top + c.height / 2, alto: Math.round(c.height) };
+	});
+	await pagina.mouse.click(punto.x, punto.y);
+	await pagina.waitForTimeout(1600);
+	const tocado = await estado();
+	await pagina.focus('[data-riel]');
+	await pagina.keyboard.press('Home');
+	await pagina.waitForTimeout(1600);
+	const inicio = await estado();
+	for (let k = 0; k < 4; k++) await pagina.keyboard.press('ArrowRight');
+	await pagina.waitForTimeout(1600);
+	const teclado = await estado();
+	// Arrastrar sobre la línea del punto 4 al 6 deja el paso 6.
+	const x6 = await pagina.evaluate(() => { const r = document.querySelector('[data-riel]'); const c = r.getBoundingClientRect(); return c.left + c.width * +r.dataset.en.split(',')[6]; });
+	await pagina.mouse.move(punto.x, punto.y);
+	await pagina.mouse.down();
+	await pagina.mouse.move(x6, punto.y, { steps: 8 });
+	await pagina.mouse.up();
+	await pagina.waitForTimeout(1200);
+	const arrastrado = await estado();
 	await contexto.close();
-	const malos = (f) => medidas.flatMap((m, i) => (f(m) ? [] : [i])).join(',') || 'ninguno';
+	const malos =(f) => medidas.flatMap((m, i) => (f(m) ? [] : [i])).join(',') || 'ninguno';
 	const chequeos = [
 		[enIntro.marca && enIntro.opaca && enIntro.adentro && enIntro.pisa === 0, `${et}: la intro se ve al entrar en el escenario, entera y sin pisar el teléfono (${JSON.stringify(enIntro)})`],
 		[medidas.every((m, i) => m.paso === String(i)), `${et}: el scroll llega a los ${pasos} pasos (${medidas.map((m) => m.paso).join('')})`],
@@ -130,6 +159,11 @@ async function revisarModo(navegador, url, width, modo) {
 		[medidas.every((m) => m.relojes[0] === m.relojes[1] && m.relojes[0] !== ''), `${et}: la hora de la barra de estado es la del reloj grande (fallan: ${malos((m) => m.relojes[0] === m.relojes[1])})`],
 		[medidas.every((m) => m.ancho === 0) && errores.length === 0, `${et}: sin scroll horizontal ni errores de consola (${errores.length ? errores.join(' | ') : 'ninguno'})`],
 	];
+	chequeos.push(
+		[tocado.paso === '4' && tocado.ahora === '5' && punto.alto >= 44, `${et}: tocar el punto 4 de la línea de tiempo lleva al paso 4 (paso ${tocado.paso}, «${tocado.texto}», riel de ${punto.alto} px)`],
+		[inicio.paso === '0' && teclado.paso === '4' && teclado.ahora === '5', `${et}: con el teclado, Inicio va al paso 0 y cuatro flechas al 4 (${inicio.paso} → ${teclado.paso})`],
+		[arrastrado.paso === '6', `${et}: arrastrar sobre la línea del punto 4 al 6 lleva al paso 6 (paso ${arrastrado.paso})`],
+	);
 	if (axe.length) chequeos.push([axe.every((a) => a.endsWith(':0')), `${et}: axe en los pasos ${PASOS_AXE.join(', ')} (${axe.join(' ')})`]);
 	return chequeos;
 }

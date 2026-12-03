@@ -12,6 +12,8 @@ const astros = [
 	{ ver: '4-5', icono: 'sun-horizon-duotone' },
 	{ ver: `6-${ultimo}`, icono: 'moon-stars-duotone' },
 ];
+// Lo que anuncia el riel (un control con flechas) en cada paso: la hora y el momento.
+const textos = dia.map((d) => `${d.hora}, ${d.funcion}`);
 ---
 
 <div class="reloj">
@@ -20,11 +22,23 @@ const astros = [
 		<span class="reloj__astro">{astros.map((a) => <span class="reloj__cambia" data-ver={a.ver}><Icono nombre={a.icono} size={40} /></span>)}</span>
 		<span class="reloj__digitos">{dia.map((d, i) => <span class="reloj__cambia" data-ver={String(i)}>{d.hora}</span>)}</span>
 	</div>
-	<div class="reloj__riel" aria-hidden="true">
-		<span class="reloj__relleno"></span>
-		{dia.map((d, i) => <span class="reloj__punto" data-ver={`${i}-${ultimo}`} style={`--en: ${d.sol.toFixed(3)}`}></span>)}
-		<span class="reloj__carro"><span class="reloj__sol"></span></span>
-		<span class="reloj__marcas"><span>8</span><span>12</span><span>16</span><span>20</span><span>24</span></span>
+	<div
+		class="reloj__riel"
+		data-riel
+		role="slider"
+		tabindex="0"
+		aria-label="Momento del día"
+		aria-valuemin="1"
+		aria-valuemax={dia.length}
+		aria-valuenow="1"
+		aria-valuetext={textos[0]}
+		data-en={dia.map((d) => d.sol.toFixed(3)).join(',')}
+		data-textos={textos.join('|')}
+	>
+		<span class="reloj__relleno" aria-hidden="true"></span>
+		{dia.map((d, i) => <span class="reloj__punto" data-ver={`${i}-${ultimo}`} style={`--en: ${d.sol.toFixed(3)}`} aria-hidden="true"></span>)}
+		<span class="reloj__carro" aria-hidden="true"><span class="reloj__sol"></span></span>
+		<span class="reloj__marcas" aria-hidden="true"><span>8</span><span>12</span><span>16</span><span>20</span><span>24</span></span>
 	</div>
 	<ol class="reloj__frases">
 		{dia.map((d, i) => (
@@ -141,16 +155,28 @@ const astros = [
 	}
 
 	/* El riel del día, de 8 a 24 h: el relleno crece y el sol corre con --sol (transform, sin layout). */
+	/* El riel es un control (caso-escena.ts): se toca o se arrastra para ir a un momento, y con flechas va de a uno.
+	   48 px de alto para el dedo; el arrastre horizontal es del riel y el vertical sigue siendo scroll. */
 	.reloj__riel {
 		position: relative;
-		height: 32px;
+		height: 48px;
+		cursor: pointer;
+		touch-action: pan-y;
+		user-select: none;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	.reloj__riel:focus-visible {
+		outline: 2px solid var(--dia-acento);
+		outline-offset: 4px;
+		border-radius: var(--space-1);
 	}
 
 	.reloj__riel::before,
 	.reloj__relleno {
 		content: '';
 		position: absolute;
-		top: 6px;
+		top: 14px;
 		left: 0;
 		width: 100%;
 		height: 4px;
@@ -166,7 +192,7 @@ const astros = [
 
 	.reloj__punto {
 		position: absolute;
-		top: 4px;
+		top: 12px;
 		left: calc(var(--en) * 100% - 4px);
 		width: 8px;
 		height: 8px;
@@ -183,7 +209,7 @@ const astros = [
 
 	.reloj__carro {
 		position: absolute;
-		inset: 0 0 auto;
+		inset: 8px 0 auto;
 		height: 16px;
 		transform: translateX(calc(var(--sol, 0) * 100%));
 	}
@@ -221,8 +247,10 @@ const astros = [
 		transition: opacity 0.45s ease-out, transform 0.6s var(--curva-salida);
 	}
 
+	/* Los que esperan o ya pasaron quedan corridos encima del riel: transparentes y sin tomar el toque. */
 	:global(.escena--viva) .reloj__cambia:not([data-estado='ahora']) {
 		opacity: 0;
+		pointer-events: none;
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
