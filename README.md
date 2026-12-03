@@ -178,8 +178,9 @@ it, Cloudflare Pages serves the home page with a 200 on any route.
 - **CI** (`.github/workflows/ci.yml`) runs `npm run capturas` on every push to `main`, `claude/**`
   and `cp-**` and on pull requests.
 - **High contrast is emulated** with Playwright's `forcedColors`, not tested on Windows.
-- **Some components are long**: `MockPanel` is 1,230 lines, `ComoTrabajamos` 962, `MockOrdenes`
-  728. Each mixes markup, styles and its script. Next step: split them.
+- **Some components are still long**: `MockOrdenes` is 728 lines, `Encabezado` 725,
+  `QueResolvemos` 677. Each mixes markup, styles and its script. `MockPanel` and `ComoTrabajamos`
+  are already split (`mocks/Panel*` and `components/proceso/`); these are next.
 - **Spanish only**, with `lang="es-AR"`.
 
 ## License

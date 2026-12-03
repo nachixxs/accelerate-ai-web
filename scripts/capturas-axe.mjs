@@ -9,7 +9,7 @@ const ANCHOS = [360, 1280];
 // marca del usuario, no un bug, y por construcción baja el contraste de las fichas que entran y
 // salen. axe no distingue esa mancha del resto de la ficha, así que se excluye su ventana.
 //
-// La fila de módulos del tablero (MockPanel.astro, .modulos, mismo truco de mask-image que la
+// La fila de módulos del tablero (PanelModulos.astro, .modulos, mismo truco de mask-image que la
 // cinta) da un falso positivo distinto: axe mide el texto muted (#8a97b3) contra #f7f9fc (el
 // fondo claro de la página), no contra el fondo real (#111b30, el navy de .ventana), porque
 // .modulos y sus ancestros hasta ahí tienen background transparente y axe no sube más para

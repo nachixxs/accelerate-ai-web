@@ -1,0 +1,101 @@
+---
+// Pantalla 1, auditoría: dónde se va el tiempo, sin números; el proceso elegido resalta.
+import Icono from '../Icono.astro';
+import Pantalla from './Pantalla.astro';
+
+const auditoria = [
+	{ proceso: 'Pedidos', tiempo: 0.55 },
+	{ proceso: 'Caja', tiempo: 0.4 },
+	{ proceso: 'Turnos', tiempo: 1, elegido: true },
+	{ proceso: 'Stock', tiempo: 0.25 },
+];
+---
+
+<Pantalla numero={1} titulo="Dónde se va el tiempo">
+	<ul class="auditoria">
+		{
+			auditoria.map(({ proceso, tiempo, elegido }, i) => (
+				<li class:list={['auditoria__fila', { 'auditoria__fila--elegida': elegido }]} style={`--i: ${i}`}>
+					<span class="auditoria__nombre">{proceso}</span>
+					<span class="auditoria__barra">
+						<span style={`--tiempo: ${tiempo}`} />
+					</span>
+				</li>
+			))
+		}
+	</ul>
+	<span class="pantalla__chip">
+		<Icono nombre="target-duotone" size={16} />
+		Turnos: el que más tiempo te lleva
+	</span>
+</Pantalla>
+
+<style>
+	.auditoria {
+		display: grid;
+		gap: 12px;
+	}
+
+	.auditoria__fila {
+		display: grid;
+		grid-template-columns: 72px minmax(0, 1fr);
+		align-items: center;
+		gap: 12px;
+		color: var(--p-suave);
+		font-weight: var(--fw-medium);
+	}
+
+	.auditoria__fila--elegida {
+		color: var(--p-titulo);
+		font-weight: var(--fw-bold);
+	}
+
+	.auditoria__barra {
+		height: 10px;
+		border-radius: 10px;
+		background: var(--p-riel);
+		overflow: clip;
+	}
+
+	.auditoria__barra > span {
+		display: block;
+		height: 100%;
+		border-radius: inherit;
+		background: var(--p-suave);
+		opacity: 0.5;
+		transform-origin: left;
+		transform: scaleX(var(--tiempo));
+	}
+
+	.auditoria__fila--elegida .auditoria__barra > span {
+		background: var(--p-acento);
+		opacity: 1;
+	}
+
+	/* --- Movimiento: las barras crecen mientras se ve la pantalla. --- */
+	@keyframes proceso-barra {
+		from { transform: scaleX(0); }
+	}
+
+	/* Celular y tablet, con el view() de la pantalla (--pantalla, en Pantalla.astro). */
+	@media (prefers-reduced-motion: no-preference) and (max-width: 1023px) {
+		@supports (animation-timeline: view()) {
+			.auditoria__barra > span {
+				animation: proceso-barra var(--curva-salida) both;
+				animation-timeline: --pantalla;
+				animation-range: entry calc(50% + var(--i) * 10%) cover calc(45% + var(--i) * 4%);
+			}
+		}
+	}
+
+	/* Escritorio con la card fija: se arma mientras su paso cruza la mitad. */
+	@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+		@supports (animation-timeline: view()) and (timeline-scope: none) {
+			.auditoria__barra > span {
+				animation: proceso-barra var(--curva-salida) both;
+				animation-timeline: --paso-1;
+				animation-range: cover calc(5% + var(--i) * 6%) cover calc(35% + var(--i) * 6%);
+			}
+		}
+	}
+</style>

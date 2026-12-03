@@ -1,0 +1,262 @@
+---
+// La barra del contenido del tablero (MockPanel.astro), con el título y el período, y las tres
+// cifras de la semana, que cuentan hacia arriba: con un contador de CSS desde 640 px y con
+// contarAlVer en el celular (src/scripts/panel-contar.ts, lo llama el script de MockPanel: un
+// <script> acá adentro quedaría en medio del tablero y cambiaría el DOM).
+const cifras = [
+	{ nombre: 'Ventas', fin: 1284500, desde: 1000000, formato: 'millones', variacion: '+12 % vs. semana pasada' },
+	{ nombre: 'Órdenes', fin: 142, desde: 0, formato: 'simple' },
+	{ nombre: 'Ticket promedio', fin: 9045, desde: 5000, formato: 'miles' },
+];
+// Espacio duro entre "$" y el número: con espacio normal, "nowrap" no alcanza para
+// mantenerlos juntos si el navegador busca dónde cortar la línea.
+const texto = (n: number) => `${n > 999 ? '$ ' : ''}${n.toLocaleString('es-AR')}`;
+---
+
+<div class="contenido__barra">
+	<span class="contenido__titulo">
+		<strong>Esta semana</strong>
+		<small>Datos de ejemplo</small>
+	</span>
+	<span class="periodo">
+		<span class="periodo__opcion periodo__opcion--activa">Semana</span>
+		<span class="periodo__opcion">Mes</span>
+	</span>
+</div>
+
+<dl class="cifras">
+	{
+		cifras.map(({ nombre, fin, desde, formato, variacion }, i) => (
+			<div class="cifra" style={`--i: ${i}`}>
+				<dt>{nombre}</dt>
+				<dd class={`cifra__valor cifra__valor--${formato}`} style={`--fin: ${fin}; --desde: ${desde}`}>
+					<span class="cifra__texto" data-valor={fin} data-desde={desde}>{texto(fin)}</span>
+				</dd>
+				{variacion && <dd class="cifra__variacion">{variacion}</dd>}
+			</div>
+		))
+	}
+</dl>
+
+<style>
+	@property --v {
+		syntax: '<integer>';
+		inherits: true;
+		initial-value: 0;
+	}
+
+	@counter-style tres-cifras {
+		system: extends decimal;
+		pad: 3 '0';
+	}
+
+	.periodo__opcion,
+	.cifra {
+		cursor: pointer;
+	}
+
+	/* Con letra grande el título puede pisarle el lugar al período: si no entran los dos en la
+	   fila, el período baja de línea entero en vez de apretarse hasta que el texto no entre en
+	   la píldora (min-width: 0 en .periodo lo dejaba encoger más allá de su contenido). */
+	.contenido__barra {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px 12px;
+	}
+
+	/* "Datos de ejemplo" va arriba, junto al título: abajo lo taparía el aviso montado. */
+	.contenido__titulo {
+		display: grid;
+	}
+
+	.contenido__titulo small {
+		color: var(--text-muted-light);
+		font-size: 0.8125rem;
+	}
+
+	.contenido__barra strong {
+		color: var(--text-heading-light);
+		font-weight: var(--fw-semibold);
+	}
+
+	/* El selector de período: decorativo, el activo con el azul profundo (el de la marca es del botón). */
+	/* Las dos opciones miden lo mismo: la pastilla se desliza a "Mes" con el mouse. */
+	.periodo {
+		position: relative;
+		display: inline-grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		margin-left: auto;
+		padding: 4px;
+		border: 1px solid var(--border-dark);
+		border-radius: var(--radius-pill);
+		color: var(--text-muted-light);
+		font-size: 0.8125rem;
+		font-weight: var(--fw-semibold);
+	}
+
+	.periodo::before {
+		content: '';
+		position: absolute;
+		top: 4px;
+		bottom: 4px;
+		left: 4px;
+		width: calc(50% - 4px);
+		border-radius: var(--radius-pill);
+		background: var(--brand-primary-deep);
+		transition: transform 0.25s var(--curva-salida);
+	}
+
+	.periodo__opcion {
+		position: relative;
+		padding: 4px 12px;
+		text-align: center;
+		/* Misma duración y curva que la pastilla (.periodo::before): si el color va más rápido,
+		   pasa a mitad de camino con la pastilla todavía debajo y el contraste baja ~65ms. */
+		transition: color 0.25s var(--curva-salida);
+	}
+
+	.periodo__opcion--activa {
+		color: var(--texto-sobre-oscuro);
+	}
+
+	/* --- Las tres cifras. En el celular, las ventas a lo ancho y las otras dos abajo. --- */
+	.cifras {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: 8px;
+	}
+
+	.cifra {
+		container-type: inline-size;
+		display: grid;
+		align-content: start;
+		gap: 4px;
+		padding: 12px;
+		border: 1px solid transparent;
+		border-radius: var(--radius-badge);
+		background: var(--fondo-oscuro-tarjeta);
+		transition: border-color 0.2s ease, translate 0.25s var(--curva-salida);
+	}
+
+	.cifra:first-child {
+		grid-column: 1 / -1;
+	}
+
+	.cifra dt {
+		color: var(--text-muted-light);
+		font-size: 0.8125rem;
+		font-weight: var(--fw-medium);
+	}
+
+	.cifra dd {
+		margin: 0;
+	}
+
+	/* De 1024 a 1440 la card queda angosta (el mock comparte columna con el titular) y "$
+	   1.284.500" no entra en 1.375rem: el tamaño responde al ancho de la propia card (cqi), no
+	   al del viewport, y nunca parte el número (nowrap). El mínimo va en px (como en
+	   .grafico__dias): en rem crece con la letra grande y .ventana{overflow:clip} lo corta. */
+	.cifra__valor {
+		min-width: 0;
+		color: var(--text-heading-light);
+		font-size: clamp(18px, 13cqi, 1.375rem);
+		font-weight: var(--fw-bold);
+		letter-spacing: -0.02em;
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+		overflow-wrap: normal;
+	}
+
+	.cifra__variacion {
+		color: var(--acento);
+		font-size: 0.8125rem;
+		font-weight: var(--fw-semibold);
+		text-wrap: balance;
+	}
+
+	@media (min-width: 480px) {
+		.cifras {
+			grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.2fr);
+		}
+
+		.cifra:first-child {
+			grid-column: auto;
+		}
+	}
+
+	/* --- Con el mouse, como una app: el período y las cifras. Solo con puntero fino: en el
+	   celular el hover queda pegado. Corre también con movimiento reducido: lo dispara quien pasa
+	   el mouse y son pasos de 2 a 3 px. --- */
+	@media (hover: hover) and (pointer: fine) {
+		.periodo:has(.periodo__opcion:last-child:hover)::before {
+			transform: translateX(100%);
+		}
+
+		/* El texto de "Semana" recién pasa a muted cuando la pastilla ya se fue de abajo (mismos
+		   0.25s que su transform): a mitad de camino, con la pastilla todavía debajo, el muted
+		   sobre el azul bajaba a ≈2,2:1. */
+		.periodo:has(.periodo__opcion:last-child:hover) .periodo__opcion--activa {
+			color: var(--text-muted-light);
+			transition-delay: 0.25s;
+		}
+
+		.periodo__opcion:last-child:hover {
+			color: var(--texto-sobre-oscuro);
+		}
+
+		.cifra:hover {
+			border-color: var(--border-dark);
+			translate: 0 -2px;
+		}
+	}
+
+	/* --- Movimiento. La tarjeta sube con la cascada de la carga (tablero-sube está en
+	   MockPanel.astro, la comparten las cifras, el gráfico y los movimientos). --- */
+	@keyframes tablero-contar {
+		from { --v: var(--desde); }
+		to { --v: var(--fin); }
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.cifra {
+			animation: tablero-sube 0.5s var(--curva-salida) both;
+			animation-delay: calc(0.6s + var(--i) * 80ms);
+		}
+	}
+
+	/* Las cifras cuentan hacia arriba con un contador de CSS. El texto real queda en el HTML
+	   para lectores y navegadores sin soporte; donde el contador anda, lo reemplaza. Solo desde
+	   640px: en el celular cuentan por tiempo al verse, con contarAlVer (ver el script), porque
+	   el conteo atado al scroll quedaba a medio camino según el alto de la pantalla. */
+	@media (prefers-reduced-motion: no-preference) and (min-width: 640px) {
+		@supports (width: mod(10px, 3px)) {
+			.cifra__valor {
+				animation: tablero-contar 1.4s var(--curva-salida) 0.7s both;
+			}
+
+			.cifra__texto {
+				display: none;
+			}
+
+			.cifra__valor--simple::after {
+				counter-reset: v var(--v);
+				content: counter(v);
+			}
+
+			.cifra__valor--miles::after {
+				counter-reset: k calc(round(down, var(--v) / 1000)) u calc(mod(var(--v), 1000));
+				content: '$\00a0' counter(k) '.' counter(u, tres-cifras);
+			}
+
+			.cifra__valor--millones::after {
+				counter-reset:
+					m calc(round(down, var(--v) / 1000000))
+					k calc(mod(round(down, var(--v) / 1000), 1000))
+					u calc(mod(var(--v), 1000));
+				content: '$\00a0' counter(m) '.' counter(k, tres-cifras) '.' counter(u, tres-cifras);
+			}
+		}
+	}
+</style>

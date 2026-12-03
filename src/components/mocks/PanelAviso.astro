@@ -1,0 +1,93 @@
+---
+// El aviso claro del tablero (MockPanel.astro): papel sobre la ventana oscura, montado sobre el
+// borde de abajo a la derecha, como una notificación que acaba de llegar. Es lo último que entra.
+import Icono from '../Icono.astro';
+---
+
+<div class="tablero__aviso">
+	<span class="aviso__icono">
+		<Icono nombre="seal-check-duotone" size={20} />
+	</span>
+	<span>
+		Presupuesto #218 aprobado
+		<small>Ya es una orden de trabajo</small>
+	</span>
+</div>
+
+<style>
+	/* En todos los anchos en el mismo lugar. */
+	.tablero__aviso {
+		position: absolute;
+		right: 16px;
+		bottom: 0;
+		z-index: 1;
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		max-width: calc(100% - 32px);
+		padding: 12px 16px 12px 12px;
+		border: 1px solid var(--border-light);
+		border-radius: var(--radius-card);
+		background: var(--superficie);
+		color: var(--text-heading-dark);
+		font-size: 0.875rem;
+		font-weight: var(--fw-semibold);
+		line-height: 1.3;
+		box-shadow: var(--shadow-card);
+	}
+
+	.tablero__aviso > span:last-child {
+		display: grid;
+	}
+
+	.tablero__aviso small {
+		color: var(--text-muted-dark);
+		font-size: 0.8125rem;
+		font-weight: var(--fw-regular);
+	}
+
+	.aviso__icono {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 40px;
+		height: 40px;
+		border-radius: 12px;
+		background: var(--tinte);
+		color: var(--brand-primary-deep);
+	}
+
+	@media (min-width: 640px) {
+		.tablero__aviso {
+			right: 24px;
+		}
+	}
+
+	/* --- Movimiento: llega al final de la historia. En el celular, cuando entra en pantalla. --- */
+	@keyframes tablero-aviso {
+		from { opacity: 0; transform: translateY(24px) scale(0.96); }
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.tablero__aviso {
+			animation: tablero-aviso 0.6s var(--curva-salida) 3s both;
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) and (max-width: 639px) {
+		@supports (animation-timeline: view()) {
+			.tablero__aviso {
+				animation-delay: 0s;
+				animation-duration: auto;
+				animation-timeline: view();
+				animation-range: entry 30% entry 100%;
+			}
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.tablero__aviso {
+			animation: aparecer 0.4s ease-out 0.5s both;
+		}
+	}
+</style>

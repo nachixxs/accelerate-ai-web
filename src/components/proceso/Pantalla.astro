@@ -1,0 +1,192 @@
+---
+// La pantalla de un paso: card clara en el celular (la propuesta, invertida) y, en escritorio con
+// movimiento, una de las cuatro capas apiladas en la card fija. El contenido va en el slot (lo
+// pone Auditoria, Propuesta, Construccion o Soporte) y lee la paleta de las variables --p-*.
+// El script (proceso-fijo.ts) marca la activa con pantalla--activa.
+interface Props {
+	numero: number;
+	titulo: string;
+	invertida?: boolean;
+}
+
+const { numero, titulo, invertida = false } = Astro.props;
+---
+
+<div class:list={['pantalla', `pantalla--${numero}`, { 'pantalla--invertida': invertida }, 'fundir']} aria-hidden="true">
+	<span class="pantalla__titulo">{titulo}</span>
+	<slot />
+</div>
+
+<style>
+	/* Los colores van en variables: en escritorio las cuatro pasan a ser la misma card invertida. */
+	.pantalla {
+		--p-fondo: var(--superficie);
+		--p-borde: var(--border-light);
+		--p-titulo: var(--text-heading-dark);
+		--p-texto: var(--text-body-dark);
+		--p-suave: var(--text-muted-dark);
+		--p-riel: var(--neutro-suave);
+		--p-acento: var(--brand-primary-deep);
+		--p-chip-fondo: var(--tinte);
+		--p-chip-texto: var(--brand-primary-deep);
+		grid-column: 2;
+		position: relative;
+		display: grid;
+		align-content: start;
+		gap: var(--space-2);
+		max-width: 420px;
+		padding: var(--space-3);
+		border: 1px solid var(--p-borde);
+		border-radius: var(--radius-card);
+		background: var(--p-fondo);
+		color: var(--p-texto);
+		font-size: 0.9375rem;
+		line-height: 1.4;
+		box-shadow: var(--shadow-elevada);
+		transition: translate 0.2s var(--curva-salida), border-color 0.2s var(--curva-salida);
+	}
+
+	/* Con mouse, la pantalla activa reacciona: se despega un poco y el borde toma el acento. En
+	   la tarjeta fija (más abajo) solo la activa puede recibirlo; en las demás disposiciones,
+	   cada pantalla ya está sola junto a su paso. */
+	@media (hover: hover) and (pointer: fine) {
+		.pantalla:hover {
+			translate: 0 -4px;
+			border-color: var(--p-acento);
+		}
+	}
+
+	.pantalla--invertida {
+		--p-fondo: var(--surface-card-dark);
+		--p-borde: var(--border-dark);
+		--p-titulo: var(--text-heading-light);
+		--p-texto: var(--text-body-light);
+		--p-suave: var(--text-muted-light);
+		--p-riel: var(--fondo-oscuro-hover);
+		--p-acento: var(--acento);
+		--p-chip-fondo: var(--acento);
+		--p-chip-texto: var(--texto-sobre-acento);
+		box-shadow: var(--shadow-card);
+	}
+
+	.pantalla__titulo {
+		color: var(--p-titulo);
+		font-weight: var(--fw-bold);
+	}
+
+	/* La pastilla de cada pantalla. Están en el slot (las escribe el componente de cada una),
+	   por eso el :global. */
+	.pantalla :global(.pantalla__chip),
+	.pantalla :global(.propuesta__sello),
+	.pantalla :global(.soporte__mejora) {
+		justify-self: start;
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 8px 14px;
+		border-radius: var(--radius-pill);
+		background: var(--p-chip-fondo);
+		color: var(--p-chip-texto);
+		font-size: var(--type-meta-size);
+		font-weight: var(--fw-semibold);
+		line-height: 1.2;
+	}
+
+	/* Escritorio sin la card fija: cada visual al lado de su paso (ver Paso.astro). */
+	@media (min-width: 1024px) {
+		.pantalla {
+			grid-column: 3;
+			grid-row: 1;
+			width: 100%;
+		}
+	}
+
+	/* Celular y tablet: cada visual entra y se arma con su propio view() (el contenido usa
+	   --pantalla). */
+	@media (prefers-reduced-motion: no-preference) and (max-width: 1023px) {
+		@supports (animation-timeline: view()) {
+			.pantalla {
+				view-timeline: --pantalla block;
+				animation: entrar-corto var(--curva-salida) both;
+				animation-timeline: view();
+				animation-range: entry 10% entry 80%;
+			}
+		}
+	}
+
+	/* --- Escritorio con movimiento: la card fija que cambia de pantalla. --- */
+	/* Los timelines de dos pasos seguidos se pisan un 12 % (la franja de media pantalla): la que
+	   sale termina de irse antes de que llegue la otra, para que nunca se lean dos a la vez. */
+	@keyframes proceso-pantalla {
+		0%, 6% { opacity: 0; transform: translateY(16px); }
+		14%, 86% { opacity: 1; transform: none; }
+		93%, 100% { opacity: 0; transform: translateY(-16px); }
+	}
+
+	@keyframes proceso-pantalla-primera {
+		0%, 86% { opacity: 1; transform: none; }
+		93%, 100% { opacity: 0; transform: translateY(-16px); }
+	}
+
+	@keyframes proceso-pantalla-ultima {
+		0%, 6% { opacity: 0; transform: translateY(16px); }
+		14%, 100% { opacity: 1; transform: none; }
+	}
+
+	/* Las pantallas usan los timelines de sus hermanos (--paso-N), que necesitan timeline-scope
+	   (en .linea, Riel.astro): sin él quedarían las cuatro visibles y encimadas en la card. Con
+	   movimiento reducido o sin soporte no entra nada de esto: quedan las cuatro cards al lado de
+	   su paso (arriba). */
+	@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+		@supports (animation-timeline: view()) and (timeline-scope: none) {
+			/* La paleta de .pantalla--invertida, para las cuatro; sin fondo, lo pone el marco. */
+			.pantalla {
+				--p-borde: var(--border-dark);
+				--p-titulo: var(--text-heading-light);
+				--p-texto: var(--text-body-light);
+				--p-suave: var(--text-muted-light);
+				--p-riel: var(--fondo-oscuro-hover);
+				--p-acento: var(--acento);
+				--p-chip-fondo: var(--acento);
+				--p-chip-texto: var(--texto-sobre-acento);
+				grid-row: 1 / -1;
+				align-self: start;
+				position: sticky;
+				top: var(--fija-arriba);
+				max-width: none;
+				height: var(--fija-alto);
+				padding: var(--space-5) var(--space-4);
+				gap: var(--space-3);
+				border-color: transparent;
+				background: none;
+				font-size: 1.0625rem;
+				box-shadow: none;
+				animation: proceso-pantalla linear both;
+				/* Las cuatro están apiladas en la misma celda: sin esto, el mouse siempre cae
+				   sobre la última del DOM. El script marca cuál está a media pantalla. */
+				pointer-events: none;
+			}
+
+			.pantalla--activa {
+				pointer-events: auto;
+			}
+
+			.pantalla__titulo {
+				font-size: var(--type-label-size);
+			}
+
+			/* Con la tarjeta fija el marco (::before) no se mueve: si la pantalla sube 4px en
+			   hover queda un doble borde abajo. Acá solo cambia el borde. */
+			@media (hover: hover) and (pointer: fine) {
+				.pantalla:hover {
+					translate: none;
+				}
+			}
+
+			.pantalla--1 { animation-name: proceso-pantalla-primera; animation-timeline: --paso-1; }
+			.pantalla--2 { animation-timeline: --paso-2; }
+			.pantalla--3 { animation-timeline: --paso-3; }
+			.pantalla--4 { animation-name: proceso-pantalla-ultima; animation-timeline: --paso-4; }
+		}
+	}
+</style>
