@@ -1,0 +1,106 @@
+---
+// Portada de la auditoría: qué es, cuántas preguntas (el número exacto, lo calcula la página desde
+// el núcleo), cuánto tarda y qué te llevás. Es la única pantalla visible sin JavaScript: el botón
+// de arrancar lo muestra el script, y la salida por WhatsApp está siempre.
+import BotonWhatsApp from '../BotonWhatsApp.astro';
+import Icono from '../Icono.astro';
+
+interface Props {
+	minimo: number;
+	maximo: number;
+}
+
+const { minimo, maximo } = Astro.props;
+const preguntas = minimo === maximo ? `${maximo} preguntas` : `Entre ${minimo} y ${maximo} preguntas`;
+// Unos 20 segundos por pregunta, más el contacto: con 10 preguntas da 4 minutos.
+const minutos = Math.max(2, Math.ceil(((maximo + 1) * 20) / 60));
+---
+
+<section class="portada aud-columna" data-pantalla="portada" aria-labelledby="portada-titulo">
+	<h1 id="portada-titulo" class="aud-titulo" tabindex="-1" data-foco>
+		¿Cuántas horas por semana se te van en tareas que se repiten?
+	</h1>
+	<p class="aud-bajada">
+		Contestá unas preguntas sobre cómo trabajás hoy y te armamos un informe gratis: cuántas horas se te van y qué conviene
+		ordenar primero.
+	</p>
+
+	<ul class="portada__datos">
+		<li>
+			<Icono nombre="list-checks-duotone" size={24} />
+			<span><strong>{preguntas}</strong>, según tu rubro</span>
+		</li>
+		<li>
+			<Icono nombre="timer-duotone" size={24} />
+			<span><strong>Unos {minutos}&nbsp;minutos</strong>, desde el celular</span>
+		</li>
+		<li>
+			<Icono nombre="file-text-duotone" size={24} />
+			<span><strong>Un informe de 2&nbsp;páginas</strong> para guardar en PDF</span>
+		</li>
+	</ul>
+
+	<div class="portada__acciones">
+		<button type="button" class="aud-boton aud-boton--lleno" data-empezar data-con-js data-cta-principal hidden>
+			Arrancar la auditoría
+			<Icono nombre="arrow-right-bold" size={20} />
+		</button>
+		<BotonWhatsApp
+			variante="contorno"
+			texto="Prefiero contarlo por WhatsApp"
+			mensaje="Hola, vi la auditoría gratis en la web y prefiero contarles por acá cómo trabajamos."
+		/>
+	</div>
+
+	<p class="portada__nota">Es gratis. Al final te pedimos tu nombre y tu WhatsApp para armarte el informe.</p>
+	<noscript>
+		<p class="portada__nota">
+			Para hacerla acá, tu navegador tiene que tener JavaScript activado. Si no, escribinos por WhatsApp y la hacemos en la
+			charla.
+		</p>
+	</noscript>
+</section>
+
+<style>
+	.portada {
+		display: grid;
+		gap: var(--space-3);
+	}
+
+	.portada__datos {
+		display: grid;
+		gap: var(--space-2);
+		margin-block: var(--space-1);
+	}
+
+	.portada__datos li {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--space-2);
+		color: var(--text-body-dark);
+	}
+
+	.portada__datos strong {
+		color: var(--text-heading-dark);
+		font-weight: var(--fw-semibold);
+	}
+
+	.portada__datos :global(svg) {
+		flex: none;
+		margin-top: 2px;
+		color: var(--brand-primary-deep);
+	}
+
+	.portada__acciones {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-2);
+	}
+
+	.portada__nota {
+		max-width: var(--measure-cuerpo);
+		color: var(--text-soft-dark);
+		font-size: var(--type-meta-size);
+	}
+</style>

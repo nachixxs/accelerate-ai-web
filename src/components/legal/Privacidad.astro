@@ -9,6 +9,10 @@ import { MAIL } from '../../dominio.mjs';
 
 const mail = MAIL ?? '[MAIL]';
 const consulta = whatsappUrl('Hola, quiero consultar los datos míos que tienen.');
+const consultaAuditoria = whatsappUrl('Hola, vi la auditoría de la web y prefiero charlarlo por acá.');
+// #datos-auditoria es el texto largo del aviso de la auditoría (src/components/auditoria/AvisoPrivacidad.astro).
+// Si cambia algo de fondo, se sube PRIVACIDAD_VERSION (src/lib/auditoria/privacidad.ts): se guarda con cada lead.
+// No es #auditoria: ese id ya lo usa «La auditoría gratis» de Terminos.astro.
 ---
 
 <section class="parte" aria-labelledby="privacidad">
@@ -22,13 +26,19 @@ const consulta = whatsappUrl('Hola, quiero consultar los datos míos que tienen.
 	</p>
 
 	<h3 id="datos">Qué datos nos llegan</h3>
-	<p>Tus datos son la información que te identifica. Los únicos que nos llegan son los que nos mandás vos por WhatsApp:</p>
+	<p>
+		Tus datos son la información que te identifica. Los únicos que nos llegan son los que nos mandás vos: por WhatsApp
+		o, si hacés la auditoría, desde la web. Por WhatsApp nos llegan:
+	</p>
 	<ul>
 		<li>tu número de teléfono;</li>
 		<li>el nombre de tu perfil;</li>
 		<li>tu mensaje, que puede incluir las horas y la tarea que elegiste en la calculadora de la web.</li>
 	</ul>
-	<p>La web no tiene formularios ni nos manda nada por su cuenta: el mensaje sale de tu WhatsApp cuando vos lo enviás.</p>
+	<p>
+		Fuera de la auditoría, la web no nos manda nada por su cuenta: el mensaje sale de tu WhatsApp cuando vos lo enviás.
+		Lo que nos llega desde la auditoría está explicado en <a href="#datos-auditoria">La auditoría en la web</a>.
+	</p>
 	<p>Tus datos quedan guardados en nuestra lista de contactos (una base de datos), a cargo del responsable de arriba.</p>
 
 	<h3 id="finalidad">Para qué los usamos</h3>
@@ -45,6 +55,48 @@ const consulta = whatsappUrl('Hola, quiero consultar los datos míos que tienen.
 		para facturar. Cuando ya no los necesitamos, los borramos.
 	</p>
 
+	<h3 id="datos-auditoria">La auditoría en la web</h3>
+	<p>
+		La auditoría es un cuestionario corto en <a href="/auditoria">accelerate.com.ar/auditoria</a>. Al final te pedimos
+		unos datos para armarte el informe. Si tocás «Ver mi informe», nos llegan:
+	</p>
+	<ul>
+		<li>tus respuestas, incluida la pregunta abierta si la contestaste;</li>
+		<li>tu nombre, el de tu negocio y tu número de WhatsApp;</li>
+		<li>si aceptaste recibir novedades, y la versión de este texto que viste al aceptar;</li>
+		<li>
+			desde dónde llegaste a la web (por ejemplo, desde Instagram) y una marca si el cuestionario se contestó demasiado
+			rápido, que nos ayuda a separar los envíos automáticos;
+		</li>
+		<li>
+			un resumen irreversible de tu dirección IP y del día, que sirve para frenar envíos abusivos. La IP en sí no la
+			guardamos, y a partir del resumen no se puede recuperar.
+		</li>
+	</ul>
+	<p>
+		Los usamos para prepararte el informe, para escribirte por WhatsApp sobre tu auditoría y, con tus respuestas, para
+		ordenar a quién le escribimos primero. Si aceptaste recibir
+		novedades, también para mandarte novedades de <span translate="no">Accelerate.ar</span> por WhatsApp; podés retirar
+		ese permiso cuando quieras con un mensaje, y dejamos de mandarlas.
+	</p>
+	<p>
+		Dejar tus datos no es obligatorio. Sin ellos no podemos armarte el informe en la web, pero podés
+		<a href={consultaAuditoria} target="_blank" rel="noopener">escribirnos por WhatsApp<span class="solo-lector"> (abre WhatsApp)</span></a>
+		directo y lo charlamos. En la pregunta abierta no hace falta que pongas nombres ni datos de otras personas.
+	</p>
+	<p>
+		Los datos se guardan en una base de datos de Cloudflare, Inc., el mismo servicio que aloja la web, que los guarda
+		por cuenta nuestra. Sus servidores están fuera de la Argentina, así que tus datos se transfieren a otro país. Si
+		después nos mandás el mensaje que arma la auditoría, ese mensaje pasa por Meta, como contamos en
+		<a href="#whatsapp">WhatsApp y Meta</a>.
+	</p>
+	<p>
+		Los guardamos hasta 12&nbsp;meses después de la última vez que hablamos, o hasta que nos pidas la baja, lo que
+		pase primero. Si llegamos a trabajar juntos, vale lo de <a href="#plazo">Cuánto tiempo los guardamos</a>. Para
+		pedir acceso, corrección o baja, o para retirar el permiso de novedades, seguí los pasos de
+		<a href="#derechos">Tus derechos</a>.
+	</p>
+
 	<h3 id="whatsapp">WhatsApp y Meta</h3>
 	<p>
 		WhatsApp es un servicio de Meta Platforms, no nuestro. Cuando nos escribís, Meta procesa tus mensajes en
@@ -56,15 +108,19 @@ const consulta = whatsappUrl('Hola, quiero consultar los datos míos que tienen.
 		El servicio que aloja la web (Cloudflare Pages, de Cloudflare, Inc., con servidores fuera de la Argentina) registra datos técnicos de quien la visita, como la dirección IP. Los
 		registra por seguridad y para que la web funcione.
 	</p>
+	<p>
+		Para contar las visitas usamos Cloudflare Web Analytics, que no usa cookies ni guarda datos personales.
+	</p>
 
 	<h3 id="cookies">Cookies</h3>
 	<p>
 		Las cookies son archivos chicos que un sitio deja en tu navegador para reconocerte. La web no usa cookies, ni
-		almacenamiento local, ni analíticas, ni píxeles de seguimiento, así que no hay ningún aviso de cookies para aceptar.
+		almacenamiento local, ni píxeles de seguimiento, así que no hay ningún aviso de cookies para aceptar.
 	</p>
 	<p>
 		La fuente de letra se sirve desde la propia web, sin pedirla a otro servicio. La calculadora corre en tu navegador
-		y no guarda nada.
+		y no guarda nada. La auditoría guarda tu avance en el almacenamiento de la sesión del navegador (no es una cookie),
+		para que no pierdas lo que contestaste si se recarga la página. Se borra al cerrar la pestaña y no nos llega.
 	</p>
 
 	<h3 id="derechos">Tus derechos</h3>

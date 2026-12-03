@@ -13,6 +13,18 @@ const MODOS = ['movimiento', 'reducido', 'sin JS'];
 const PASOS_AXE = [0, 4, 5, 7];
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
+// Espera (hasta `ms`) a que el paso esté asentado: una sola frase opaca, la del paso, y la hora de la barra igual a la del reloj.
+const asentado = (pagina, ms) =>
+	pagina
+		.waitForFunction(() => {
+			const e = document.querySelector('[data-caso-escena]');
+			const opacas = (sel) => [...e.querySelectorAll(sel)].filter((el) => getComputedStyle(el).opacity === '1');
+			const frases = opacas('.reloj__frases > li');
+			const hora = (sel) => opacas(sel).map((el) => el.textContent.trim()).join('/');
+			return frases.length === 1 && frases[0].dataset.ver === e.dataset.paso && hora('.reloj__digitos > *') !== '' && hora('.reloj__digitos > *') === hora('.dia__hh');
+		}, null, { timeout: ms, polling: 100 })
+		.then(() => true, () => false);
+
 // Lo que se mide parado en un paso.
 const medirPaso = (pagina) =>
 	pagina.evaluate(() => {
@@ -111,12 +123,14 @@ async function revisarModo(navegador, url, width, modo) {
 	for (let i = 0; i < pasos; i++) {
 		await irA(i + 0.5);
 		await pagina.waitForTimeout(1200); // las transiciones más largas (cielo, giro del teléfono) duran 1 s
-		// En el runner de Linux el primer paso a veces sigue fundiendo: si algo no cerró, se espera y se mide otra vez.
-		let medida = await medirPaso(pagina);
-		if (!(medida.fraseDelPaso && medida.capaDelPaso && medida.relojes[0] === medida.relojes[1])) {
-			await pagina.waitForTimeout(1300);
-			medida = await medirPaso(pagina);
+		// En el runner de Linux el paso a veces no quedó asentado (sigue fundiendo o el script no recalculó): se espera a que
+		// la frase del paso esté a la vista y las dos horas coincidan; si no llega, un empujón de 1 px al scroll y otra espera.
+		// Después se mide igual que siempre: si nunca se asienta, el chequeo falla.
+		if (!(await asentado(pagina, 3000))) {
+			await pagina.evaluate(() => { scrollBy(0, 1); scrollBy(0, -1); });
+			await asentado(pagina, 3000);
 		}
+		const medida = await medirPaso(pagina);
 		medidas.push(medida);
 		if (modo === 'movimiento' && width !== 768 && PASOS_AXE.includes(i)) {
 			const r = await new AxeBuilder({ page: pagina }).include('#caso').withTags(TAGS).analyze();
@@ -153,15 +167,15 @@ async function revisarModo(navegador, url, width, modo) {
 	await pagina.waitForTimeout(1200);
 	const arrastrado = await estado();
 	await contexto.close();
-	const malos =(f) => medidas.flatMap((m, i) => (f(m) ? [] : [i])).join(',') || 'ninguno';
+	const malos = (f) => medidas.flatMap((m, i) => (f(m) ? [] : [i])).join(',') || 'ninguno';
 	const chequeos = [
 		[enIntro.marca && enIntro.opaca && enIntro.adentro && enIntro.pisa === 0, `${et}: la intro se ve al entrar en el escenario, entera y sin pisar el teléfono (${JSON.stringify(enIntro)})`],
 		[medidas.every((m, i) => m.paso === String(i)), `${et}: el scroll llega a los ${pasos} pasos (${medidas.map((m) => m.paso).join('')})`],
-		[medidas.every((m) => m.fraseDelPaso), `${et}: una sola frase a la vista y es la del paso (fallan: ${malos((m) => m.fraseDelPaso)})`],
+		[medidas.every((m) => m.fraseDelPaso), `${et}: una sola frase a la vista y es la del paso (fallan: ${malos((m) => m.fraseDelPaso)}${medidas.filter((m) => !m.fraseDelPaso).map((m) => ` · paso ${m.paso}: ${m.frases} frases`).join('')})`],
 		[medidas.every((m) => m.capaDelPaso), `${et}: en el teléfono se ven solo las pantallas del paso (fallan: ${malos((m) => m.capaDelPaso)})`],
 		[medidas.every((m) => m.entero && m.pisa === 0), `${et}: el teléfono entero en la ventana y sin pisar el texto (fallan: ${malos((m) => m.entero && m.pisa === 0)})`],
 		[medidas.every((m) => m.seguro), `${et}: la pantalla termina arriba del indicador de inicio (fallan: ${malos((m) => m.seguro)})`],
-		[medidas.every((m) => m.relojes[0] === m.relojes[1] && m.relojes[0] !== ''), `${et}: la hora de la barra de estado es la del reloj grande (fallan: ${malos((m) => m.relojes[0] === m.relojes[1])})`],
+		[medidas.every((m) => m.relojes[0] === m.relojes[1] && m.relojes[0] !== ''), `${et}: la hora de la barra de estado es la del reloj grande (fallan: ${malos((m) => m.relojes[0] === m.relojes[1])}${medidas.filter((m) => m.relojes[0] !== m.relojes[1]).map((m) => ` · paso ${m.paso}: «${m.relojes[0]}» vs «${m.relojes[1]}»`).join('')})`],
 		[medidas.every((m) => m.ancho === 0) && errores.length === 0, `${et}: sin scroll horizontal ni errores de consola (${errores.length ? errores.join(' | ') : 'ninguno'})`],
 	];
 	chequeos.push(
