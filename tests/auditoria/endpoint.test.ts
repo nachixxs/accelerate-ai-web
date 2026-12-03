@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { LIMITE_GLOBAL, LIMITE_POR_IP, MAX_CUERPO, hashIp, onRequest, onRequestPost } from '../../functions/api/auditoria';
+import { LIMITE_GLOBAL, LIMITE_POR_IP, MAX_CUERPO, esUnique, hashIp, ipParaHash, onRequest, onRequestPost } from '../../functions/api/auditoria';
 import type { Env } from '../../functions/api/auditoria';
 import { calcular } from '../../src/lib/auditoria/calculo';
 import { baseFalsa } from './d1-falso';
@@ -278,5 +278,135 @@ describe('POST /api/auditoria', () => {
 		const registrado = JSON.stringify(log.mock.calls);
 		expect(registrado).toContain('no such table');
 		for (const privado of ['Ana', 'Peluquería', '2617222711', '10.0.0.77']) expect(registrado).not.toContain(privado);
+	});
+
+	// Qué prueban los tests de concurrencia: el D1 falso (node:sqlite) ejecuta cada sentencia entera y de forma síncrona,
+	// igual que D1 con un INSERT ... SELECT. Con el código viejo (contar, `await`, insertar) estos mismos envíos en paralelo
+	// entraban todos; con el INSERT atómico no. Lo que NO prueban es D1 real (réplicas, latencia): eso es de D1.
+	it('envíos en paralelo desde una IP: entran 5 y el resto es 429 (sin carrera)', async () => {
+		const res = await Promise.all(Array.from({ length: 12 }, (_, i) => enviar(ej.envio({ id: uuid(), codigo: `${"ABCDEFGHJKMN"[i]}PPP2` }), { ip: '10.9.9.9' })));
+		expect(res.filter((r) => r.status === 200)).toHaveLength(LIMITE_POR_IP);
+		expect(res.filter((r) => r.status === 429)).toHaveLength(12 - LIMITE_POR_IP);
+		expect(db.filas()).toHaveLength(LIMITE_POR_IP);
+	});
+
+	it('envíos en paralelo de IPs distintas: el tope global también se respeta', async () => {
+		const hoy = new Date().toISOString();
+		const sql = `INSERT INTO leads (id, codigo, creado, rubro, rama, respuestas_json, version_calculo, horas_min, horas_max, estrellas, negocio, nombre, whatsapp_e164, privacidad_version, ip_hash)
+			VALUES (?, ?, ?, 'otro', 'general', '{}', 'x', 1, 2, 1, 'n', 'n', '5492617222711', 'v', ?)`;
+		for (let i = 0; i < LIMITE_GLOBAL - 2; i++) {
+			await db.prepare(sql).bind(`10000000-0000-4000-8000-${String(i).padStart(12, '0')}`, `X${String(i).padStart(4, '0')}`, hoy, `ip${i}`).run();
+		}
+		const res = await Promise.all(Array.from({ length: 6 }, (_, i) => enviar(ej.envio({ id: uuid(), codigo: `GGGG${i + 2}` }), { ip: `10.8.0.${i + 1}` })));
+		expect(res.filter((r) => r.status === 200)).toHaveLength(2);
+		expect(db.filas()).toHaveLength(LIMITE_GLOBAL);
+	});
+
+	it('el SQL cuenta por IP antes que el global (SQLite corta el AND y un 429 por IP no lee las filas del día)', async () => {
+		const vistos: string[] = [];
+		const espia = { ...db, prepare: (sql: string) => (vistos.push(sql), db.prepare(sql)) };
+		await enviar(ej.envio({ id: uuid() }), { ip: '10.0.0.1' }, { LEADS_DB: espia });
+		const insert = vistos.find((q) => q.startsWith('INSERT')) ?? '';
+		expect(insert.indexOf('ip_hash = ?')).toBeGreaterThan(-1);
+		expect(insert.indexOf('ip_hash = ?')).toBeLessThan(insert.lastIndexOf('SELECT COUNT(*) FROM leads WHERE creado'));
+	});
+
+	describe('IPv6 y el prefijo /64', () => {
+		it('ipParaHash: IPv4 igual, IPv6 a sus primeros 4 grupos con :: expandido', () => {
+			expect(ipParaHash('200.1.1.1')).toBe('200.1.1.1');
+			expect(ipParaHash('2001:db8:85a3:1:aaaa:bbbb:cccc:dddd')).toBe('2001:db8:85a3:1');
+			expect(ipParaHash('2001:0DB8:85a3:0001:0:0:0:1')).toBe('2001:db8:85a3:1');
+			expect(ipParaHash('2001:db8::1')).toBe('2001:db8:0:0');
+			expect(ipParaHash('2001:db8:1:2::9')).toBe('2001:db8:1:2');
+			expect(ipParaHash('::1')).toBe('0:0:0:0');
+			expect(ipParaHash('::ffff:200.1.2.3')).toBe('200.1.2.3');
+			expect(ipParaHash('basura::con::dos')).toBe('basura::con::dos');
+		});
+
+		it('seis direcciones de la misma /64: la sexta es 429', async () => {
+			for (let i = 0; i < LIMITE_POR_IP; i++) {
+				expect((await enviar(ej.envio({ id: uuid(), codigo: `AAAA${i + 2}` }), { ip: `2001:db8:1:2::${i + 1}` })).status).toBe(200);
+			}
+			expect((await enviar(ej.envio({ id: uuid(), codigo: 'BBBB2' }), { ip: '2001:db8:1:2:ffff:eeee:dddd:cccc' })).status).toBe(429);
+			// Otra /64 sigue pasando.
+			expect((await enviar(ej.envio({ id: uuid(), codigo: 'CCCC2' }), { ip: '2001:db8:1:3::1' })).status).toBe(200);
+		});
+	});
+
+	describe('cuerpo sin Content-Length', () => {
+		const conStream = (trozos: Uint8Array[], leidos: { n: number }): Request => {
+			const stream = new ReadableStream<Uint8Array>({
+				pull(c) {
+					const t = trozos[leidos.n++];
+					if (t) c.enqueue(t);
+					else c.close();
+				},
+			});
+			return new Request('https://accelerate.ar/api/auditoria', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: stream,
+				// @ts-expect-error `duplex` es parte de fetch en Node/Workers pero no de los tipos DOM
+				duplex: 'half',
+			});
+		};
+
+		it('un cuerpo chunked de más de 16 KB → 413, y deja de leer', async () => {
+			const leidos = { n: 0 };
+			const trozo = new TextEncoder().encode('x'.repeat(4096));
+			const request = conStream(Array.from({ length: 200 }, () => trozo), leidos);
+			expect(request.headers.get('content-length')).toBeNull();
+			const res = await onRequestPost({ request, env: { LEADS_DB: db } });
+			expect(res.status).toBe(413);
+			expect(leidos.n).toBeLessThan(20); // 200 trozos de 4 KB = 800 KB; cortó pasados los 16 KB
+			expect(db.filas()).toHaveLength(0);
+		});
+
+		it('un cuerpo chunked chico y válido se acepta', async () => {
+			const bytes = new TextEncoder().encode(JSON.stringify(ej.envio({ id: uuid() })));
+			const mitad = Math.floor(bytes.length / 2);
+			const res = await onRequestPost({ request: conStream([bytes.slice(0, mitad), bytes.slice(mitad)], { n: 0 }), env: { LEADS_DB: db } });
+			expect(res.status).toBe(200);
+		});
+	});
+
+	describe('errores de la base', () => {
+		it('esUnique solo reconoce el choque del código', () => {
+			expect(esUnique(new Error('D1_ERROR: UNIQUE constraint failed: leads.codigo: SQLITE_CONSTRAINT'))).toBe(true);
+			expect(esUnique(new Error('UNIQUE constraint failed: leads.id'))).toBe(false);
+			expect(esUnique(new Error('CHECK constraint failed: estrellas BETWEEN 1 AND 5'))).toBe(false);
+			expect(esUnique(new Error('NOT NULL constraint failed: leads.nombre'))).toBe(false);
+		});
+
+		it('un CHECK roto es 500 y no se reintenta', async () => {
+			vi.spyOn(console, 'error').mockImplementation(() => {});
+			let inserts = 0;
+			const rota = {
+				prepare: (sql: string) => {
+					const real = db.prepare(sql);
+					if (!sql.startsWith('INSERT')) return real;
+					inserts++;
+					return { ...real, bind: () => ({ ...real, run: async () => { throw new Error('CHECK constraint failed: estrellas BETWEEN 1 AND 5'); } }) };
+				},
+			};
+			const res = await enviar(ej.envio({ id: uuid() }), {}, { LEADS_DB: rota });
+			expect(res.status).toBe(500);
+			expect(inserts).toBe(1);
+		});
+
+		it('un choque de código reintenta con otro código (otro id, mismo código)', async () => {
+			await enviar(ej.envio({ id: uuid(), codigo: 'K7M2Q' }), { ip: '10.0.0.3' });
+			const res = await enviar(ej.envio({ id: uuid(), codigo: 'K7M2Q' }), { ip: '10.0.0.4' });
+			expect(res.status).toBe(200);
+		});
+	});
+
+	it('sin IP_SALT sigue andando y avisa una sola vez, sin datos personales', async () => {
+		const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		await enviar(ej.envio({ id: uuid(), codigo: 'AAAA2' }), { ip: '10.7.7.7' });
+		await enviar(ej.envio({ id: uuid(), codigo: 'AAAA3' }), { ip: '10.7.7.7' });
+		expect(db.filas()).toHaveLength(2);
+		expect(aviso.mock.calls.length).toBeLessThanOrEqual(1);
+		expect(JSON.stringify(aviso.mock.calls)).not.toContain('10.7.7.7');
 	});
 });

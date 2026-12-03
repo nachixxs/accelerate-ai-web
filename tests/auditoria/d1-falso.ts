@@ -23,8 +23,8 @@ export function baseFalsa(): BaseFalsa {
 			return fila ? ({ ...fila } as T) : null;
 		},
 		run: async () => {
-			db.prepare(sql).run(...(valores as never[]));
-			return { success: true };
+			const r = db.prepare(sql).run(...(valores as never[])) as { changes: number | bigint };
+			return { success: true, meta: { changes: Number(r.changes) } };
 		},
 		all: async <T>() => ({ results: db.prepare(sql).all(...(valores as never[])).map((f) => ({ ...f }) as T) }),
 	});

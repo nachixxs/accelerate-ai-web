@@ -2,12 +2,13 @@
 // Pages compila `functions/` solo en el build de Git. Corre en un Worker: nada de Node.
 //
 // Qué hace, en orden:
-//  1. Solo POST, JSON, hasta 16 KB.
+//  1. Solo POST, JSON, hasta 16 KB (también sin Content-Length: se lee el stream y se corta).
 //  2. Honeypot (`web` lleno): responde ok sin guardar, para que el bot no sepa que lo descartamos.
 //  3. `validarEnvio`: lo que no cierra es 400 `invalido`.
 //  4. Sin `LEADS_DB` (la base todavía no está creada o enlazada): 503 `sin-almacen`. El lead igual viaja por WhatsApp.
 //  5. Idempotencia por `id`: un reintento devuelve el mismo código sin duplicar ni gastar cupo.
-//  6. Límites: 5 por IP por día y 300 en total por día (UTC). La IP nunca se guarda: va un hash con la fecha.
+//  6. Límites: 5 por IP por día y 300 en total por día (UTC), aplicados DENTRO del INSERT (atómico, sin carrera).
+//     La IP nunca se guarda: va un hash con la fecha (IPv6: solo el prefijo /64).
 //  7. Las horas y las estrellas las calcula ACÁ con el núcleo; lo que mande el navegador se ignora.
 //  8. `ms < 8000` se guarda con `sospechoso = 1` (no se descarta: puede ser Colo probando rápido).
 import { VERSION_CALCULO, calcular } from '../../src/lib/auditoria/calculo';
@@ -20,6 +21,7 @@ import type { RespuestaEnvio } from '../../src/lib/auditoria/tipos';
 export interface D1Sentencia {
 	bind(...valores: unknown[]): D1Sentencia;
 	first<T = Record<string, unknown>>(): Promise<T | null>;
+	/** D1 devuelve `{ success, meta: { changes, ... } }`; `changes` es lo que usa el INSERT con límites. */
 	run(): Promise<unknown>;
 	all<T = Record<string, unknown>>(): Promise<{ results: T[] }>;
 }
@@ -28,7 +30,7 @@ export interface D1Base {
 }
 export interface Env {
 	LEADS_DB?: D1Base;
-	/** Opcional: un secreto que se mezcla en el hash de la IP (más difícil de revertir). */
+	/** Un secreto que se mezcla en el hash de la IP (más difícil de revertir). Si falta, anda igual y avisa una vez. */
 	IP_SALT?: string;
 }
 interface Evento {
@@ -55,18 +57,96 @@ export async function hashIp(ip: string, dia: string, sal = ''): Promise<string>
 	return Array.from(h.slice(0, 8), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+/**
+ * Lo que se hashea de la IP. IPv4 va entera; IPv6 solo el prefijo /64 (los primeros 4 grupos, con `::` expandido):
+ * una sola /64 tiene 2^64 direcciones y haría inútil el límite por IP. IPv4 mapeada (`::ffff:a.b.c.d`) cuenta como IPv4.
+ * Lo que no se pueda interpretar se devuelve tal cual.
+ */
+export function ipParaHash(ip: string): string {
+	if (!ip.includes(':')) return ip;
+	const partes = ip.toLowerCase().split('::');
+	if (partes.length > 2) return ip;
+	const lista = (t: string | undefined): string[] => (t ? t.split(':') : []);
+	const cabeza = lista(partes[0]);
+	const cola = lista(partes[1]);
+	// IPv4 incrustada al final (a.b.c.d) → dos grupos hex.
+	const fin = partes.length === 2 ? cola : cabeza;
+	const ultimo = fin.at(-1);
+	if (ultimo?.includes('.')) {
+		const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(ultimo);
+		if (!m) return ip;
+		const [a, b, c, d] = m.slice(1).map(Number);
+		fin.splice(-1, 1, ((a << 8) | b).toString(16), ((c << 8) | d).toString(16));
+	}
+	let grupos: string[];
+	if (partes.length === 2) {
+		const faltan = 8 - cabeza.length - cola.length;
+		if (faltan < 1) return ip;
+		grupos = [...cabeza, ...Array<string>(faltan).fill('0'), ...cola];
+	} else grupos = cabeza;
+	if (grupos.length !== 8) return ip;
+	const num = grupos.map((x) => (/^[0-9a-f]{1,4}$/.test(x) ? Number.parseInt(x, 16) : Number.NaN));
+	if (num.some(Number.isNaN)) return ip;
+	if (num.slice(0, 5).every((n) => n === 0) && num[5] === 0xffff) return `${num[6] >> 8}.${num[6] & 255}.${num[7] >> 8}.${num[7] & 255}`;
+	return num
+		.slice(0, 4)
+		.map((n) => n.toString(16))
+		.join(':');
+}
+
+// Un solo INSERT que cuenta y guarda a la vez: D1 lo ejecuta como una sentencia, así que dos envíos en paralelo no pueden
+// colarse entre el conteo y el guardado. El conteo por IP (barato, con índice) va antes que el global: SQLite evalúa el AND
+// de izquierda a derecha y corta, así que un 429 por IP no llega a leer las filas del día. Sin filas cambiadas es 429.
+// Parámetros: los 18 de la fila, y después ip_hash, desde, LIMITE_POR_IP, desde, LIMITE_GLOBAL.
 const SQL_INSERT = `INSERT INTO leads (id, codigo, creado, origen, rubro, rama, respuestas_json, version_calculo, horas_min, horas_max,
 	estrellas, negocio, nombre, whatsapp_e164, novedades, privacidad_version, sospechoso, ip_hash)
-	VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+	SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+	WHERE (SELECT COUNT(*) FROM leads WHERE ip_hash = ? AND creado >= ?) < ?
+	AND (SELECT COUNT(*) FROM leads WHERE creado >= ?) < ?`;
 
-async function contar(db: D1Base, sql: string, valor: string): Promise<number> {
-	const fila = await db.prepare(sql).bind(valor).first<{ n: number }>();
-	return fila?.n ?? 0;
+function cambios(r: unknown): number {
+	const n = (r as { meta?: { changes?: number } } | null)?.meta?.changes;
+	return typeof n === 'number' ? n : 1;
 }
 
-function esUnique(e: unknown): boolean {
-	return /UNIQUE|constraint/i.test(e instanceof Error ? e.message : String(e));
+function mensaje(e: unknown): string {
+	return e instanceof Error ? e.message : String(e);
 }
+/** Solo el choque del código (5 caracteres). Un CHECK o NOT NULL roto es un bug y tiene que salir como 500, no reintentarse. */
+export function esUnique(e: unknown): boolean {
+	return /UNIQUE constraint failed: leads\.codigo\b/.test(mensaje(e));
+}
+/** El choque del id: otro envío con el mismo UUID entró justo antes (es un repetido). */
+function esUniqueId(e: unknown): boolean {
+	return /UNIQUE constraint failed: leads\.id\b/.test(mensaje(e));
+}
+
+/** Lee el cuerpo como mucho hasta MAX_CUERPO bytes (también sin Content-Length). `null` si se pasa: corta el stream sin leer el resto. */
+async function leerCuerpo(request: Request): Promise<string | null> {
+	if (!request.body) return '';
+	const lector = request.body.getReader();
+	const trozos: Uint8Array[] = [];
+	let total = 0;
+	for (;;) {
+		const { done, value } = await lector.read();
+		if (done) break;
+		total += value.byteLength;
+		if (total > MAX_CUERPO) {
+			await lector.cancel().catch(() => {});
+			return null;
+		}
+		trozos.push(value);
+	}
+	const todo = new Uint8Array(total);
+	let pos = 0;
+	for (const t of trozos) {
+		todo.set(t, pos);
+		pos += t.byteLength;
+	}
+	return new TextDecoder().decode(todo);
+}
+
+let avisoSalVisto = false;
 
 export const onRequestPost = async ({ request, env }: Evento): Promise<Response> => {
 	try {
@@ -76,8 +156,8 @@ export const onRequestPost = async ({ request, env }: Evento): Promise<Response>
 		}
 		const declarado = Number(request.headers.get('content-length') ?? 0);
 		if (declarado > MAX_CUERPO) return responder(413, { ok: false, error: 'invalido' });
-		const texto = await request.text();
-		if (new TextEncoder().encode(texto).length > MAX_CUERPO) return responder(413, { ok: false, error: 'invalido' });
+		const texto = await leerCuerpo(request);
+		if (texto === null) return responder(413, { ok: false, error: 'invalido' });
 		let cuerpo: unknown;
 		try {
 			cuerpo = JSON.parse(texto);
@@ -106,14 +186,15 @@ export const onRequestPost = async ({ request, env }: Evento): Promise<Response>
 		const previo = await db.prepare('SELECT codigo FROM leads WHERE id = ?').bind(envio.id).first<{ codigo: string }>();
 		if (previo) return responder(200, { ok: true, codigo: previo.codigo, repetido: true });
 
-		// 6. Límites. Hay una carrera chica entre contar y guardar (dos envíos a la vez pueden pasarse por uno): no importa a esta escala.
+		// 6. Límites: los aplica el INSERT del paso 8 (atómico). Acá solo se prepara el hash de la IP.
 		const ahora = new Date();
 		const dia = ahora.toISOString().slice(0, 10);
-		const ipHash = await hashIp(request.headers.get('CF-Connecting-IP') ?? 'sin-ip', dia, env.IP_SALT ?? '');
-		if ((await contar(db, 'SELECT COUNT(*) AS n FROM leads WHERE ip_hash = ?', ipHash)) >= LIMITE_POR_IP) return responder(429, { ok: false, error: 'limite' });
-		if ((await contar(db, 'SELECT COUNT(*) AS n FROM leads WHERE creado >= ?', `${dia}T00:00:00.000Z`)) >= LIMITE_GLOBAL) {
-			return responder(429, { ok: false, error: 'limite' });
+		const desde = `${dia}T00:00:00.000Z`;
+		if (!env.IP_SALT && !avisoSalVisto) {
+			avisoSalVisto = true;
+			console.warn('auditoria: IP_SALT vacío, el hash de la IP va sin sal');
 		}
+		const ipHash = await hashIp(ipParaHash(request.headers.get('CF-Connecting-IP') ?? 'sin-ip'), dia, env.IP_SALT ?? '');
 
 		// 7. Horas y estrellas: las pone el servidor
 		const informe = calcular(envio.respuestas);
@@ -125,7 +206,7 @@ export const onRequestPost = async ({ request, env }: Evento): Promise<Response>
 		let codigo = envio.codigo;
 		for (let intento = 0; intento < 4; intento++) {
 			try {
-				await db
+				const r = await db
 					.prepare(SQL_INSERT)
 					.bind(
 						envio.id,
@@ -146,14 +227,21 @@ export const onRequestPost = async ({ request, env }: Evento): Promise<Response>
 						envio.privacidad,
 						envio.ms < MS_SOSPECHOSO ? 1 : 0,
 						ipHash,
+						ipHash,
+						desde,
+						LIMITE_POR_IP,
+						desde,
+						LIMITE_GLOBAL,
 					)
 					.run();
+				if (cambios(r) === 0) return responder(429, { ok: false, error: 'limite' });
 				return responder(200, { ok: true, codigo });
 			} catch (e) {
-				if (!esUnique(e)) throw e;
+				if (!esUnique(e) && !esUniqueId(e)) throw e;
 				// ¿Se coló otro envío con el mismo id justo ahora? Entonces es un repetido.
 				const ya = await db.prepare('SELECT codigo FROM leads WHERE id = ?').bind(envio.id).first<{ codigo: string }>();
 				if (ya) return responder(200, { ok: true, codigo: ya.codigo, repetido: true });
+				if (esUniqueId(e)) throw e;
 				codigo = nuevoCodigo();
 			}
 		}
