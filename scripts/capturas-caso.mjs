@@ -176,6 +176,18 @@ async function revisarModo(navegador, url, width, modo) {
 			axe.push(`${i}:${r.violations.length ? r.violations.map((v) => `${v.id}x${v.nodes.length}`).join('+') : 0}`);
 		}
 	}
+	// Desde la noche (paso 7), volver de golpe hasta que la escena asoma por abajo de la ventana: a los 4 cuadros ya está
+	// la intro, con el cielo de día, sin restos del paso 7 a medio fundir (Nacho los vio en su iPhone al subir rápido).
+	const restos = await pagina.evaluate(async () => {
+		const e = document.querySelector('[data-caso-escena]');
+		scrollTo({ top: e.getBoundingClientRect().top + scrollY - innerHeight * 0.5, behavior: 'instant' });
+		for (let k = 0; k < 4; k++) await new Promise(requestAnimationFrame);
+		const op = (s) => +getComputedStyle(e.querySelector(s)).opacity;
+		const cv = document.createElement('canvas').getContext('2d');
+		cv.fillStyle = getComputedStyle(e.querySelector('.dia__cielo')).backgroundColor;
+		cv.fillRect(0, 0, 1, 1);
+		return { suelta: e.hasAttribute('data-suelta'), reloj: op('.reloj'), intro: op('.dia__intro'), cielo: [...cv.getImageData(0, 0, 1, 1).data].slice(0, 3).join(' ') };
+	});
 	// WebKit (Safari) se caía con la transición de filter en las capas del teléfono (bisección en la CI, 03/12): ninguna
 	// pieza del teléfono anima filter (ni `all`, que lo incluye).
 	const conFilter = await pagina.evaluate(() => [...document.querySelectorAll('[data-caso-escena] .iph *')]
@@ -227,6 +239,7 @@ async function revisarModo(navegador, url, width, modo) {
 		[medidas.every((m) => m.seguro), `${et}: la pantalla termina arriba del indicador de inicio (fallan: ${malos((m) => m.seguro)})`],
 		[medidas.every((m) => m.relojes[0] === m.relojes[1] && m.relojes[0] !== ''), `${et}: la hora de la barra de estado es la del reloj grande (fallan: ${malos((m) => m.relojes[0] === m.relojes[1])}${medidas.filter((m) => m.relojes[0] !== m.relojes[1]).map((m) => ` · paso ${m.paso}: «${m.relojes[0]}» vs «${m.relojes[1]}»`).join('')})`],
 		[cambios.every((c) => c.textos <= 1), `${et}: al cambiar de paso, el texto que sale se va antes de que entre el nuevo (nunca dos con opacidad > 0,1; fallan: ${cambios.filter((c) => c.textos > 1).map((c) => `${c.de}→${c.a}: ${c.textos} en ${c.donde}`).join(' · ') || 'ninguno'})`],
+		[restos.suelta && restos.reloj === 0 && restos.intro === 1 && restos.cielo === '255 255 255', `${et}: al volver rápido desde la noche, la escena asoma ya en la intro y de día, sin restos (${JSON.stringify(restos)})`],
 		[conFilter.length === 0, `${et}: ninguna pieza del teléfono tiene transición de filter, que tiraba WebKit (${conFilter.join(' · ') || 'ninguna'})`],
 		[cambios.every((c) => !c.fantasma), `${et}: al cambiar de paso, una pantalla por vez en el teléfono (ninguna a medio fundir sobre otra; fallan: ${cambios.filter((c) => c.fantasma).map((c) => `${c.de}→${c.a} ${c.fantasma}`).join(' · ') || 'ninguno'})`],
 		[medidas.every((m) => m.ancho === 0) && errores.length === 0, `${et}: sin scroll horizontal ni errores de consola (${errores.length ? errores.join(' | ') : 'ninguno'})`],
