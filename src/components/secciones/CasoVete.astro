@@ -20,20 +20,21 @@ const porPaso = dia
 // Desde la mitad de la noche, el texto pasa a claro (contraste AA sobre el cielo oscuro).
 const deNoche = dia.flatMap((d, i) => (d.noche >= 0.5 ? [`[data-paso="${i}"]`] : [])).join(',');
 const oscuro = `.dia.escena--viva:is(${deNoche}){--dia-titulo:var(--text-heading-light);--dia-suave:var(--text-muted-light);--dia-riel:var(--borde-oscuro-fuerte);--dia-acento:var(--acento);--dia-acento-texto:var(--acento);--dia-fondo:var(--surface-dark)}.dia.escena--viva:is(${deNoche}) .iph{--iph-tinta:var(--texto-sobre-oscuro)}`;
-const tam = '(min-width: 1024px) 340px, 64vw';
+const tam = '(min-width: 1024px) 300px, 64vw';
 ---
 
 <section id="caso" class="seccion caso-dia" aria-labelledby="caso-titulo">
-	<Cabeza />
-
 	<Fragment set:html={`<style>${porPaso}${oscuro}</style>`} />
-	<Escena pasos={dia.length} alto={70} class="dia" etiqueta="Un día de Lucio en la veterinaria, de la mañana a la noche">
+	<Escena pasos={dia.length} intro={0.6} alto={58} class="dia" etiqueta="Un día de Lucio en la veterinaria, de la mañana a la noche">
 		<div class="dia__cielo" aria-hidden="true">
 			<span class="dia__estrellas"></span>
 			<span class="dia__luz"></span>
 		</div>
 		<div class="contenedor dia__grilla">
-			<Reloj />
+			<div class="dia__texto">
+				<Cabeza class="dia__intro" />
+				<Reloj />
+			</div>
 
 			<div class="dia__tel">
 				<Iphone>
@@ -75,9 +76,35 @@ const tam = '(min-width: 1024px) 340px, 64vw';
 		background: var(--surface-page);
 	}
 
-	/* --- La escena --- */
-	:global(.dia) {
-		margin-top: var(--space-5);
+	/* La escena arranca con la sección: la intro va adentro, en la columna del texto (sin blanco arriba). */
+	.caso-dia {
+		padding-top: 0;
+	}
+
+	.dia__texto {
+		display: grid;
+		gap: var(--space-4);
+		width: 100%;
+		max-width: 520px;
+	}
+
+	/* Viva: la intro y el reloj comparten el lugar. La intro se ve mientras la escena está en data-en-intro y se funde
+	   con el primer paso; visibility saca de la tabulación lo que no se ve (el riel es un control). */
+	:global(.dia.escena--viva) .dia__texto {
+		align-items: center;
+	}
+
+	:global(.dia.escena--viva) .dia__texto > :global(*) {
+		grid-area: 1 / 1;
+		transition: opacity 0.38s ease-out, transform 0.5s var(--curva-salida), visibility 0s;
+	}
+
+	:global(.dia.escena--viva[data-en-intro]) .dia__texto > :global(.reloj),
+	:global(.dia.escena--viva:not([data-en-intro])) .dia__texto > :global(.dia__intro) {
+		opacity: 0;
+		visibility: hidden;
+		pointer-events: none;
+		transition: opacity 0.38s ease-out, transform 0.5s var(--curva-salida), visibility 0s 0.38s;
 	}
 
 	/* El cielo: del blanco de la página al azul de la noche, paso a paso (--noche, de 0 a 1). */
@@ -167,6 +194,14 @@ const tam = '(min-width: 1024px) 340px, 64vw';
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
+		:global(.dia.escena--viva:not([data-en-intro])) .dia__texto > :global(.dia__intro) {
+			transform: translateY(-24px);
+		}
+
+		:global(.dia.escena--viva[data-en-intro]) .dia__texto > :global(.reloj) {
+			transform: translateY(24px);
+		}
+
 		.dia__luz {
 			transition: transform 1.4s var(--curva-salida);
 		}
@@ -185,7 +220,7 @@ const tam = '(min-width: 1024px) 340px, 64vw';
 		}
 
 		:global(.dia.escena--viva) .dia__tel :global(.iph) {
-			--iph-ancho: min(340px, calc((100svh - 64px - 96px) / 2.1));
+			--iph-ancho: min(300px, calc((100svh - 64px - 160px) / 2.1));
 		}
 
 		.dia__grilla {

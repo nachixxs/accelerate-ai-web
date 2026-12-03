@@ -79,19 +79,38 @@ async function revisarModo(navegador, url, width, modo) {
 		];
 	}
 
-	const pasos = await pagina.evaluate(() => +document.querySelector('[data-caso-escena]').dataset.pasos);
+	const { pasos, intro } = await pagina.evaluate(() => {
+		const e = document.querySelector('[data-caso-escena]');
+		return { pasos: +e.dataset.pasos, intro: +(e.dataset.intro ?? 0) };
+	});
+	// Lleva el scroll a una posición de la pista medida en pasos (la intro va antes del paso 0).
+	const irA = (enPasos) =>
+		pagina.evaluate(([f]) => {
+			const e = document.querySelector('[data-caso-escena]');
+			scrollTo({ top: e.getBoundingClientRect().top + scrollY + (e.offsetHeight - innerHeight) * f, behavior: 'instant' });
+		}, [(intro + enPasos) / (pasos + intro)]);
+
+	// La intro (la pastilla, el título y la frase) se ve al entrar en el escenario, entera y sin pisar el teléfono.
+	await irA(-intro / 2);
+	await pagina.waitForTimeout(1200);
+	const enIntro = await pagina.evaluate(() => {
+		const e = document.querySelector('[data-caso-escena]');
+		const i = e.querySelector('.dia__intro');
+		const a = i.getBoundingClientRect();
+		const t = e.querySelector('.iph').getBoundingClientRect();
+		const pisa = Math.max(0, Math.min(a.right, t.right) - Math.max(a.left, t.left)) * Math.max(0, Math.min(a.bottom, t.bottom) - Math.max(a.top, t.top));
+		return { marca: e.hasAttribute('data-en-intro'), opaca: getComputedStyle(i).opacity === '1' && getComputedStyle(e.querySelector('.reloj')).opacity === '0', adentro: a.top >= 64 && a.bottom <= innerHeight && t.bottom <= innerHeight + 8, pisa: Math.round(pisa) };
+	});
+
 	const medidas = [];
 	const axe = [];
 	for (let i = 0; i < pasos; i++) {
-		await pagina.evaluate((f) => {
-			const e = document.querySelector('[data-caso-escena]');
-			scrollTo({ top: e.getBoundingClientRect().top + scrollY + (e.offsetHeight - innerHeight) * f, behavior: 'instant' });
-		}, (i + 0.5) / pasos);
-		await pagina.waitForTimeout(1400); // las transiciones más largas (cielo, giro del teléfono) duran 1,2 s
-		// En el runner de Linux el primer paso a veces sigue fundiendo a los 1,4 s: si algo no cerró, se espera y se mide otra vez.
+		await irA(i + 0.5);
+		await pagina.waitForTimeout(1200); // las transiciones más largas (cielo, giro del teléfono) duran 1 s
+		// En el runner de Linux el primer paso a veces sigue fundiendo: si algo no cerró, se espera y se mide otra vez.
 		let medida = await medirPaso(pagina);
 		if (!(medida.fraseDelPaso && medida.capaDelPaso && medida.relojes[0] === medida.relojes[1])) {
-			await pagina.waitForTimeout(1500);
+			await pagina.waitForTimeout(1300);
 			medida = await medirPaso(pagina);
 		}
 		medidas.push(medida);
@@ -103,6 +122,7 @@ async function revisarModo(navegador, url, width, modo) {
 	await contexto.close();
 	const malos = (f) => medidas.flatMap((m, i) => (f(m) ? [] : [i])).join(',') || 'ninguno';
 	const chequeos = [
+		[enIntro.marca && enIntro.opaca && enIntro.adentro && enIntro.pisa === 0, `${et}: la intro se ve al entrar en el escenario, entera y sin pisar el teléfono (${JSON.stringify(enIntro)})`],
 		[medidas.every((m, i) => m.paso === String(i)), `${et}: el scroll llega a los ${pasos} pasos (${medidas.map((m) => m.paso).join('')})`],
 		[medidas.every((m) => m.fraseDelPaso), `${et}: una sola frase a la vista y es la del paso (fallan: ${malos((m) => m.fraseDelPaso)})`],
 		[medidas.every((m) => m.capaDelPaso), `${et}: en el teléfono se ven solo las pantallas del paso (fallan: ${malos((m) => m.capaDelPaso)})`],
