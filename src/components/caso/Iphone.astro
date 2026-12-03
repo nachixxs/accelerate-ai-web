@@ -1,0 +1,161 @@
+---
+// Un teléfono de diseño actual dibujado en CSS (sin logo ni imágenes de Apple): canto de metal fino, bisel negro
+// parejo, pantalla de 402x874 con esquinas grandes, isla, barra de estado, indicador de inicio y botones laterales
+// (acción, volumen, encendido y el control de cámara). El ancho lo da --iph-ancho desde afuera; todo lo de adentro de
+// la pantalla se mide en cqi (el ancho de la pantalla), así escala solo. Las pantallas van en el slot como capas
+// (caso/Capa.astro); la hora de la barra de estado, en el slot "hora". --iph-tinta pinta la barra y el indicador.
+interface Props {
+	class?: string;
+}
+const { class: clase } = Astro.props;
+---
+
+<div class:list={['iph', clase]}>
+	<span class="iph__btn iph__btn--accion" aria-hidden="true"></span>
+	<span class="iph__btn iph__btn--sube" aria-hidden="true"></span>
+	<span class="iph__btn iph__btn--baja" aria-hidden="true"></span>
+	<span class="iph__btn iph__btn--lado" aria-hidden="true"></span>
+	<span class="iph__btn iph__btn--camara" aria-hidden="true"></span>
+	<div class="iph__canto">
+		<div class="iph__bisel">
+			<div class="iph__pantalla">
+				<slot />
+				<div class="iph__barra" aria-hidden="true">
+					<span class="iph__hora"><slot name="hora">9:41</slot></span>
+					<svg class="iph__iconos" viewBox="0 0 68 12" fill="currentColor">
+						<rect x="0" y="8" width="3" height="4" rx="1" /><rect x="4.5" y="6" width="3" height="6" rx="1" />
+						<rect x="9" y="3.5" width="3" height="8.5" rx="1" /><rect x="13.5" y="1" width="3" height="11" rx="1" />
+						<path d="M30 3.2a10.5 10.5 0 0 1 7.6 3.2l1.3-1.4A12.4 12.4 0 0 0 30 1.3a12.4 12.4 0 0 0-8.9 3.7l1.3 1.4A10.5 10.5 0 0 1 30 3.2Zm0 3.8a6.6 6.6 0 0 1 4.8 2l1.3-1.4a8.5 8.5 0 0 0-12.2 0l1.3 1.4A6.6 6.6 0 0 1 30 7Zm0 3.8c.8 0 1.5.3 2 .8L30 13l-2-1.4c.5-.5 1.2-.8 2-.8Z" />
+						<rect x="44.5" y="1" width="20" height="10.5" rx="3" fill="none" stroke="currentColor" stroke-opacity="0.4" />
+						<rect x="46.5" y="3" width="14" height="6.5" rx="1.5" /><path d="M66 4.3v3.9a2 2 0 0 0 0-3.9Z" fill-opacity="0.4" />
+					</svg>
+				</div>
+				<span class="iph__isla" aria-hidden="true"></span>
+				<span class="iph__inicio" aria-hidden="true"></span>
+			</div>
+		</div>
+	</div>
+</div>
+
+<style>
+	.iph {
+		--canto: linear-gradient(135deg, var(--borde-oscuro-fuerte), var(--fondo-oscuro-tarjeta) 22%, var(--fondo-oscuro-hover) 48%, var(--fondo-oscuro-tarjeta) 74%, var(--borde-oscuro-fuerte));
+		position: relative;
+		width: var(--iph-ancho, 280px);
+		max-width: 100%;
+	}
+
+	/* Canto de metal: 0,9 % del ancho, con el filo de luz arriba y la sombra de la marca. */
+	.iph__canto {
+		padding: 0.9%;
+		border-radius: 16% / 7.4%;
+		background: var(--canto);
+		box-shadow:
+			inset 0 1px 0 rgb(var(--filo-luz) / 0.35),
+			inset 0 -1px 0 rgb(var(--filo-luz) / 0.12),
+			var(--iph-sombra, var(--shadow-card));
+	}
+
+	.iph__bisel {
+		padding: 2.2%;
+		border-radius: 15.2% / 7%;
+		background: var(--fondo-oscuro);
+	}
+
+	.iph__pantalla {
+		container-type: inline-size;
+		position: relative;
+		overflow: hidden;
+		aspect-ratio: 402 / 874;
+		border-radius: 13.7% / 6.3%;
+		background: var(--iph-fondo, var(--fondo-oscuro));
+		color: var(--iph-tinta, var(--texto-fuerte));
+		isolation: isolate;
+	}
+
+	.iph__barra {
+		position: absolute;
+		inset: 0 0 auto;
+		z-index: 2;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: 12.4cqi;
+		padding-inline: 9.5cqi 7cqi;
+		font-size: 4.1cqi;
+		font-weight: var(--fw-semibold);
+		font-variant-numeric: tabular-nums;
+		letter-spacing: -0.01em;
+		line-height: 1;
+		transition: color 0.6s ease;
+	}
+
+	.iph__hora {
+		display: grid;
+		min-width: 11cqi;
+	}
+
+	.iph__iconos {
+		width: 17cqi;
+		height: auto;
+	}
+
+	/* La isla: 31 % del ancho, separada de arriba lo mismo que de los costados de la barra. */
+	.iph__isla {
+		position: absolute;
+		top: 2.8cqi;
+		left: 50%;
+		z-index: 3;
+		width: 31cqi;
+		height: 9.2cqi;
+		border-radius: var(--radius-pill);
+		background: var(--fondo-oscuro);
+		translate: -50% 0;
+	}
+
+	/* El lente, a la derecha de la isla: apenas un brillo. */
+	.iph__isla::after {
+		content: '';
+		position: absolute;
+		top: 50%;
+		right: 2.6cqi;
+		width: 3.4cqi;
+		aspect-ratio: 1;
+		border-radius: 50%;
+		background: radial-gradient(circle at 35% 35%, var(--fondo-oscuro-hover), var(--fondo-oscuro) 70%);
+		translate: 0 -50%;
+	}
+
+	.iph__inicio {
+		position: absolute;
+		bottom: 2cqi;
+		left: 50%;
+		z-index: 2;
+		width: 34cqi;
+		height: 1.3cqi;
+		border-radius: var(--radius-pill);
+		background: currentColor;
+		translate: -50% 0;
+		transition: background-color 0.6s ease;
+	}
+
+	/* Botones: asoman 0,8 % del ancho; posición y largo en % del alto. */
+	.iph__btn {
+		position: absolute;
+		width: 1.4%;
+		border-radius: 2px;
+		background: var(--canto);
+	}
+
+	.iph__btn--accion { left: -0.8%; top: 16.5%; height: 4.6%; }
+	.iph__btn--sube { left: -0.8%; top: 24%; height: 8%; }
+	.iph__btn--baja { left: -0.8%; top: 34%; height: 8%; }
+	.iph__btn--lado { right: -0.8%; top: 26%; height: 12%; }
+	.iph__btn--camara { right: -0.6%; top: 58%; height: 6.5%; width: 1.1%; }
+
+	@media (forced-colors: active) {
+		.iph__canto {
+			border: 1px solid CanvasText;
+		}
+	}
+</style>

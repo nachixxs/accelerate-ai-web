@@ -1,0 +1,42 @@
+---
+// La pista de una escena del caso: alta, con el escenario sticky adentro, para que el scroll avance los pasos
+// (scripts/caso-escena.ts marca data-paso y el data-estado de cada pieza con data-ver). Sin JS no se estira ni se
+// fija: la mecánica que la usa se ve completa, en su estado quieto. El encabezado del sitio mide 64 px y flota encima del escenario.
+interface Props {
+	pasos: number;
+	/** Cuánto scroll lleva cada paso, en svh. */
+	alto?: number;
+	class?: string;
+	etiqueta: string;
+}
+const { pasos, alto = 80, class: clase, etiqueta } = Astro.props;
+---
+
+<div class:list={['caso-escena', clase]} data-caso-escena data-pasos={pasos} style={`--pasos: ${pasos}; --alto-paso: ${alto}svh`} role="group" aria-label={etiqueta}>
+	<div class="escena__escenario">
+		<slot />
+	</div>
+</div>
+
+<script>
+	import { escenas } from '../../scripts/caso-escena';
+	escenas();
+</script>
+
+<style>
+	.caso-escena {
+		position: relative;
+	}
+
+	.caso-escena.escena--viva {
+		height: calc(var(--pasos) * var(--alto-paso) + 100svh);
+	}
+
+	.escena--viva > .escena__escenario {
+		position: sticky;
+		top: 0;
+		height: 100svh;
+		padding-top: 64px; /* el encabezado flota encima: el fondo de la escena llega hasta arriba */
+		overflow: clip;
+	}
+</style>
