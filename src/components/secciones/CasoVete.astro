@@ -1,111 +1,125 @@
 ---
-// #caso: el sistema de Veterinaria Mendieta. Los nombres de la veterinaria y del veterinario son públicos
-// (Nacho, 01/12 20:05, notas\veterinaria\DECISIONES.md); sin datos personales ni resultados, con capturas del sistema con datos de prueba (notas\veterinaria\
-// capturas-s4, ficticias; en la ficha se tapó el nombre del dueño). Sigue el formato de casos de Colo
-// (27-29/11): el problema, la solución en dos partes y el cierre, que acá es la etapa en la que está.
-// Sin JS: lo único que se mueve es .revelar (global.css). Todo el copy es BORRADOR para Colo y Nacho.
-import { Picture } from 'astro:assets';
+// #caso, variante A («escenario»): el sistema de Veterinaria Mendieta con tres celulares quietos como protagonistas,
+// al estilo de #trabajo pero sobre una card clara. Recorrido: el título y el problema al lado del escenario; los cuatro
+// momentos del día en columnas; lo demás que hace, en una línea; cómo lo hicimos con lo que no se ve (la única card
+// oscura) y la etapa con el botón. El contenido sale de caso/datos.ts (lo comparten las variantes B y C).
+// Sin JS: lo único que se mueve es .revelar (global.css). Copy BORRADOR para Colo y Nacho.
 import Icono from '../Icono.astro';
-import ficha from '../../assets/caso-vete/ficha.png';
-import consulta from '../../assets/caso-vete/consulta.png';
+import Glow from '../Glow.astro';
+import BotonWhatsApp from '../BotonWhatsApp.astro';
+import Telefono from '../caso/Telefono.astro';
+import { cabeza, problema, momentos, ademas, proceso, plazo, noSeVe, etapa, cta } from '../caso/datos';
 
-const partes = [
-	{
-		num: '01',
-		titulo: 'Cada animal, con su seguimiento',
-		texto: 'La ficha junta las vacunas, las desparasitaciones y los controles de cada animal. Lo vencido sale en rojo, y al registrar una dosis el sistema propone la fecha de la próxima.',
-		img: ficha,
-		alt: 'Ficha de una gata en el sistema: la lista de vacunas y seguimientos, con una desparasitación vencida en rojo, dos con la próxima fecha en verde y dos completos, cada una con su botón «Registrar dosis».',
-	},
-	{
-		num: '02',
-		titulo: 'La consulta y la vacuna, en un solo paso',
-		texto: 'Para cargar una consulta alcanza con el motivo: lo demás es opcional. Si en esa visita se dio una vacuna, se marca ahí mismo y queda en el seguimiento del animal.',
-		img: consulta,
-		alt: 'Final del formulario de consulta: hallazgos, diagnóstico y tratamiento como campos opcionales, y la pregunta «¿Le diste alguna vacuna o desparasitación?» con una desparasitación marcada.',
-	},
-];
-
-const hecho = [
-	'La pantalla de hoy, con los turnos y lo vencido',
-	'La ficha de cada animal, con su historia',
-	'La consulta rápida, que se carga desde el celular',
-	'El seguimiento de vacunas y desparasitaciones',
-	'El aviso por WhatsApp, con el mensaje ya escrito',
+const porId = Object.fromEntries(momentos.map((m) => [m.id, m]));
+// En el escenario: la consulta atrás a la izquierda, «Hoy» al frente y la ficha atrás a la derecha.
+const escena = [
+	{ m: porId.consulta, pose: 'izq' },
+	{ m: porId.hoy, pose: 'frente' },
+	{ m: porId.ficha, pose: 'der' },
 ];
 ---
 
 <section id="caso" class="seccion caso" aria-labelledby="caso-titulo">
 	<div class="contenedor">
-		<div class="caso__cabeza">
-			<div class="encabezado-seccion revelar">
+		<div class="caso__intro">
+			<div class="caso__texto revelar">
 				<div class="caso__titulo">
-					<h2 id="caso-titulo" class="t-titular">Veterinaria Mendieta deja el papel</h2>
-					<p class="caso__estado"><Icono nombre="hourglass-medium-duotone" size={20} />En curso</p>
+					<h2 id="caso-titulo" class="t-titular">{cabeza.titulo}</h2>
+					<p class="caso__estado"><Icono nombre="check-circle-duotone" size={20} />{cabeza.estado}</p>
 				</div>
-				<p class="t-cuerpo">Un sistema a medida para Veterinaria Mendieta, donde Lucio Mansilla atiende solo: consulta, vacuna y contesta el WhatsApp con el celular en la mano.</p>
+				<p class="t-cuerpo">{cabeza.bajada}</p>
+				<h3 class="t-label caso__sub">El problema</h3>
+				<p class="t-cuerpo">{problema.texto}</p>
+				<p class="caso__condicion">{problema.condicion}</p>
 			</div>
 
-			<div class="caso__problema revelar">
-				<h3 class="t-label">El problema</h3>
-				<p class="t-cuerpo">Todo se anotaba en papel. Cuando caía gente de apuro, la consulta se atendía y quedaba sin ficha. Las vacunas dependían de la memoria, y los avisos a los dueños salían cuando se podía.</p>
-				<p class="t-cuerpo"><strong>La condición fue una sola: cargar tenía que ser más rápido que el papel.</strong></p>
+			<div class="caso__escena revelar">
+				<div class="caso__escenario">
+					<p class="caso__sello"><Icono nombre="flask-duotone" size={20} />Capturas con datos de prueba</p>
+					<div class="caso__fondo" aria-hidden="true"><Glow tono="azul" fondo="claro" esquina="arriba-der" /></div>
+					{escena.map(({ m, pose }) => (
+						<Telefono c={m} class={`caso__tel caso__tel--${pose}`} sizes="(min-width: 1024px) 280px, 50vw" />
+					))}
+				</div>
 			</div>
 		</div>
 
-		<ol class="caso__partes">
-			{partes.map((p) => (
-				<li class="caso__parte revelar">
-					<div class="caso__texto">
-						<h3 class="t-label caso__parte-titulo"><span class="caso__num" aria-hidden="true">{p.num}</span>{p.titulo}</h3>
-						<p class="t-cuerpo">{p.texto}</p>
-					</div>
-					<figure class="caso__cel">
-						<Picture
-							src={p.img}
-							alt={p.alt}
-							formats={['avif', 'webp']}
-							widths={[248, 372, 496]}
-							sizes="248px"
-							width={750}
-							height={1624}
-							class="caso__img"
-						/>
-					</figure>
+		<ol class="caso__momentos">
+			{momentos.map((m, i) => (
+				<li class="revelar">
+					<h3 class="caso__momento"><span class="caso__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{m.titulo}</h3>
+					<p>{m.texto}</p>
 				</li>
 			))}
 		</ol>
-		<p class="caso__nota t-meta">Capturas del sistema con datos de prueba.</p>
+
+		<ul class="caso__ademas revelar" aria-label="Además">
+			{ademas.map((a) => (
+				<li><Icono nombre={a.icono} size={24} /><span><strong>{a.titulo}.</strong> {a.texto}</span></li>
+			))}
+		</ul>
+
+		<div class="caso__como">
+			<div class="caso__proceso revelar">
+				<h3 class="t-label caso__sub">Cómo lo hicimos</h3>
+				<p class="caso__plazo"><strong>{plazo.cifra}</strong> {plazo.texto}</p>
+				<ol>
+					{proceso.map((p) => (
+						<li><span><strong>{p.titulo}.</strong> {p.texto}</span></li>
+					))}
+				</ol>
+			</div>
+			<div class="caso__nosve revelar">
+				<h3 class="t-label">Lo que no se ve</h3>
+				<ul>
+					{noSeVe.map((n) => (
+						<li><Icono nombre={n.icono} size={24} /><span>{n.texto}</span></li>
+					))}
+				</ul>
+			</div>
+		</div>
 
 		<div class="caso__etapa revelar">
-			<h3 class="t-label">En qué etapa está</h3>
-			<p class="t-cuerpo">La veterinaria ya lo usa todos los días para turnos, fichas y recordatorios.</p>
-			<ul class="caso__hecho">
-				{hecho.map((h) => (
-					<li><Icono nombre="check-circle-duotone" size={24} />{h}</li>
-				))}
-			</ul>
+			<div>
+				<h3 class="t-label caso__sub">En qué etapa está</h3>
+				<p class="caso__frase">{etapa.frase}</p>
+				<p class="t-cuerpo">{etapa.extra}</p>
+			</div>
+			{cta && <BotonWhatsApp variante="secundario" texto={cta.texto} mensaje={cta.mensaje} />}
 		</div>
 	</div>
 </section>
 
 <style>
-	/* Sigue a #trabajo, en el mismo blanco: los dos son trabajos, uno demo y otro en curso. */
+	/* Sigue a #trabajo, en el mismo blanco: los dos son trabajos, uno demo y otro en uso. */
 	.caso {
 		background: var(--surface-page);
 	}
 
-	.caso__cabeza {
+	.caso__intro {
 		display: grid;
 		gap: var(--space-5);
 	}
 
-	/* La pastilla de estado va al lado del título; en el celular, si no entra, abajo. */
+	.caso__texto {
+		display: grid;
+		gap: var(--space-2);
+		align-content: center;
+		min-width: 0;
+	}
+
+	.caso__texto .t-cuerpo,
+	.caso__etapa .t-cuerpo {
+		color: var(--text-body-dark);
+	}
+
+	/* La pastilla de estado va al lado del título; si no entra, abajo. */
 	.caso__titulo {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--space-2);
+		margin-bottom: var(--space-1);
 	}
 
 	.caso__estado {
@@ -121,43 +135,102 @@ const hecho = [
 		font-weight: var(--fw-bold);
 	}
 
-	.caso__estado :global(svg) {
+	.caso__estado :global(svg),
+	.caso__sello :global(svg) {
 		flex: none;
 	}
 
-	.caso__problema,
-	.caso__texto,
-	.caso__etapa {
-		display: grid;
-		gap: var(--space-2);
-		align-content: start;
+	.caso__sub {
+		margin-top: var(--space-2);
+		font-weight: var(--fw-semibold);
 	}
 
-	:is(.caso__problema, .caso__texto, .caso__etapa) .t-cuerpo {
-		color: var(--text-body-dark);
-	}
-
-	.caso__problema strong {
+	.caso__condicion {
+		padding-left: var(--space-2);
+		border-left: 1px solid var(--brand-primary-deep);
 		color: var(--text-heading-dark);
+		font-size: var(--type-label-size);
+		font-weight: var(--fw-bold);
+		line-height: var(--type-label-lh);
+		text-wrap: balance;
 	}
 
-	.caso__partes {
+	/* --- El escenario: tres celulares quietos sobre una card clara. Sangra a los costados en el celular. --- */
+	.caso__escena {
+		container-type: inline-size;
+		min-width: 0;
+		margin-inline: calc(var(--space-2) * -1);
+	}
+
+	.caso__escenario {
+		position: relative;
 		display: grid;
-		gap: var(--space-6);
+		justify-items: center;
+		padding-block: var(--space-6) var(--space-5);
+	}
+
+	.caso__fondo {
+		position: absolute;
+		inset: 0;
+		overflow: clip;
+		isolation: isolate;
+		background: var(--tinte);
+	}
+
+	.caso__sello {
+		position: absolute;
+		top: 0;
+		left: var(--space-2);
+		z-index: 3;
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-1);
+		max-width: calc(100% - var(--space-4));
+		min-height: 40px;
+		padding: 4px var(--space-2);
+		border-radius: var(--radius-pill);
+		background: var(--superficie);
+		color: var(--accion-fuerte);
+		font-size: var(--type-meta-size);
+		font-weight: var(--fw-bold);
+		box-shadow: var(--shadow-elevada);
+		translate: 0 -50%;
+	}
+
+	.caso__escenario :global(.caso__tel) {
+		--tel: 50cqw;
+		grid-area: 1 / 1;
+		z-index: 1;
+	}
+
+	.caso__escenario :global(.caso__tel--frente) { z-index: 2; }
+	.caso__escenario :global(.caso__tel--izq) { transform: translate(-25cqw, var(--space-3)) rotate(-4deg) scale(0.82); }
+	.caso__escenario :global(.caso__tel--der) { transform: translate(25cqw, var(--space-3)) rotate(4deg) scale(0.82); }
+
+	/* --- Los cuatro momentos: columnas de texto con su número, sin cards. --- */
+	.caso__momentos {
+		display: grid;
+		gap: var(--space-4);
 		margin-top: var(--space-6);
 	}
 
-	.caso__parte {
+	.caso__momentos li {
 		display: grid;
-		gap: var(--space-4);
-		min-width: 0;
+		gap: var(--space-1);
+		align-content: start;
+		padding-top: var(--space-2);
+		border-top: 1px solid var(--border-light);
+		color: var(--text-body-dark);
 	}
 
-	/* El número va en la misma línea que el título, a su izquierda: no es un rótulo encima. */
-	.caso__parte-titulo {
+	.caso__momento {
 		display: flex;
 		align-items: baseline;
-		gap: var(--space-2);
+		gap: var(--space-1);
+		font-size: var(--type-label-size);
+		font-weight: var(--fw-semibold);
+		line-height: var(--type-label-lh);
+		text-wrap: balance;
 	}
 
 	.caso__num {
@@ -166,88 +239,190 @@ const hecho = [
 		font-variant-numeric: tabular-nums;
 	}
 
-	/* El celular: marco con doble bisel, como los de #trabajo, pero quieto. */
-	.caso__cel {
-		justify-self: center;
-		width: min(100%, 248px);
-		padding: 8px;
-		border-radius: 40px;
-		background: var(--borde-oscuro-fuerte);
-		box-shadow: inset 0 1px 0 rgb(var(--filo-luz) / 0.28), var(--shadow-card);
-	}
-
-	.caso__cel :global(.caso__img) {
-		display: block;
-		width: 100%;
-		height: auto;
-		aspect-ratio: 750 / 1624;
-		border-radius: 32px;
-		background: var(--neutro-suave); /* hasta que carga la captura */
-	}
-
-	.caso__nota {
-		margin-top: var(--space-3);
-		color: var(--text-muted-dark);
-		text-align: center;
-	}
-
-	.caso__etapa {
-		margin-top: var(--space-6);
-		padding: var(--space-4) var(--space-3);
-		border: 1px solid var(--border-light);
-		border-radius: var(--radius-card);
-		background: var(--surface-alt);
-	}
-
-	.caso__hecho {
+	.caso__ademas {
 		display: grid;
 		gap: var(--space-2);
-		margin-top: var(--space-1);
+		margin-top: var(--space-5);
+		color: var(--text-body-dark);
 	}
 
-	.caso__hecho li {
+	.caso__ademas li,
+	.caso__nosve li {
 		display: flex;
 		align-items: flex-start;
 		gap: var(--space-1);
-		color: var(--text-heading-dark);
-		font-size: var(--type-cuerpo-size);
 	}
 
-	.caso__hecho :global(svg) {
+	.caso__ademas :global(svg),
+	.caso__nosve :global(svg) {
 		flex: none;
 		color: var(--brand-primary-deep);
 	}
 
-	/* Tablet: las dos partes lado a lado, cada una con su texto arriba y su celular abajo. */
-	@media (min-width: 768px) {
-		.caso__partes {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: var(--space-5);
-		}
+	.caso__ademas strong,
+	.caso__proceso strong {
+		color: var(--text-heading-dark);
+	}
 
-		.caso__parte {
-			grid-template-rows: auto 1fr;
-		}
+	/* --- Cómo lo hicimos y lo que no se ve (la única card oscura de la sección). --- */
+	.caso__como {
+		display: grid;
+		gap: var(--space-5);
+		margin-top: var(--space-6);
+	}
 
-		.caso__cel {
-			align-self: end;
-		}
+	.caso__proceso {
+		display: grid;
+		gap: var(--space-3);
+		align-content: start;
+		color: var(--text-body-dark);
+	}
 
-		.caso__etapa {
-			padding: var(--space-5);
-		}
+	.caso__proceso .caso__sub {
+		margin-top: 0;
+	}
 
-		.caso__hecho {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			column-gap: var(--space-4);
+	.caso__plazo strong {
+		display: block;
+		color: var(--text-heading-dark);
+		font-size: var(--type-titular-size);
+		font-weight: var(--fw-black);
+		line-height: var(--type-titular-lh);
+		letter-spacing: -0.02em;
+	}
+
+	.caso__proceso ol {
+		display: grid;
+		gap: var(--space-2);
+		counter-reset: paso;
+	}
+
+	.caso__proceso ol li {
+		counter-increment: paso;
+		display: grid;
+		grid-template-columns: var(--space-4) minmax(0, 1fr);
+	}
+
+	.caso__proceso ol li::before {
+		content: counter(paso, decimal-leading-zero);
+		color: var(--brand-primary-deep);
+		font-weight: var(--fw-bold);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.caso__nosve {
+		display: grid;
+		gap: var(--space-3);
+		align-content: start;
+		padding: var(--space-4) var(--space-3);
+		border-radius: var(--radius-card-lg);
+		background: var(--surface-card-dark);
+		color: var(--text-body-light);
+		box-shadow: var(--shadow-card);
+	}
+
+	.caso__nosve h3 {
+		color: var(--text-heading-light);
+		font-weight: var(--fw-semibold);
+	}
+
+	.caso__nosve ul {
+		display: grid;
+		gap: var(--space-2);
+	}
+
+	.caso__nosve :global(svg) {
+		color: var(--acento);
+	}
+
+	.caso__etapa {
+		display: grid;
+		gap: var(--space-3);
+		justify-items: start;
+		margin-top: var(--space-6);
+		padding-top: var(--space-4);
+		border-top: 1px solid var(--border-light);
+	}
+
+	.caso__etapa .caso__sub {
+		margin-top: 0;
+	}
+
+	.caso__frase {
+		max-width: 28ch;
+		margin-block: var(--space-1);
+		color: var(--text-heading-dark);
+		font-size: var(--type-label-size);
+		font-weight: var(--fw-bold);
+		line-height: var(--type-label-lh);
+		text-wrap: balance;
+	}
+
+	@media (forced-colors: active) {
+		.caso__sello,
+		.caso__nosve {
+			border: 1px solid CanvasText;
 		}
 	}
 
-	/* Escritorio: el encabezado y el problema en dos columnas. */
-	@media (min-width: 1024px) {
-		.caso__cabeza {
-			grid-template-columns: 7fr 5fr;
+	@media (min-width: 48em) {
+		.caso__escena {
+			margin-inline: 0;
+		}
+
+		.caso__fondo {
+			border-radius: var(--radius-card-lg);
+		}
+
+		.caso__sello {
+			left: var(--space-4);
+		}
+
+		.caso__escenario :global(.caso__tel) {
+			--tel: 36cqw;
+		}
+
+		.caso__escenario :global(.caso__tel--izq) { transform: translate(-27cqw, var(--space-3)) rotate(-4deg) scale(0.82); }
+		.caso__escenario :global(.caso__tel--der) { transform: translate(27cqw, var(--space-3)) rotate(4deg) scale(0.82); }
+
+		.caso__momentos {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			column-gap: var(--space-4);
+		}
+
+		.caso__ademas {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: var(--space-4);
+		}
+
+		.caso__nosve {
+			padding: var(--space-5);
+		}
+
+		.caso__etapa {
+			grid-template-columns: minmax(0, 1fr) auto;
 			align-items: end;
+			column-gap: var(--space-5);
+		}
+	}
+
+	@media (min-width: 64em) {
+		.caso__intro {
+			grid-template-columns: 5fr 7fr;
+			gap: var(--space-6);
+		}
+
+		.caso__escenario :global(.caso__tel) {
+			--tel: min(40cqw, calc((100svh - 200px) / 2.3));
+		}
+
+		.caso__momentos {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+
+		.caso__como {
+			grid-template-columns: 6fr 5fr;
+			gap: var(--space-6);
 		}
 	}
 </style>
