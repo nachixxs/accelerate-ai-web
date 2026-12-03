@@ -7,7 +7,7 @@
 //  3. `validarEnvio`: lo que no cierra es 400 `invalido`.
 //  4. Sin `LEADS_DB` (la base todavía no está creada o enlazada): 503 `sin-almacen`. El lead igual viaja por WhatsApp.
 //  5. Idempotencia por `id`: un reintento devuelve el mismo código sin duplicar ni gastar cupo.
-//  6. Límites: 5 por IP por día y 300 en total por día (UTC), aplicados DENTRO del INSERT (atómico, sin carrera).
+//  6. Límites: 20 por IP (CGNAT: muchos celulares comparten una IPv4) por día y 300 en total por día (UTC), aplicados DENTRO del INSERT (atómico, sin carrera).
 //     La IP nunca se guarda: va un hash con la fecha (IPv6: solo el prefijo /64).
 //  7. Las horas y las estrellas las calcula ACÁ con el núcleo; lo que mande el navegador se ignora.
 //  8. `ms < 8000` se guarda con `sospechoso = 1` (no se descarta: puede ser Colo probando rápido).
@@ -39,7 +39,7 @@ interface Evento {
 }
 
 export const MAX_CUERPO = 16 * 1024;
-export const LIMITE_POR_IP = 5;
+export const LIMITE_POR_IP = 20;
 export const LIMITE_GLOBAL = 300;
 /** Menos de esto entre la primera pregunta y el envío es de robot; se guarda marcado. */
 export const MS_SOSPECHOSO = 8000;

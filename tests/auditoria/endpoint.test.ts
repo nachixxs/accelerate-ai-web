@@ -172,13 +172,13 @@ describe('POST /api/auditoria', () => {
 		expect(res.headers.get('Cache-Control')).toBe('no-store');
 	});
 
-	it('límite por IP: 5 por día y la sexta es 429', async () => {
+	it('límite por IP: LIMITE_POR_IP por día y el siguiente es 429', async () => {
 		for (let i = 0; i < LIMITE_POR_IP; i++) {
 			expect((await enviar(ej.envio({ id: uuid(), codigo: `AAAA${i + 2}` }), { ip: '10.0.0.1' })).status).toBe(200);
 		}
-		const sexta = await enviar(ej.envio({ id: uuid(), codigo: 'BBBB2' }), { ip: '10.0.0.1' });
-		expect(sexta.status).toBe(429);
-		expect(await sexta.json()).toEqual({ ok: false, error: 'limite' });
+		const siguiente = await enviar(ej.envio({ id: uuid(), codigo: 'BBBB2' }), { ip: '10.0.0.1' });
+		expect(siguiente.status).toBe(429);
+		expect(await siguiente.json()).toEqual({ ok: false, error: 'limite' });
 		expect(db.filas()).toHaveLength(LIMITE_POR_IP);
 		// Otra IP sigue pasando.
 		expect((await enviar(ej.envio({ id: uuid(), codigo: 'CCCC2' }), { ip: '10.0.0.2' })).status).toBe(200);
@@ -283,10 +283,10 @@ describe('POST /api/auditoria', () => {
 	// Qué prueban los tests de concurrencia: el D1 falso (node:sqlite) ejecuta cada sentencia entera y de forma síncrona,
 	// igual que D1 con un INSERT ... SELECT. Con el código viejo (contar, `await`, insertar) estos mismos envíos en paralelo
 	// entraban todos; con el INSERT atómico no. Lo que NO prueban es D1 real (réplicas, latencia): eso es de D1.
-	it('envíos en paralelo desde una IP: entran 5 y el resto es 429 (sin carrera)', async () => {
-		const res = await Promise.all(Array.from({ length: 12 }, (_, i) => enviar(ej.envio({ id: uuid(), codigo: `${"ABCDEFGHJKMN"[i]}PPP2` }), { ip: '10.9.9.9' })));
+	it('envíos en paralelo desde una IP: entran LIMITE_POR_IP y el resto es 429 (sin carrera)', async () => {
+		const res = await Promise.all(Array.from({ length: LIMITE_POR_IP + 7 }, (_, i) => enviar(ej.envio({ id: uuid(), codigo: `${"ABCDEFGHJKMNPQRSTUVWXYZ2345"[i]}PPP2` }), { ip: '10.9.9.9' })));
 		expect(res.filter((r) => r.status === 200)).toHaveLength(LIMITE_POR_IP);
-		expect(res.filter((r) => r.status === 429)).toHaveLength(12 - LIMITE_POR_IP);
+		expect(res.filter((r) => r.status === 429)).toHaveLength((LIMITE_POR_IP + 7) - LIMITE_POR_IP);
 		expect(db.filas()).toHaveLength(LIMITE_POR_IP);
 	});
 
@@ -323,7 +323,7 @@ describe('POST /api/auditoria', () => {
 			expect(ipParaHash('basura::con::dos')).toBe('basura::con::dos');
 		});
 
-		it('seis direcciones de la misma /64: la sexta es 429', async () => {
+		it('LIMITE_POR_IP + 1 direcciones de la misma /64: la última es 429', async () => {
 			for (let i = 0; i < LIMITE_POR_IP; i++) {
 				expect((await enviar(ej.envio({ id: uuid(), codigo: `AAAA${i + 2}` }), { ip: `2001:db8:1:2::${i + 1}` })).status).toBe(200);
 			}
