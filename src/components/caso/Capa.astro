@@ -10,6 +10,7 @@
 import { Picture } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import type { Captura } from './datos';
+import Pulsar, { type Boton } from './Pulsar.astro';
 
 interface Marca {
 	x: number;
@@ -17,6 +18,9 @@ interface Marca {
 	w?: number;
 	h?: number;
 	demora?: number;
+}
+interface Toque extends Marca {
+	boton?: Boton; // el botón que aprieta (caso/Pulsar.astro)
 }
 interface Props {
 	c: Captura;
@@ -26,7 +30,7 @@ interface Props {
 	quieta?: boolean;
 	/** Dónde empieza la hoja, en fracción del alto de la captura (entrada «abajo»). */
 	hoja?: number;
-	toques?: Marca[];
+	toques?: Toque[];
 	focos?: Marca[];
 	sizes?: string;
 	/** Segundos que espera antes de bajar por la captura alta. */
@@ -55,7 +59,12 @@ const pos = (m: Marca) =>
 		<div class="capa__lienzo">
 			<Picture src={c.img} alt={c.alt} formats={['avif', 'webp']} widths={[400, 600, 750]} sizes={sizes} width={750} height={alto} />
 			{focos.map((f) => <span class="capa__foco" style={pos(f)} aria-hidden="true"></span>)}
-			{toques.map((t) => <span class="capa__toque" style={pos(t)} aria-hidden="true"></span>)}
+			{toques.map((t) => (
+				<Fragment>
+					<Pulsar img={c.img} sizes={sizes} boton={t.boton} pos={pos(t)} />
+					<span class="capa__toque" style={pos(t)} aria-hidden="true"></span>
+				</Fragment>
+			))}
 		</div>
 	</div>
 	{pie && <span class="capa__pie" aria-hidden="true"><Picture src={pie} alt="" formats={['avif', 'webp']} widths={[400, 750]} sizes={sizes} /></span>}
@@ -188,7 +197,7 @@ const pos = (m: Marca) =>
 	}
 
 	:global(.escena--viva) .capa__img {
-		transition: transform 0.6s var(--curva-cajon);
+		transition: transform 0.6s var(--curva-cajon), filter 0.5s ease-out;
 	}
 
 	:global(.escena--viva) .capa[data-estado='ahora'] .capa__foco {
@@ -216,8 +225,18 @@ const pos = (m: Marca) =>
 			transform: none;
 		}
 
+		/* La hoja sube con un leve difuminado que se va; las pantallas que se funden, también. */
 		:global(.escena--viva) .capa--abajo:not([data-estado='ahora']) .capa__img {
 			transform: translateY(100%);
+			filter: blur(5px);
+		}
+
+		:global(.escena--viva) .capa--fundido {
+			transition: opacity 0.38s ease-out, transform 0.64s var(--curva-cajon), filter 0.38s ease-out;
+		}
+
+		:global(.escena--viva) .capa--fundido:not([data-estado='ahora']) {
+			filter: blur(4px);
 		}
 	}
 
