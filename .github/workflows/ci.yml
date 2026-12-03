@@ -39,6 +39,13 @@ jobs:
       - name: Suite (check, build y capturas)
         run: npm run capturas
 
+      # Si un navegador se cae a mitad de la suite, esto dice si lo mató el kernel por falta de memoria.
+      - name: Memoria, si falló
+        if: failure()
+        run: |
+          free -m
+          sudo dmesg | grep -iE "out of memory|killed process|oom" | tail -20 || echo "sin rastros de OOM en el kernel"
+
       - name: Capturas, si falló
         if: failure()
         uses: actions/upload-artifact@v4

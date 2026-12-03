@@ -6,6 +6,7 @@
 // movimiento, no contra un "opacidad 1" fijo (varios paneles del sitio, a propósito, terminan en
 // 0: por ejemplo las pantallas de Cómo trabajamos que no están activas, o el contador viejo de una
 // orden que ya cambió). Sin esa comparación, ese diseño se reportaría como bug sin serlo.
+import { freemem, totalmem } from 'node:os';
 import { firefox, webkit } from 'playwright';
 import { terminarCarga } from './capturas-utils.mjs';
 
@@ -88,6 +89,7 @@ async function cargarPagina(navegador, contextoOpts, url) {
 async function probarCombo(navegador, nombreNavegador, url, referencia, { nombre: anchoNombre, width, height }, { nombre: motivoNombre, reducedMotion }) {
 	const prefijo = `${nombreNavegador}-${anchoNombre}-${motivoNombre}`;
 	const { contexto, pagina, errores } = await cargarPagina(navegador, { viewport: { width, height }, reducedMotion }, url);
+	pagina.on('crash', () => console.log(`  [diagnóstico] ${prefijo}: la página se cayó (crash del motor)`));
 	await pagina.screenshot({ path: `capturas/${prefijo}-primera-pantalla.png` });
 	const botonVisible = await pagina.evaluate((h) => {
 		const boton = document.querySelector('.portada a[href^="https://wa.me"]');
@@ -140,12 +142,21 @@ export async function revisarNavegadores(navegadorChromium, url) {
 			{ nombre: 'firefox', tipo: firefox },
 		].map(async ({ nombre, tipo }) => {
 			const navegador = await tipo.launch();
+			// Si el navegador o una página se caen a mitad de una combinación, esa combinación queda en FALLA con el motivo
+			// y la memoria libre del momento (para distinguir falta de memoria de un crash del motor), y el resto sigue.
+			let desconectado = false;
+			navegador.on('disconnected', () => (desconectado = true));
+			const memoria = () => `${(freemem() / 2 ** 30).toFixed(1)} de ${(totalmem() / 2 ** 30).toFixed(1)} GB libres`;
 			const combos = await Promise.all(
 				ANCHOS.flatMap((ancho) =>
-					MOTIVOS.map((motivo) => probarCombo(navegador, nombre, url, referencias.get(`${ancho.nombre}-${motivo.nombre}`), ancho, motivo)),
+					MOTIVOS.map((motivo) =>
+						probarCombo(navegador, nombre, url, referencias.get(`${ancho.nombre}-${motivo.nombre}`), ancho, motivo).catch((e) => [
+							[false, `${nombre}-${ancho.nombre}-${motivo.nombre}: la combinación se cortó (${desconectado ? 'el navegador se cerró' : 'la página o el contexto se cerraron'}; ${memoria()}): ${String(e).split('\n')[0]}`],
+						]),
+					),
 				),
 			);
-			await navegador.close();
+			await navegador.close().catch(() => {});
 			return combos.flat();
 		}),
 	);
