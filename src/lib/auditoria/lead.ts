@@ -1,5 +1,6 @@
 // Lo que identifica y valida a un lead: código, id, WhatsApp y la validación del envío.
 // Sin imports de Astro ni de Node: corre en el navegador y en el Worker (usa `crypto` global).
+import { PRIVACIDAD_VERSION } from './privacidad';
 import { PREGUNTAS, VALORES_RUBRO, idsSecuencia, respuestaValida } from './preguntas';
 import type { EnvioLead, Respuestas, ResultadoValidacion } from './tipos';
 
@@ -66,7 +67,7 @@ export function normalizarWhatsApp(entrada: string): string | null {
 
 // ---------- validación del envío ----------
 
-const MAX = { nombre: 60, negocio: 80, whatsapp: 40, origen: 60, privacidad: 40 };
+const MAX = { nombre: 60, negocio: 80, whatsapp: 40, origen: 60 };
 
 /** Saca caracteres de control, junta los espacios y recorta. */
 function limpiar(s: string): string {
@@ -94,7 +95,7 @@ export function validarEnvio(x: unknown): ResultadoValidacion {
 	// Respuestas
 	if (!esObjeto(x.respuestas)) return no('respuestas');
 	const crudas = x.respuestas as Respuestas;
-	for (const id of Object.keys(crudas)) if (!PREGUNTAS[id]) return no(`respuestas.${id}`);
+	for (const id of Object.keys(crudas)) if (!Object.hasOwn(PREGUNTAS, id)) return no(`respuestas.${id}`);
 	if (typeof crudas.rubro !== 'string' || !VALORES_RUBRO.includes(crudas.rubro)) return no('respuestas.rubro');
 	const respuestas: Respuestas = {};
 	for (const id of idsSecuencia(crudas)) {
@@ -122,7 +123,7 @@ export function validarEnvio(x: unknown): ResultadoValidacion {
 
 	// Resto
 	const privacidad = typeof x.privacidad === 'string' ? limpiar(x.privacidad) : '';
-	if (!privacidad || privacidad.length > MAX.privacidad) return no('privacidad');
+	if (privacidad !== PRIVACIDAD_VERSION) return no('privacidad');
 	if (typeof x.ms !== 'number' || !Number.isFinite(x.ms) || x.ms < 0) return no('ms');
 	if (x.web !== undefined && typeof x.web !== 'string') return no('web');
 	if (x.origen !== undefined && typeof x.origen !== 'string') return no('origen');
