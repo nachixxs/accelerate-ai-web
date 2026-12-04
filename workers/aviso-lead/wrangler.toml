@@ -1,0 +1,23 @@
+# Worker del aviso por mail de cada lead nuevo de la auditoría. Lo despliega el orquestador con el OK de Nacho:
+#   npx wrangler deploy --config workers/aviso-lead/wrangler.toml
+# El repo es público: la dirección que recibe los avisos NO va acá. Es un secreto del Worker:
+#   npx wrangler secret put AVISO_PARA --config workers/aviso-lead/wrangler.toml
+# Antes del deploy:
+#  1. Cargar el secreto AVISO_PARA (sin él, el Worker responde 503 y no manda nada).
+#  2. Esa dirección tiene que estar VERIFICADA como destino en Email Routing de accelerate.com.ar (plan gratis: send_email
+#     solo manda a destinos verificados). El remitente (avisos@accelerate.com.ar) no hace falta verificarlo.
+#  3. En el proyecto de Pages: Settings > Bindings > Service binding, variable `AVISO` -> accelerate-aviso-lead.
+name = "accelerate-aviso-lead"
+main = "index.ts"
+compatibility_date = "2026-11-01"
+
+# Nadie lo llama desde internet: ni subdominio workers.dev ni rutas. Solo el service binding de Pages.
+workers_dev = false
+preview_urls = false
+
+[vars]
+AVISO_DESDE = "avisos@accelerate.com.ar"
+
+# Sin `destination_address`: el destino lo fija el secreto AVISO_PARA.
+[[send_email]]
+name = "AVISO_MAIL"
