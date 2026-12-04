@@ -1,10 +1,10 @@
-# accelerate-ai-web
+# accelerate-ar-web
 
 One-page Astro site for Accelerate.ar, an agency that builds custom software for small businesses.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![Node 22.12 or later](https://img.shields.io/badge/node-%E2%89%A522.12-339933)](package.json)
 
-**Status:** domain set to `accelerate.com.ar`, not live yet (hosting is not connected).
+**Live:** [accelerate.com.ar](https://accelerate.com.ar)
 
 <img src="docs/img/escritorio-1280.png" width="640" alt="The landing at 1280 px: the headline &quot;Tu equipo deja de copiar y pegar&quot;, the WhatsApp button and a dashboard of a business with sales, orders and a weekly chart"> <img src="docs/img/celular-360.png" width="180" alt="The same first screen on a 360 px phone: the header with the WhatsApp icon and the menu, the headline and the button, with the dashboard below">
 
@@ -185,7 +185,10 @@ it, Cloudflare Pages serves the home page with a 200 on any route.
 
 ## License
 
-[MIT](LICENSE). It covers the source code only. The Accelerate.ar name and logo, the images in
+[MIT](LICENSE).
+
+## Brand
+
+The MIT License covers the source code only. The Accelerate.ar name and logo, the images in
 `src/assets/identidad/`, `src/assets/trabajo/`, `docs/img/` and `public/` (`og.jpg` and the
-favicons), and the texts of the site
-are not covered: all rights reserved.
+favicons), and the texts of the site are not covered: all rights reserved.
