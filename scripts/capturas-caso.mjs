@@ -44,8 +44,11 @@ const medirPaso = (pagina) =>
 		const inicio = caja(e.querySelector('.iph__inicio'));
 		const seguro = capas.every((c) => caja(c.querySelector(c.classList.contains('capa--desliza') ? '.capa__img' : '.capa__lienzo')).bottom <= inicio.top + 1);
 		const hora = (sel) => visibles(sel).map((el) => el.textContent.trim()).join('/');
+		// Quieta en el paso, la pantalla se ve nítida: la copia difuminada de la entrada ya se fundió.
+		const nitida = capas.every((c) => [...c.querySelectorAll('.capa__borrosa')].every((b) => +getComputedStyle(b).opacity === 0));
 		return {
 			paso: e.dataset.paso,
+			nitida,
 			frases: frases.length,
 			fraseDelPaso: frases.length === 1 && frases[0].dataset.ver === e.dataset.paso,
 			capas: capas.length,
@@ -60,6 +63,49 @@ const medirPaso = (pagina) =>
 			ancho: document.documentElement.scrollWidth - document.documentElement.clientWidth,
 		};
 	});
+
+// Cambios de paso que se muestrean cuadro a cuadro (en pasos de la pista; la intro va en negativo): adelante, atrás y
+// los que cambian de pantalla con cada entrada (fundido, empuje, hoja).
+const TRANSICIONES = [[-0.3, 0.5], [0.5, 1.5], [1.5, 2.5], [2.5, 3.5], [3.5, 4.5], [4.5, 5.5], [6.5, 7.5], [4.5, 3.5], [2.5, 1.5]];
+
+// Salta del paso `de` al `a` y mira cada cuadro durante 1,1 s: cuántos textos del mismo tipo (hora grande, frase con su
+// chip, astro, hora de la barra, intro y reloj) se ven a la vez con opacidad > 0,1. Nacho los vio encimados en su iPhone.
+const transicion = (pagina, de, a) =>
+	pagina.evaluate(async ([de, a]) => {
+		const e = document.querySelector('[data-caso-escena]');
+		const ir = (f) => scrollTo({ top: e.getBoundingClientRect().top + scrollY + ((e.offsetHeight - innerHeight) * (+e.dataset.intro + f)) / (+e.dataset.pasos + +e.dataset.intro), behavior: 'instant' });
+		const cuadro = () => new Promise(requestAnimationFrame);
+		ir(de);
+		await new Promise((r) => setTimeout(r, 1400));
+		ir(a);
+		// borrosa: la opacidad más alta de la copia difuminada de una pantalla a la vista (la entrada difuminada, sin filter).
+		const peor = { textos: 0, donde: '', fantasma: '', borrosa: 0 };
+		const pan = e.querySelector('.iph__pantalla').getBoundingClientRect();
+		const op = (el) => +getComputedStyle(el).opacity;
+		const sobre = (c) => { const r = c.querySelector('.capa__img').getBoundingClientRect(); return Math.max(0, Math.min(r.right, pan.right) - Math.max(r.left, pan.left)) * Math.max(0, Math.min(r.bottom, pan.bottom) - Math.max(r.top, pan.top)) > 0.3 * pan.width * pan.height; };
+		const t0 = performance.now();
+		while (performance.now() - t0 < 1100) {
+			await cuadro();
+			const ms = Math.round(performance.now() - t0);
+			const vistos = (sel) => [...e.querySelectorAll(sel)].filter((el) => op(el) > 0.1 && el.checkVisibility({ visibilityProperty: true })).length;
+			for (const sel of ['.reloj__digitos > *', '.reloj__frases > li', '.reloj__astro > *', '.dia__hh', '.dia__texto > *']) {
+				const n = vistos(sel);
+				if (n > peor.textos) Object.assign(peor, { textos: n, donde: `${sel} a los ${ms} ms` });
+			}
+			// Pantalla doble: una capa a medio fundir (opacidad entre 0,1 y 0,9) con otra a la vista sobre la pantalla, salvo
+			// que las dos sean del paso, o que la que se funde sea una hoja sobre la pantalla que se queda (con movimiento
+			// reducido la hoja aparece y se va con un fundido).
+			const capas = [...e.querySelectorAll('.capa')].filter((c) => op(c) > 0.1 && sobre(c));
+			// La copia borrosa de la pantalla que llega, sin esperar a que la capa se vea: en el runner de Linux los cuadros
+			// llegan tarde y, cuando la capa pasaba 0,1, la copia ya iba por 0,3 (falso rojo).
+			for (const b of e.querySelectorAll('.capa[data-estado="ahora"] .capa__borrosa')) peor.borrosa = Math.max(peor.borrosa, op(b));
+			const ahora = (c) => c.dataset.estado === 'ahora';
+			const hoja = (c, d) => c.classList.contains('capa--abajo') && ahora(d);
+			if (!peor.fantasma && capas.some((c) => op(c) < 0.9 && capas.some((d) => d !== c && !(ahora(c) && ahora(d)) && !hoja(c, d))))
+				peor.fantasma = `a los ${ms} ms: ${capas.map((c) => `${c.dataset.ver}=${op(c).toFixed(2)}`).join(', ')}`;
+		}
+		return peor;
+	}, [de, a]);
 
 async function revisarModo(navegador, url, width, modo) {
 	const contexto = await navegador.newContext({
@@ -144,6 +190,35 @@ async function revisarModo(navegador, url, width, modo) {
 			axe.push(`${i}:${r.violations.length ? r.violations.map((v) => `${v.id}x${v.nodes.length}`).join('+') : 0}`);
 		}
 	}
+	// Desde la noche (paso 7), volver rápido (en 20 cuadros, pasando por todos los pasos) hasta que la escena asoma por
+	// abajo de la ventana: a los 4 cuadros ya está la intro, con el cielo de día, sin restos de los pasos a medio fundir
+	// (Nacho los vio en su iPhone al subir rápido).
+	const restos = await pagina.evaluate(async () => {
+		const e = document.querySelector('[data-caso-escena]');
+		const desde = scrollY;
+		const hasta = e.getBoundingClientRect().top + scrollY - innerHeight * 0.5;
+		for (let k = 1; k <= 20; k++) {
+			scrollTo({ top: desde + ((hasta - desde) * k) / 20, behavior: 'instant' });
+			await new Promise(requestAnimationFrame);
+		}
+		for (let k = 0; k < 4; k++) await new Promise(requestAnimationFrame);
+		const op = (s) => +getComputedStyle(e.querySelector(s)).opacity;
+		const cv = document.createElement('canvas').getContext('2d');
+		cv.fillStyle = getComputedStyle(e.querySelector('.dia__cielo')).backgroundColor;
+		cv.fillRect(0, 0, 1, 1);
+		return { suelta: e.hasAttribute('data-suelta'), reloj: op('.reloj'), intro: op('.dia__intro'), cielo: [...cv.getImageData(0, 0, 1, 1).data].slice(0, 3).join(' ') };
+	});
+	// WebKit (Safari) se caía con la transición de filter en las capas del teléfono (bisección en la CI, 03/12): ninguna
+	// pieza del teléfono anima filter (ni `all`, que lo incluye).
+	const conFilter = await pagina.evaluate(() => [...document.querySelectorAll('[data-caso-escena] .iph *')]
+		.filter((el) => {
+			const s = getComputedStyle(el);
+			const durs = s.transitionDuration.split(',').map(parseFloat);
+			return s.transitionProperty.split(',').some((p, i) => ['filter', 'all'].includes(p.trim()) && durs[i % durs.length] > 0);
+		})
+		.map((el) => el.className).slice(0, 3));
+	const cambios = [];
+	for (const [de, a] of TRANSICIONES) cambios.push({ de, a, ...(await transicion(pagina, de, a)) });
 	// La línea de tiempo: tocar el punto del paso 4 lleva a ese paso, y con el teclado (Inicio y cuatro flechas) también.
 	const estado = () => pagina.evaluate(() => {
 		const e = document.querySelector('[data-caso-escena]');
@@ -183,6 +258,17 @@ async function revisarModo(navegador, url, width, modo) {
 		[medidas.every((m) => m.entero && m.pisa === 0), `${et}: el teléfono entero en la ventana y sin pisar el texto (fallan: ${malos((m) => m.entero && m.pisa === 0)})`],
 		[medidas.every((m) => m.seguro), `${et}: la pantalla termina arriba del indicador de inicio (fallan: ${malos((m) => m.seguro)})`],
 		[medidas.every((m) => m.relojes[0] === m.relojes[1] && m.relojes[0] !== ''), `${et}: la hora de la barra de estado es la del reloj grande (fallan: ${malos((m) => m.relojes[0] === m.relojes[1])}${medidas.filter((m) => m.relojes[0] !== m.relojes[1]).map((m) => ` · paso ${m.paso}: «${m.relojes[0]}» vs «${m.relojes[1]}»`).join('')})`],
+		[cambios.every((c) => c.textos <= 1), `${et}: al cambiar de paso, el texto que sale se va antes de que entre el nuevo (nunca dos con opacidad > 0,1; fallan: ${cambios.filter((c) => c.textos > 1).map((c) => `${c.de}→${c.a}: ${c.textos} en ${c.donde}`).join(' · ') || 'ninguno'})`],
+		[restos.suelta && restos.reloj === 0 && restos.intro === 1 && restos.cielo === '255 255 255', `${et}: al volver rápido desde la noche, la escena asoma ya en la intro y de día, sin restos (${JSON.stringify(restos)})`],
+		[conFilter.length === 0, `${et}: ninguna pieza del teléfono tiene transición de filter, que tiraba WebKit (${conFilter.join(' · ') || 'ninguna'})`],
+		[cambios.every((c) => !c.fantasma), `${et}: al cambiar de paso, una pantalla por vez en el teléfono (ninguna a medio fundir sobre otra; fallan: ${cambios.filter((c) => c.fantasma).map((c) => `${c.de}→${c.a} ${c.fantasma}`).join(' · ') || 'ninguno'})`],
+		[medidas.every((m) => m.nitida), `${et}: quieta en el paso, la pantalla se ve nítida (fallan: ${malos((m) => m.nitida)})`],
+		// Con movimiento, la pantalla que entra por fundido (pasos 4 y 5) o como hoja (paso 1) llega difuminada: una copia
+		// chica estirada encima que se funde con opacity, sin filter (Nacho la pidió; el filter animado tiraba WebKit). Con
+		// movimiento reducido, nunca.
+		modo === 'movimiento'
+			? [cambios.filter((c) => [1.5, 4.5, 5.5].includes(c.a)).every((c) => c.borrosa >= 0.5), `${et}: la pantalla que entra por fundido o como hoja llega difuminada (${cambios.filter((c) => [1.5, 4.5, 5.5].includes(c.a)).map((c) => `${c.de}→${c.a}: ${c.borrosa.toFixed(2)}`).join(' · ')})`]
+			: [cambios.every((c) => c.borrosa === 0), `${et}: con movimiento reducido ninguna pantalla entra difuminada (${cambios.map((c) => c.borrosa.toFixed(2)).join(' ')})`],
 		[medidas.every((m) => m.ancho === 0) && errores.length === 0, `${et}: sin scroll horizontal ni errores de consola (${errores.length ? errores.join(' | ') : 'ninguno'})`],
 	];
 	chequeos.push(
@@ -194,8 +280,66 @@ async function revisarModo(navegador, url, width, modo) {
 	return chequeos;
 }
 
+// Celulares de verdad y apaisado, con movimiento. El review vio el teléfono salirse 2 a 6 px a 390-430 y 20 px a 320x568,
+// y medir 15 a 30 px en apaisado: acá tiene que medir al menos el ancho de la tabla (90 px en el 320x568, donde el texto
+// se lleva casi todo el alto) y quedar entero en la ventana, sin el margen de 8 px del giro. En cada paso, además: el fondo de la pista igual al cielo (en el iPhone, con la barra de Safari recogida,
+// asomaba una franja blanca debajo del escenario de 100svh), de noche el anillo claro que separa el teléfono del cielo,
+// y el halo del toque apagado mientras espera al dedo (con `fill: both` se veía quieto toda la demora).
+const VISTAS = [[390, 844, 230], [430, 932, 260], [320, 568, 90], [844, 390, 120], [667, 375, 120]];
+
+async function revisarVista(navegador, url, [width, height, minimo]) {
+	const contexto = await navegador.newContext({ viewport: { width, height }, reducedMotion: 'no-preference' });
+	const pagina = await contexto.newPage();
+	await pagina.goto(url, { waitUntil: 'networkidle' });
+	await pagina.waitForSelector('[data-caso-escena].escena--viva', { state: 'attached' });
+	const et = `${width}x${height}, movimiento`;
+	const { pasos, intro } = await pagina.evaluate(() => {
+		const e = document.querySelector('[data-caso-escena]');
+		return { pasos: +e.dataset.pasos, intro: +(e.dataset.intro ?? 0) };
+	});
+	const medidas = [];
+	for (let i = 0; i < pasos; i++) {
+		const halo = await pagina.evaluate(async ([f]) => {
+			const e = document.querySelector('[data-caso-escena]');
+			scrollTo({ top: e.getBoundingClientRect().top + scrollY + (e.offsetHeight - innerHeight) * f, behavior: 'instant' });
+			await new Promise((r) => setTimeout(r, 150)); // los toques esperan 0,5 s o más
+			return Math.max(0, ...[...e.querySelectorAll('.capa[data-estado="ahora"] .pulsar__halo')].map((h) => +getComputedStyle(h).opacity));
+		}, [(intro + i + 0.5) / (pasos + intro)]);
+		await pagina.waitForTimeout(1200);
+		await asentado(pagina, 3000);
+		medidas.push({
+			halo,
+			...(await pagina.evaluate(() => {
+				const e = document.querySelector('[data-caso-escena]');
+				const t = e.querySelector('.iph').getBoundingClientRect();
+				const sombra = getComputedStyle(e.querySelector('.iph__canto')).boxShadow;
+				return {
+					paso: e.dataset.paso,
+					ancho: Math.round(t.width),
+					margen: Math.floor(Math.min(t.top - 56, innerHeight - t.bottom, t.left, innerWidth - t.right)),
+					franja: getComputedStyle(e).backgroundColor === getComputedStyle(e.querySelector('.dia__cielo')).backgroundColor,
+					noche: +getComputedStyle(e).getPropertyValue('--noche') >= 0.5,
+					anillo: /rgba?\((?!0, 0, 0, 0\))[^)]*\) 0px 0px 0px 1px/.test(sombra),
+				};
+			})),
+		});
+	}
+	await contexto.close();
+	const malos = (f) => medidas.flatMap((m, i) => (f(m) ? [] : [i])).join(',') || 'ninguno';
+	return [
+		[medidas.every((m, i) => m.paso === String(i)), `${et}: el scroll llega a los ${pasos} pasos (${medidas.map((m) => m.paso).join('')})`],
+		[medidas.every((m) => m.ancho >= minimo && m.margen >= 0), `${et}: el teléfono se lee (${minimo} px o más) y queda entero en la ventana (ancho ${medidas.map((m) => m.ancho).join('/')}, margen ${medidas.map((m) => m.margen).join('/')})`],
+		[medidas.every((m) => m.franja), `${et}: el fondo de la pista es el del cielo, sin franja blanca abajo (fallan: ${malos((m) => m.franja)})`],
+		[medidas.every((m) => m.anillo === m.noche), `${et}: de noche, y solo de noche, el anillo claro separa el teléfono del cielo (fallan: ${malos((m) => m.anillo === m.noche)})`],
+		[medidas.every((m) => m.halo === 0), `${et}: el halo del toque no se ve mientras espera al dedo (${medidas.map((m) => m.halo.toFixed(2)).join(' ')})`],
+	];
+}
+
 export async function revisarCasoVete(navegador, url) {
 	const inicio = Date.now();
-	const casos = await Promise.all(ANCHOS.flatMap((w) => MODOS.map((modo) => revisarModo(navegador, url, w, modo))));
+	const casos = await Promise.all([
+		...ANCHOS.flatMap((w) => MODOS.map((modo) => revisarModo(navegador, url, w, modo))),
+		...VISTAS.map((v) => revisarVista(navegador, url, v)),
+	]);
 	return { chequeos: casos.flat(), ms: Date.now() - inicio };
 }

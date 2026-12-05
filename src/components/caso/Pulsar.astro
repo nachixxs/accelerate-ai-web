@@ -25,19 +25,21 @@ interface Props {
 	boton?: Boton;
 	/** El estilo de posición del toque (--x, --y y --demora), el mismo del dedo. */
 	pos: string;
+	/** Los pasos del toque, si la pantalla está en varios (caso/Capa.astro). */
+	ver?: string;
 }
-const { img, sizes, boton, pos } = Astro.props;
+const { img, sizes, boton, pos, ver } = Astro.props;
 const caja = boton ? `--bx: ${boton.x}; --by: ${boton.y}; --bw: ${boton.w}; --bh: ${boton.h}; --tapa: ${boton.tapa}; --br: ${boton.r ?? 3}cqi; ${pos}` : '';
 ---
 
 {boton && (
-	<span class="pulsar" style={caja} aria-hidden="true">
+	<span class="pulsar" style={caja} data-ver={ver} aria-hidden="true">
 		<span class="pulsar__boton">
 			<span class="pulsar__recorte"><Picture src={img} alt="" formats={['avif', 'webp']} widths={[400, 600, 750]} sizes={sizes} width={750} height={img.height} /></span>
 		</span>
 	</span>
 )}
-<span class="pulsar__halo" style={pos} aria-hidden="true"></span>
+<span class="pulsar__halo" style={pos} data-ver={ver} aria-hidden="true"></span>
 
 <style>
 	.pulsar {
@@ -98,26 +100,28 @@ const caja = boton ? `--bx: ${boton.x}; --by: ${boton.y}; --bw: ${boton.w}; --bh
 		display: none;
 	}
 
-	:global(.escena--viva .capa[data-estado='ahora']) .pulsar {
+	/* Con data-ver propio, solo en sus pasos (la misma pantalla en varios). */
+	:global(.escena--viva .capa[data-estado='ahora']) .pulsar:not([data-estado='antes'], [data-estado='despues']) {
 		animation: pulsar-ve 1.1s linear var(--demora) both;
 	}
 
-	:global(.escena--viva .capa[data-estado='ahora']) .pulsar__boton::after {
+	:global(.escena--viva .capa[data-estado='ahora']) .pulsar:not([data-estado='antes'], [data-estado='despues']) .pulsar__boton::after {
 		animation: pulsar-luz 1.1s ease-out var(--demora) both;
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
-		:global(.escena--viva .capa[data-estado='ahora']) .pulsar__boton {
+		:global(.escena--viva .capa[data-estado='ahora']) .pulsar:not([data-estado='antes'], [data-estado='despues']) .pulsar__boton {
 			animation: pulsar-escala 1.1s var(--demora) both;
 		}
 
-		:global(.escena--viva .capa[data-estado='ahora']) .pulsar__halo {
-			animation: pulsar-halo 0.6s var(--curva-salida) calc(var(--demora) + 0.5s) both;
+		:global(.escena--viva .capa[data-estado='ahora']) .pulsar__halo:not([data-estado='antes'], [data-estado='despues']) {
+			/* forwards, no both: con both el primer cuadro (opacidad 1) quedaba quieto a la vista toda la demora. */
+			animation: pulsar-halo 0.6s var(--curva-salida) calc(var(--demora) + 0.5s) forwards;
 		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		:global(.escena--viva .capa[data-estado='ahora']) .pulsar__halo {
+		:global(.escena--viva .capa[data-estado='ahora']) .pulsar__halo:not([data-estado='antes'], [data-estado='despues']) {
 			animation: pulsar-halo-suave 0.6s ease-out calc(var(--demora) + 0.5s) both;
 		}
 	}

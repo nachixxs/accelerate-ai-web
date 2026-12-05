@@ -41,4 +41,11 @@ const { pasos, alto = 80, intro = 0, class: clase, etiqueta } = Astro.props;
 		padding-top: 64px; /* el encabezado flota encima: el fondo de la escena llega hasta arriba */
 		overflow: clip;
 	}
+
+	/* Fuera del tramo fijo (caso-escena.ts marca data-suelta) nada transiciona: lo que se ve es el estado del paso, sin
+	   restos del anterior. */
+	.escena--viva[data-suelta] :global(*) {
+		transition-duration: 0s !important;
+		transition-delay: 0s !important;
+	}
 </style>

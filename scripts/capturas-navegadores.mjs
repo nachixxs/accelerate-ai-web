@@ -68,11 +68,9 @@ const FUENTE_RECHAZADA = /downloadable font:/i;
 
 // Combinaciones en las que el motor se cayó (evento 'crash' de la página), para distinguirlas de otros cortes.
 const caidas = new Set();
-// Cuarentena (ESTADO-CASO-VETE, 03/12): en el runner de Linux, WebKit a 360 con movimiento se cae (crash del motor, sin
-// falta de memoria: 13,3 de 15,6 GB libres) al sacar la captura de página completa después de la opción 3 de #caso.
-// En Windows no se reproduce y en el iPhone de Nacho la página no se cae. La causa se busca en la rama
-// claude/bisect-webkit (scripts/bisect-webkit.mjs). Solo entra en cuarentena ese corte por crash, en esa combinación.
-const CRASH_EN_CUARENTENA = new Set(['webkit-360-con-movimiento']);
+// Cuarentena de crashes del motor, por combinación (ej. 'webkit-360-con-movimiento'). Vacía: el crash de WebKit a 360
+// con movimiento en Linux (03/12) lo causaba la transición de `filter` en `.capa` de #caso, que se sacó.
+const CRASH_EN_CUARENTENA = new Set();
 
 async function cargarPagina(navegador, contextoOpts, url) {
 	for (let intento = 1; intento <= 2; intento++) {
@@ -164,7 +162,7 @@ export async function revisarNavegadores(navegadorChromium, url) {
 						probarCombo(navegador, nombre, url, referencias.get(`${ancho.nombre}-${motivo.nombre}`), ancho, motivo).catch((e) => {
 							const combo = `${nombre}-${ancho.nombre}-${motivo.nombre}`;
 							const chequeo = [false, `${combo}: la combinación se cortó (${caidas.has(combo) ? 'crash del motor' : desconectado ? 'el navegador se cerró' : 'la página o el contexto se cerraron'}; ${memoria()}): ${String(e).split('\n')[0]}`];
-							if (caidas.has(combo) && CRASH_EN_CUARENTENA.has(combo)) chequeo.push('crash de WebKit en Linux, bisección en claude/bisect-webkit');
+							if (caidas.has(combo) && CRASH_EN_CUARENTENA.has(combo)) chequeo.push('crash del motor en cuarentena');
 							return [chequeo];
 						}),
 					),

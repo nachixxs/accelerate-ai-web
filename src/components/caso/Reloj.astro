@@ -243,14 +243,18 @@ const textos = dia.map((d) => `${d.hora}, ${d.funcion}`);
 		transition: background-color 0.34s ease, border-color 0.68s ease;
 	}
 
+	/* En secuencia, nunca encimados (Nacho, en su iPhone: «11:30» sobre «11:40» se leía como un error): el que se va
+	   se funde en 0,12 s y el que llega entra recién a los 0,15 s, cuando el otro ya no está (--caso-sale y --caso-entra,
+	   en secciones/CasoVete.astro). Con movimiento reducido es la misma secuencia, solo de opacidad. */
 	:global(.escena--viva) .reloj__cambia {
-		transition: opacity 0.38s ease-out, transform 0.5s var(--curva-salida);
+		transition: opacity var(--caso-entra) ease-out var(--caso-sale), transform 0.4s var(--curva-salida) var(--caso-sale);
 	}
 
 	/* Los que esperan o ya pasaron quedan corridos encima del riel: transparentes y sin tomar el toque. */
 	:global(.escena--viva) .reloj__cambia:not([data-estado='ahora']) {
 		opacity: 0;
 		pointer-events: none;
+		transition: opacity var(--caso-sale) ease-out, transform var(--caso-sale) ease-out;
 	}
 
 	@media (prefers-reduced-motion: no-preference) {

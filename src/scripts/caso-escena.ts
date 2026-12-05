@@ -33,6 +33,7 @@ export function escenas() {
 		cerca.observe(el);
 
 		const riel = el.querySelector<HTMLElement>('[data-riel]');
+		const escenario = el.querySelector<HTMLElement>('.escena__escenario');
 		let pendiente = false;
 		let destino: number | null = null;
 		const medir = () => {
@@ -41,11 +42,20 @@ export function escenas() {
 			const recorrido = r.height - innerHeight;
 			const avance = recorrido > 0 ? Math.min(1, Math.max(0, -r.top / recorrido)) : 0;
 			el.style.setProperty('--avance', avance.toFixed(4));
+			// data-suelta: el escenario no está fijo (entra, sale o se pasó de largo con un scroll rápido). Ahí la escena no
+			// anima, queda en su estado: sin restos de un paso a medio fundir al volver rápido (Nacho, en su iPhone).
+			const suelta = Math.abs(escenario?.getBoundingClientRect().top ?? 0) > 1;
+			// Las transiciones que ya corrían (de pasos por los que pasó volando) siguen aunque el CSS las corte: se terminan.
+			if (suelta && !el.hasAttribute('data-suelta'))
+				for (const a of el.getAnimations({ subtree: true })) if ('transitionProperty' in a) a.finish();
+			el.toggleAttribute('data-suelta', suelta);
 			const crudo = avance * (pasos + intro) - intro;
 			el.toggleAttribute('data-en-intro', crudo < 0);
 			const paso = Math.min(pasos - 1, Math.max(0, Math.floor(crudo)));
 			if (paso === destino) destino = null;
 			if (el.dataset.paso === String(paso)) return;
+			// Hacia dónde va (el CSS cambia de pantalla distinto al avanzar y al volver).
+			if (el.dataset.paso) el.dataset.dir = paso > Number(el.dataset.paso) ? 'adelante' : 'atras';
 			el.dataset.paso = String(paso);
 			for (const { p, a, b } of piezas) p.dataset.estado = paso < a ? 'antes' : paso > b ? 'despues' : 'ahora';
 			if (riel) {

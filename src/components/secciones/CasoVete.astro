@@ -19,7 +19,7 @@ const porPaso = dia
 	.join('');
 // Desde la mitad de la noche, el texto pasa a claro (contraste AA sobre el cielo oscuro).
 const deNoche = dia.flatMap((d, i) => (d.noche >= 0.5 ? [`[data-paso="${i}"]`] : [])).join(',');
-const oscuro = `.dia.escena--viva:is(${deNoche}){--dia-titulo:var(--text-heading-light);--dia-suave:var(--text-muted-light);--dia-riel:var(--borde-oscuro-fuerte);--dia-acento:var(--acento);--dia-acento-texto:var(--acento);--dia-fondo:var(--surface-dark)}.dia.escena--viva:is(${deNoche}) .iph{--iph-tinta:var(--texto-sobre-oscuro)}`;
+const oscuro = `.dia.escena--viva:is(${deNoche}){--dia-titulo:var(--text-heading-light);--dia-suave:var(--text-muted-light);--dia-riel:var(--borde-oscuro-fuerte);--dia-acento:var(--acento);--dia-acento-texto:var(--acento);--dia-fondo:var(--surface-dark)}.dia.escena--viva:is(${deNoche}) .iph{--iph-tinta:var(--texto-sobre-oscuro);--iph-anillo:rgb(var(--filo-luz) / 0.24);--iph-resplandor:0 0 56px rgb(var(--filo-luz) / 0.14)}`;
 const tam = '(min-width: 1024px) 300px, 64vw';
 ---
 
@@ -38,11 +38,14 @@ const tam = '(min-width: 1024px) 300px, 64vw';
 
 			<div class="dia__tel">
 				<Iphone>
-					<Capa c={p.hoy} ver="0-1" quieta sizes={tam} focos={[{ x: 0.4, y: 0.771, w: 0.36, h: 0.036, demora: 0.7 }]} />
+					{/* «Hoy» es la misma pantalla de 08:30 a 11:30 (con la hoja de la dosis encima a las 09:15): una sola capa, así no
+					    parpadea al cambiar de paso; cada marca va en su paso. */}
+					<Capa c={p.hoy} ver="0-2" quieta sizes={tam}
+						focos={[{ x: 0.4, y: 0.771, w: 0.36, h: 0.036, demora: 0.7, ver: '0-1' }]}
+						toques={[{ x: 0.816, y: 0.414, demora: 0.8, ver: '2', boton: { x: 0.816, y: 0.414, w: 0.213, h: 0.054, tapa: '#ffffff' } }]} />
 					<Capa c={p.dosis} ver="1" entrada="abajo" hoja={0.06} sizes={tam}
 						focos={[{ x: 0.2, y: 0.881, w: 0.36, h: 0.034, demora: 0.9 }]}
 						toques={[{ x: 0.5, y: 0.949, demora: 1.6, boton: { x: 0.5, y: 0.948, w: 0.915, h: 0.0634, tapa: '#ffffff' } }]} />
-					<Capa c={p.hoy} ver="2" sizes={tam} toques={[{ x: 0.816, y: 0.414, demora: 0.8, boton: { x: 0.816, y: 0.414, w: 0.213, h: 0.054, tapa: '#ffffff' } }]} />
 					<Capa c={p.consulta} ver="3" entrada="derecha" sizes={tam}
 						focos={[{ x: 0.5, y: 0.589, w: 0.9, h: 0.055, demora: 0.8 }]}
 						toques={[{ x: 0.12, y: 0.589, demora: 1.4, boton: { x: 0.119, y: 0.588, w: 0.063, h: 0.029, tapa: '#ffffff', r: 1.2 } }]} />
@@ -73,6 +76,10 @@ const tam = '(min-width: 1024px) 300px, 64vw';
 		--dia-acento: var(--brand-primary);
 		--dia-acento-texto: var(--accion-hover); /* el azul de marca no llega a AA en texto chico */
 		--dia-fondo: var(--surface-page);
+		/* Cambio de momento en secuencia (texto, hora de la barra y pantallas del teléfono): lo que se va se funde en
+		   --caso-sale y lo que llega entra después, en --caso-entra. Nunca dos encimados a mitad de camino. */
+		--caso-sale: 0.12s;
+		--caso-entra: 0.3s;
 		background: var(--surface-page);
 	}
 
@@ -96,7 +103,7 @@ const tam = '(min-width: 1024px) 300px, 64vw';
 
 	:global(.dia.escena--viva) .dia__texto > :global(*) {
 		grid-area: 1 / 1;
-		transition: opacity 0.38s ease-out, transform 0.5s var(--curva-salida), visibility 0s;
+		transition: opacity var(--caso-entra) ease-out var(--caso-sale), transform 0.4s var(--curva-salida) var(--caso-sale), visibility 0s;
 	}
 
 	:global(.dia.escena--viva[data-en-intro]) .dia__texto > :global(.reloj),
@@ -104,16 +111,27 @@ const tam = '(min-width: 1024px) 300px, 64vw';
 		opacity: 0;
 		visibility: hidden;
 		pointer-events: none;
-		transition: opacity 0.38s ease-out, transform 0.5s var(--curva-salida), visibility 0s 0.38s;
+		transition: opacity var(--caso-sale) ease-out, transform var(--caso-sale) ease-out, visibility 0s var(--caso-sale);
 	}
 
-	/* El cielo: del blanco de la página al azul de la noche, paso a paso (--noche, de 0 a 1). */
+	/* El cielo: del blanco de la página al azul de la noche, paso a paso (--noche, de 0 a 1). La pista viva lleva el
+	   mismo color: en el iPhone, con la barra de Safari recogida, la ventana es más alta que el escenario (100svh) y
+	   asomaba una franja del blanco de la sección debajo. */
+	.dia__cielo,
+	:global(.dia.escena--viva) {
+		background-color: color-mix(in oklab, var(--surface-page), var(--surface-dark) calc(var(--noche, 0) * 100%));
+		transition: background-color 1s ease;
+	}
+
+	/* Fuera del tramo fijo, la pista cambia de color sin transición (como todo lo de adentro, en caso/Escena.astro). */
+	:global(.dia.escena--viva[data-suelta]) {
+		transition: none;
+	}
+
 	.dia__cielo {
 		position: absolute;
 		inset: 0;
 		overflow: clip;
-		background-color: color-mix(in oklab, var(--surface-page), var(--surface-dark) calc(var(--noche, 0) * 100%));
-		transition: background-color 1s ease;
 	}
 
 	/* La luz hace el arco del sol con --sol (sube a la mañana, baja a la tarde); de noche es la luna. */
@@ -166,11 +184,12 @@ const tam = '(min-width: 1024px) 300px, 64vw';
 	}
 
 	:global(.dia.escena--viva) .dia__hh {
-		transition: opacity 0.38s ease-out;
+		transition: opacity var(--caso-entra) ease-out var(--caso-sale);
 	}
 
 	:global(.dia.escena--viva) .dia__hh:not([data-estado='ahora']) {
 		opacity: 0;
+		transition: opacity var(--caso-sale) ease-out;
 	}
 
 	/* --- Viva --- */
@@ -181,16 +200,32 @@ const tam = '(min-width: 1024px) 300px, 64vw';
 		gap: var(--space-3);
 	}
 
+	/* El teléfono se mide con la caja que le deja la grilla (container-type: size; stretch a lo ancho, porque con size
+	   el ancho no sale del contenido): mide 2,1 veces su ancho de alto, así que el ancho es el alto de su fila / 2,1. El
+	   giro lo agranda un 1,5 a 3 % y eso cae en el relleno de la grilla. Así entra entero en cualquier alto, con la
+	   letra al 200 % y en apaisado. */
 	:global(.dia.escena--viva) .dia__tel {
 		align-self: stretch;
+		justify-self: stretch;
 		display: grid;
 		place-items: center;
 		min-height: 0;
+		container-type: size;
 	}
 
 	:global(.dia.escena--viva) .dia__tel :global(.iph) {
-		--iph-ancho: min(300px, 72vw, calc((100svh - 64px - 264px) / 2.1));
+		--iph-ancho: min(300px, 90cqi, 100cqh / 2.1);
 		--iph-sombra: 0 40px 80px rgb(var(--tinte-sombra-oscura) / 0.35);
+	}
+
+	/* Celular apaisado: el texto a la izquierda y el teléfono a la derecha, a todo el alto (en una columna medía 15 a 30 px). */
+	@media (min-width: 560px) and (max-width: 1023px) and (orientation: landscape) {
+		:global(.dia.escena--viva) .dia__grilla {
+			grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+			grid-template-rows: 100%;
+			gap: var(--space-4);
+			padding-block: var(--space-2);
+		}
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
