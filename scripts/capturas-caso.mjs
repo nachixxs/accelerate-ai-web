@@ -25,6 +25,18 @@ const asentado = (pagina, ms) =>
 		}, null, { timeout: ms, polling: 100 })
 		.then(() => true, () => false);
 
+// Espera (hasta `ms`) a que el teléfono quede quieto: ninguna transición de CSS corriendo en `.iph`. En el runner de
+// Linux, a veces, cuando se medía todavía bajaba la hoja, la pantalla empujada seguía saliendo o la copia borrosa no
+// había terminado su fundido de 0,45 s: «solo las pantallas del paso», «arriba del indicador de inicio» y «nítida»
+// fallaban por eso (run 47472153984), no porque la escena quedara mal. Las animaciones infinitas (el halo) no cuentan.
+const quieto = (pagina, ms) =>
+	pagina
+		.waitForFunction(() => {
+			const iph = document.querySelector('[data-caso-escena] .iph');
+			return !document.getAnimations().some((a) => a instanceof CSSTransition && a.playState === 'running' && iph.contains(a.effect?.target ?? null));
+		}, null, { timeout: ms, polling: 100 })
+		.then(() => true, () => false);
+
 // Lo que se mide parado en un paso.
 const medirPaso = (pagina) =>
 	pagina.evaluate(() => {
@@ -118,6 +130,8 @@ async function revisarModo(navegador, url, width, modo) {
 	pagina.on('console', (m) => m.type() === 'error' && errores.push(m.text()));
 	pagina.on('pageerror', (e) => errores.push(String(e)));
 	await pagina.goto(url, { waitUntil: 'networkidle' });
+	// Con JS, nada se mide antes de que el script de la escena arranque (la marca `escena--viva`).
+	if (modo !== 'sin JS') await pagina.waitForSelector('[data-caso-escena].escena--viva', { state: 'attached' });
 	const et = `${width} px, ${modo}`;
 
 	if (modo === 'sin JS') {
@@ -183,6 +197,7 @@ async function revisarModo(navegador, url, width, modo) {
 			await pagina.evaluate(() => { scrollBy(0, 1); scrollBy(0, -1); });
 			await asentado(pagina, 3000);
 		}
+		await quieto(pagina, 3000);
 		const medida = await medirPaso(pagina);
 		medidas.push(medida);
 		if (modo === 'movimiento' && width !== 768 && PASOS_AXE.includes(i)) {
