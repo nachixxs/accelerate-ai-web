@@ -96,7 +96,9 @@ const transicion = (pagina, de, a) =>
 			// que las dos sean del paso, o que la que se funde sea una hoja sobre la pantalla que se queda (con movimiento
 			// reducido la hoja aparece y se va con un fundido).
 			const capas = [...e.querySelectorAll('.capa')].filter((c) => op(c) > 0.1 && sobre(c));
-			for (const b of capas.flatMap((c) => [...c.querySelectorAll('.capa__borrosa')])) peor.borrosa = Math.max(peor.borrosa, op(b));
+			// La copia borrosa de la pantalla que llega, sin esperar a que la capa se vea: en el runner de Linux los cuadros
+			// llegan tarde y, cuando la capa pasaba 0,1, la copia ya iba por 0,3 (falso rojo).
+			for (const b of e.querySelectorAll('.capa[data-estado="ahora"] .capa__borrosa')) peor.borrosa = Math.max(peor.borrosa, op(b));
 			const ahora = (c) => c.dataset.estado === 'ahora';
 			const hoja = (c, d) => c.classList.contains('capa--abajo') && ahora(d);
 			if (!peor.fantasma && capas.some((c) => op(c) < 0.9 && capas.some((d) => d !== c && !(ahora(c) && ahora(d)) && !hoja(c, d))))
