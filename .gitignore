@@ -35,3 +35,6 @@ ESTADO.md
 HISTORIAL.md
 REVISION-TEXTOS.md
 SPECS.md
+
+# Caché local de wrangler (deploy del Worker de aviso)
+.wrangler/

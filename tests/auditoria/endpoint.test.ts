@@ -412,4 +412,107 @@ describe('POST /api/auditoria', () => {
 		expect(aviso.mock.calls.length).toBeLessThanOrEqual(1);
 		expect(JSON.stringify(aviso.mock.calls)).not.toContain('10.7.7.7');
 	});
+
+	describe('aviso por mail', () => {
+		/** Un binding falso que anota cada POST y un `waitUntil` que junta las promesas. */
+		function conAviso(respuesta: () => Promise<Response> = async () => new Response(null, { status: 204 })) {
+			const llamadas: unknown[] = [];
+			const esperando: Promise<unknown>[] = [];
+			const env: Env = {
+				LEADS_DB: db,
+				AVISO: {
+					fetch: async (_url, init) => {
+						llamadas.push(JSON.parse(init?.body as string));
+						return respuesta();
+					},
+				},
+			};
+			const waitUntil = (p: Promise<unknown>) => void esperando.push(p);
+			const mandar = (cuerpo: unknown, opciones: Parameters<typeof pedido>[1] = {}) =>
+				onRequestPost({ request: pedido(cuerpo, opciones), env, waitUntil });
+			return { llamadas, esperando, mandar };
+		}
+
+		it('lead nuevo: un solo aviso con código, rubro, horas y estrellas calculados por el servidor', async () => {
+			const { llamadas, esperando, mandar } = conAviso();
+			// Lo que mande el navegador (horas, estrellas) se ignora.
+			const res = await mandar({ ...ej.envio({ id: uuid() }), horasMin: 99, estrellas: 1 }, { ip: '200.2.2.2' });
+			expect(res.status).toBe(200);
+			expect(esperando).toHaveLength(1);
+			await Promise.all(esperando);
+			const informe = calcular(ej.gastroConDelivery);
+			expect(llamadas).toEqual([{ codigo: 'K7M2Q', rubro: 'gastronomia', horasMin: informe.total[0], horasMax: informe.total[1], estrellas: 4 }]);
+			expect(JSON.stringify(llamadas)).not.toMatch(/Ana|Peluquer|2617222711/);
+		});
+
+		it('repetido (mismo id), 429, 400, honeypot, 415 y 503: cero avisos', async () => {
+			const { llamadas, esperando, mandar } = conAviso();
+			const id = uuid();
+			await mandar(ej.envio({ id }), { ip: '200.3.3.3' });
+			await mandar(ej.envio({ id }), { ip: '200.3.3.3' }); // repetido
+			await mandar({ ...ej.envio({ id: uuid() }), web: 'x' }); // honeypot
+			await mandar(ej.envio({ id: uuid(), respuestas: { rubro: 'comercio' } })); // 400
+			await mandar(ej.envio({ id: uuid() }), { tipo: 'text/plain' }); // 415
+			expect(esperando).toHaveLength(1); // solo el primero
+			for (let i = 0; i < LIMITE_POR_IP; i++) await mandar(ej.envio({ id: uuid(), codigo: codigoN(i + 100) }), { ip: '200.4.4.4' });
+			const antes = esperando.length;
+			const r429 = await mandar(ej.envio({ id: uuid(), codigo: codigoN(900) }), { ip: '200.4.4.4' });
+			expect(r429.status).toBe(429);
+			expect(esperando).toHaveLength(antes);
+			expect(llamadas).toHaveLength(antes);
+			// Sin base: 503 sin aviso
+			const sinBase = await onRequestPost({ request: pedido(ej.envio({ id: uuid() })), env: { AVISO: { fetch: async () => new Response(null, { status: 204 }) } }, waitUntil: (p) => void esperando.push(p) });
+			expect(sinBase.status).toBe(503);
+			expect(esperando).toHaveLength(antes);
+		});
+
+		it('error de la base (500): sin aviso', async () => {
+			vi.spyOn(console, 'error').mockImplementation(() => {});
+			const esperando: Promise<unknown>[] = [];
+			const aviso = vi.fn();
+			const rota = {
+				prepare: () => {
+					throw new Error('D1_ERROR');
+				},
+			};
+			const res = await onRequestPost({ request: pedido(ej.envio({ id: uuid() })), env: { LEADS_DB: rota, AVISO: { fetch: aviso } }, waitUntil: (p) => void esperando.push(p) });
+			expect(res.status).toBe(500);
+			expect(esperando).toHaveLength(0);
+			expect(aviso).not.toHaveBeenCalled();
+		});
+
+		it('binding que falla (500, rechazo): la respuesta sigue 200 con el mismo código', async () => {
+			vi.spyOn(console, 'warn').mockImplementation(() => {});
+			const falla = conAviso(async () => new Response('x', { status: 500 }));
+			const res = await falla.mandar(ej.envio({ id: uuid() }), { ip: '200.5.5.5' });
+			expect(res.status).toBe(200);
+			expect(await res.json()).toEqual({ ok: true, codigo: 'K7M2Q' });
+			await expect(Promise.all(falla.esperando)).resolves.toBeDefined();
+			const rechaza = conAviso(async () => {
+				throw new Error('boom');
+			});
+			const res2 = await rechaza.mandar(ej.envio({ id: uuid(), codigo: 'AAAA2' }), { ip: '200.5.5.6' });
+			expect(await res2.json()).toEqual({ ok: true, codigo: 'AAAA2' });
+			await expect(Promise.all(rechaza.esperando)).resolves.toBeDefined();
+		});
+
+		it('binding que tarda: la respuesta no lo espera', async () => {
+			const colgado = conAviso(() => new Promise<Response>(() => {}));
+			const res = await colgado.mandar(ej.envio({ id: uuid() }), { ip: '200.6.6.6' });
+			expect(res.status).toBe(200);
+			expect(await res.json()).toEqual({ ok: true, codigo: 'K7M2Q' });
+		});
+
+		it('sin waitUntil ni binding sigue andando igual', async () => {
+			const res = await enviar(ej.envio({ id: uuid() }), { ip: '200.7.7.7' });
+			expect(res.status).toBe(200);
+		});
+
+		it('sin waitUntil con binding: avisa igual, sin esperar', async () => {
+			const fetch = vi.fn(async () => new Response(null, { status: 204 }));
+			const res = await onRequestPost({ request: pedido(ej.envio({ id: uuid() }), { ip: '200.8.8.8' }), env: { LEADS_DB: db, AVISO: { fetch } } });
+			expect(res.status).toBe(200);
+			expect(fetch).toHaveBeenCalledTimes(1);
+		});
+	});
 });
