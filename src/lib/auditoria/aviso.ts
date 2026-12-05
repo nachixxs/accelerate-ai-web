@@ -18,7 +18,8 @@ export interface ServicioAviso {
 
 export type ResultadoAviso = { ok: true } | { ok: false; motivo: string };
 
-export const TIMEOUT_AVISO_MS = 5000;
+/** El envío de Email Routing tarda ~5 s (medido el 04/12: 5,2 s); 15 s deja margen dentro de los 30 s de waitUntil. */
+export const TIMEOUT_AVISO_MS = 15_000;
 
 export async function avisarLead(env: { AVISO?: ServicioAviso }, datos: DatosAviso, timeoutMs = TIMEOUT_AVISO_MS): Promise<ResultadoAviso> {
 	const servicio = env.AVISO;
