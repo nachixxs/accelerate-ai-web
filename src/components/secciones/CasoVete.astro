@@ -200,16 +200,32 @@ const tam = '(min-width: 1024px) 300px, 64vw';
 		gap: var(--space-3);
 	}
 
+	/* El teléfono se mide con la caja que le deja la grilla (container-type: size; stretch a lo ancho, porque con size
+	   el ancho no sale del contenido): mide 2,1 veces su ancho de alto, así que el ancho es el alto de su fila / 2,1. El
+	   giro lo agranda un 1,5 a 3 % y eso cae en el relleno de la grilla. Así entra entero en cualquier alto, con la
+	   letra al 200 % y en apaisado. */
 	:global(.dia.escena--viva) .dia__tel {
 		align-self: stretch;
+		justify-self: stretch;
 		display: grid;
 		place-items: center;
 		min-height: 0;
+		container-type: size;
 	}
 
 	:global(.dia.escena--viva) .dia__tel :global(.iph) {
-		--iph-ancho: min(300px, 72vw, calc((100svh - 64px - 264px) / 2.1));
+		--iph-ancho: min(300px, 90cqi, 100cqh / 2.1);
 		--iph-sombra: 0 40px 80px rgb(var(--tinte-sombra-oscura) / 0.35);
+	}
+
+	/* Celular apaisado: el texto a la izquierda y el teléfono a la derecha, a todo el alto (en una columna medía 15 a 30 px). */
+	@media (min-width: 560px) and (max-width: 1023px) and (orientation: landscape) {
+		:global(.dia.escena--viva) .dia__grilla {
+			grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+			grid-template-rows: 100%;
+			gap: var(--space-4);
+			padding-block: var(--space-2);
+		}
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
