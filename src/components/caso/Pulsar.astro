@@ -115,7 +115,8 @@ const caja = boton ? `--bx: ${boton.x}; --by: ${boton.y}; --bw: ${boton.w}; --bh
 		}
 
 		:global(.escena--viva .capa[data-estado='ahora']) .pulsar__halo:not([data-estado='antes'], [data-estado='despues']) {
-			animation: pulsar-halo 0.6s var(--curva-salida) calc(var(--demora) + 0.5s) both;
+			/* forwards, no both: con both el primer cuadro (opacidad 1) quedaba quieto a la vista toda la demora. */
+			animation: pulsar-halo 0.6s var(--curva-salida) calc(var(--demora) + 0.5s) forwards;
 		}
 	}
 
