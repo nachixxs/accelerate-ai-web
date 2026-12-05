@@ -3,10 +3,13 @@
 # Las capturas quedan como artefacto para mirarlas cuando algo falla.
 name: CI
 
+# Push solo en main: las ramas de trabajo corren por pull_request. Docs y .md no disparan la suite.
 on:
   push:
-    branches: [main, 'claude/**', 'cp-**']
+    branches: [main]
+    paths-ignore: ['docs/**', '**/*.md']
   pull_request:
+    paths-ignore: ['docs/**', '**/*.md']
 
 permissions:
   contents: read
