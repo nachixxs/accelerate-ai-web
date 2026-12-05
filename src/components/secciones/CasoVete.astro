@@ -19,7 +19,7 @@ const porPaso = dia
 	.join('');
 // Desde la mitad de la noche, el texto pasa a claro (contraste AA sobre el cielo oscuro).
 const deNoche = dia.flatMap((d, i) => (d.noche >= 0.5 ? [`[data-paso="${i}"]`] : [])).join(',');
-const oscuro = `.dia.escena--viva:is(${deNoche}){--dia-titulo:var(--text-heading-light);--dia-suave:var(--text-muted-light);--dia-riel:var(--borde-oscuro-fuerte);--dia-acento:var(--acento);--dia-acento-texto:var(--acento);--dia-fondo:var(--surface-dark)}.dia.escena--viva:is(${deNoche}) .iph{--iph-tinta:var(--texto-sobre-oscuro)}`;
+const oscuro = `.dia.escena--viva:is(${deNoche}){--dia-titulo:var(--text-heading-light);--dia-suave:var(--text-muted-light);--dia-riel:var(--borde-oscuro-fuerte);--dia-acento:var(--acento);--dia-acento-texto:var(--acento);--dia-fondo:var(--surface-dark)}.dia.escena--viva:is(${deNoche}) .iph{--iph-tinta:var(--texto-sobre-oscuro);--iph-anillo:rgb(var(--filo-luz) / 0.24);--iph-resplandor:0 0 56px rgb(var(--filo-luz) / 0.14)}`;
 const tam = '(min-width: 1024px) 300px, 64vw';
 ---
 
